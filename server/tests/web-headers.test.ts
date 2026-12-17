@@ -8,6 +8,18 @@ import { join } from 'node:path';
 import express from 'express';
 import { webHeaders } from '../src/middleware/web-headers';
 
+test('only the FitTrack Render API adds the exact Pages origin', async () => {
+  process.env.MONGO_URI = 'mongodb://127.0.0.1/not-used';
+  const { clientOrigins } = await import('../src/config/env');
+  const configured = 'https://fittrack-angular-7ca07.web.app';
+  const pages = 'https://cristianciulica.github.io';
+  assert.deepEqual(clientOrigins(configured, 'fittrack-angular.onrender.com'), [
+    configured, 'https://localhost', 'capacitor://localhost', pages,
+  ]);
+  assert.ok(!clientOrigins(configured, 'staging.onrender.com').includes(pages));
+  assert.ok(!clientOrigins(configured).includes(pages));
+});
+
 test('self-hosting permits the shipped boot script and login popups', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'ft-headers-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
