@@ -23,7 +23,7 @@
               {
                 "glob": "**/*",
                 "input": "public",
-                "ignore": ["legends/**"]
+                "ignore": ["legends/*.jpg"]
               }
             ],
             "styles": ["src/styles.css"]

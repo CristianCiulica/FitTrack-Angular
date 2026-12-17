@@ -240,4 +240,4 @@ proxy limits, shared network traffic and sustained resource use separately on st
 
 ## License
 
-No licence file yet — add one if you plan to reuse this. The local reference photographs in `public/legends/` are excluded from Angular builds. The Legends collection uses CSS artwork.
+No licence file yet — add one if you plan to reuse this. Legends uses AI-generated color portraits on a shared navy background. The reference JPEGs are excluded from builds.

@@ -128,7 +128,7 @@
       <strong>Legends collection</strong>
       <span class="collection-stack" aria-hidden="true">
         @for (athlete of ['arnold', 'mentzer', 'cbum', 'ronnie', 'dorian']; track athlete) {
-          <span class="legend-art" [attr.data-athlete]="athlete"></span>
+          <img class="legend-art" [src]="'legends/' + athlete + '.webp'" alt="" />
         }
       </span>
       <span aria-hidden="true">→</span>

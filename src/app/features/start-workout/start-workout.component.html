@@ -69,7 +69,7 @@
         @if (legendRoutine(); as routine) {
           <div class="log-scroll">
             <header class="athlete-cover">
-              <span class="legend-art" [attr.data-athlete]="plan.id" aria-hidden="true"></span>
+              <img class="legend-art" [src]="'legends/' + plan.id + '.webp'" alt="" />
               <button type="button" class="log-back" aria-label="Back to legends" (click)="backToLegends()"><span nz-icon nzType="left"></span></button>
               <div><h1>{{ plan.athlete }}</h1><p class="log-title">{{ plan.title }}</p></div>
             </header>
@@ -111,10 +111,10 @@
           @for (plan of officialPlans; track plan.id) {
             <button type="button" class="lc-athlete-card" (click)="openPlan(plan)">
               <div class="lc-portrait">
-                <span class="legend-art" [attr.data-athlete]="plan.id" aria-hidden="true"></span>
+                <img class="legend-art" [src]="'legends/' + plan.id + '.webp'" alt="" loading="lazy" />
                 <span class="lc-card-number">{{ ($index + 1).toString().padStart(2, '0') }}</span>
-                <div><span>{{ plan.title }}</span><h2>{{ plan.athlete }}</h2></div>
               </div>
+              <div class="lc-caption"><h2>{{ plan.athlete }}</h2><span>{{ plan.title }}</span></div>
               <div class="lc-card-footer"><span>{{ plan.routines.length }} sessions</span></div>
             </button>
           }

@@ -1116,46 +1116,13 @@ html[data-renderer='lightweight'] .liquid-panel::before {
   -webkit-backdrop-filter: none;
 }
 
-/* Each training plan has a distinct weight plate and a two-letter mark. */
-.legend-art {
-  --rim: #97c5ff;
-  --plate: #255ed7;
-  --initials: "AS";
-  position: relative;
+:root {
+  --legend-backdrop: #142841;
+}
+
+img.legend-art {
   display: block;
-  isolation: isolate;
-  overflow: hidden;
-  container-type: size;
-  background: linear-gradient(138deg, #0b111c, var(--plate) 64%, #09121f);
+  background: var(--legend-backdrop);
+  object-fit: contain;
+  object-position: center bottom;
 }
-.legend-art[data-athlete="mentzer"] { --rim: #ffbea0; --plate: #bd4222; --initials: "MM"; }
-.legend-art[data-athlete="cbum"] { --rim: #b7ffe6; --plate: #007762; --initials: "CB"; }
-.legend-art[data-athlete="ronnie"] { --rim: #f9d991; --plate: #a36316; --initials: "RC"; }
-.legend-art[data-athlete="dorian"] { --rim: #d2bdff; --plate: #6a48ad; --initials: "DY"; }
-.legend-art::before {
-  content: "";
-  position: absolute;
-  width: 108%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  left: 28%;
-  top: 38%;
-  transform: translateY(-50%) rotate(-24deg) scaleX(.8);
-  background:
-    radial-gradient(circle, #0c111b 0 8%, #ddd 8.5%, #676e80 10%, #dde1eb 12%, #202632 12.5%, transparent 13% 31%, #0004 32%, var(--rim) 33%, transparent 33.5% 39%, #0009 40%, transparent 41% 55%, #0005 56%, var(--rim) 57%, transparent 57.5% 67%, #0006 68%, var(--rim) 70%),
-    conic-gradient(from 25deg, var(--plate), var(--rim), var(--plate), #0c182b, var(--plate), var(--rim), var(--plate));
-  box-shadow: -9px 10px 0 #11192a, -24px 22px 40px #02091e88;
-}
-.legend-art::after {
-  content: var(--initials);
-  position: absolute;
-  left: 9%;
-  top: 34%;
-  transform: translateY(-50%) skewX(-8deg);
-  color: #fff;
-  font: 900 min(32cqw,38cqh)/1 system-ui,sans-serif;
-  letter-spacing: -.09em;
-  text-shadow: 0 4px 20px #0004;
-}
-.collection-stack .legend-art::after { content: none; }
-.collection-stack .legend-art::before { width: 220%; left: -10%; top: 55%; }
