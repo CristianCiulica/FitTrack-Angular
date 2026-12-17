@@ -19,6 +19,14 @@ html[data-theme='dark'] {
   --glass-edge: inset 0 1px 1px rgba(255,255,255,.16), inset 1px 0 rgba(255,255,255,.04), inset 0 -1px 1px rgba(0,0,0,.3);
   --glass-shadow: 0 12px 32px rgba(0,0,0,.26), 0 1px 4px rgba(0,0,0,.2);
   --hairline: rgba(255,255,255,.10);
+  --ft-primary-blue: var(--accent);
+  --ft-text-primary: var(--ink);
+  --ft-glass-surface: var(--surface-strong);
+  --ft-glass-surface-strong: var(--surface-strong);
+  --ft-glass-surface-subtle: var(--surface);
+  --ft-glass-border: var(--hairline);
+  --ft-glass-blur: none;
+  --ft-glass-shadow: none;
 }
 html[data-theme='dark'] body { background: var(--bg); color: var(--ink); }
 html[data-theme='dark'] body::before {
@@ -31,7 +39,7 @@ html[data-theme='dark'] :is(.ant-card, .ant-card-head, .ant-statistic, .ant-stat
 html[data-theme='dark'] :is(.ant-btn, .ant-input, .ant-input-affix-wrapper, .ant-input-number, .ant-picker, .ant-select-selector) { border-color: var(--hairline) !important; }
 html[data-theme='dark'] .ant-btn:hover { background: #38383c; color: var(--ink); }
 html[data-theme='dark'] .ant-btn-primary,
-html[data-theme='dark'] .ant-btn-primary:hover { background: linear-gradient(#1688f4, #076ac9) !important; color: #fff !important; box-shadow: 0 6px 18px #0071e330, inset 0 1px #ffffff26; }
+html[data-theme='dark'] .ant-btn-primary:hover { background: linear-gradient(#1688f4, #076ac9) !important; color: #fff !important; box-shadow: none; }
 html[data-theme='dark'] .ant-btn-dangerous { color: #ff8078; border-color: #ff69614d !important; background: #ff453a14; }
 html[data-theme='dark'] .ant-btn-text { background: transparent; }
 html[data-theme='dark'] .ant-btn-dashed { background: #ffffff06; }
@@ -65,8 +73,8 @@ html[data-theme='dark'] .ant-tag-green { color: #70e792; background: #32d74b1a; 
 html[data-theme='dark'] .ant-tag-red { color: #ff928b; background: #ff453a1a; }
 html[data-theme='dark'] .ant-progress-inner { background: #ffffff12; }
 html[data-theme='dark'] .app-header { border-bottom-color: var(--hairline) !important; }
-html[data-theme='dark'] .loading-overlay { background: #0c0c0fa6; }
-html[data-theme='dark'] .loading-card { border-color: var(--glass-border); box-shadow: var(--glass-shadow), var(--glass-edge); }
+html[data-theme='dark'] .loading-overlay { background: #0c0c0f; }
+html[data-theme='dark'] .loading-card { background: #1c1c1e; border-color: var(--glass-border); box-shadow: var(--glass-shadow), var(--glass-edge); }
 html[data-theme='dark'] .loading-text { color: var(--ink); }
 html[data-theme='dark'] .spinner { border-color: #ffffff1a; border-top-color: var(--accent); }
 /* Darken only geographic raster tiles; route lines and markers retain their colors. */

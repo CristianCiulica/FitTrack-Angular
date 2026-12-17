@@ -15,4 +15,4 @@ jobs:
     steps:
       - name: Ping health endpoint
         run: |
-          curl -sS --max-time 70 https://fittrack-angular.onrender.com/api/health || true
+          curl -fsS --retry 2 --max-time 70 https://fittrack-angular.onrender.com/api/ready

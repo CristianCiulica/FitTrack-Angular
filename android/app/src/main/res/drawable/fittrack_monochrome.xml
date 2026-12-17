@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- The four training bars from the sign-in header. -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeLineCap="round"
+        android:strokeWidth="8" android:pathData="M33,51V70 M47,33V70 M61,43V70 M75,55V70" />
+</vector>

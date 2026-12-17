@@ -1,0 +1,13 @@
+# FitTrack · Listă de implementare pentru consistența vizuală
+
+Revizie a stilurilor și șabloanelor din proiect. Prioritatea ține cont de frecvența interacțiunii și de impactul pe telefon. Valorile de mai jos provin din reguli locale. La implementare se verifică și stilul calculat după aplicarea regulilor globale.
+
+| Ordine | Unde apare diferența | Schimbare și criteriu de acceptare |
+| --- | --- | --- |
+| 1 | În Nutrition, `.icon-button` are 38 px. În Training Assistant, acțiunea de schimbare a exercițiului are 44 px. În History, selectorul are o înălțime minimă de 36 px. | Folosim o zonă tactilă de cel puțin 44 × 44 px pentru controalele individuale pe mobil. Pictograma poate rămâne mică. Verificăm și controalele așezate unul lângă altul. |
+| 2 | Nutrition Assistant își poziționează separat controlul de închidere. Training Assistant îl așază în antet. Workout Live și Legends calculează separat spațiul superior. | Aliniem anteturile ecranelor fullscreen la aceleași margini și păstrăm butonul accesibil la derulare. Verificăm în portret și peisaj, inclusiv pe un telefon cu decupaj. |
+| 3 | Nutrition definește butonul principal cu `#2559cf`, Weight cu `#2563EB`, iar Training Assistant cu `--planner-action`. Dimensiunile și stările sunt definite pe pagină. | Aplicăm același stil pentru acțiunea principală în formulare și aceeași prezentare pentru stările apăsat, dezactivat și focus. Verificăm contrastul în ambele teme. |
+| 4 | Filtrele History, intervalele Weight și selecțiile Settings folosesc alte umbre și alte fundaluri pentru opțiunea activă. | Unificăm aspectul controalelor segmentate. Alegerea trebuie să rămână identificabilă în ambele teme și la navigare cu tastatura. |
+| 5 | Dashboard și History folosesc variabile locale pentru umbră și blur. Weight, BMI și Exercise Records folosesc familia comună de variabile pentru suprafețe. | Mutăm panourile cu același rol pe aceleași variabile. Comparăm în paralel un grup de înregistrări din fiecare pagină pe fundal luminos și întunecat. |
+| 6 | Calendarul de configurare din Training Assistant afișa numele și inițiala zilei, iar rezultatul repeta numărul sesiunii și starea pentru fiecare zi. | Folosim o singură abreviere pentru fiecare zi, cu numele complet accesibil și un marcaj distinct pentru selecție. Implementat în Training Assistant. |
+| 7 | În rezultatul Training Assistant, sumarul, săptămâna, exercițiile și explicațiile erau suprafețe separate. | Păstrăm un singur grup pentru lista de exerciții. Volumul rămâne vizibil în fiecare rând, iar indicațiile tehnice se deschid individual. Implementat în Training Assistant. |

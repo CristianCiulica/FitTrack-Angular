@@ -1,11 +1,13 @@
+import { readHistory } from '../utils/history-pages';
 import { Injectable, signal, inject } from '@angular/core';
 import { RunningSession } from '../models/running-session.model';
-import { Observable, of } from 'rxjs';
+import { Observable, fromEvent, of } from 'rxjs';
 import { ReadCache } from '../utils/read-cache';
 import { map, tap, catchError, finalize, shareReplay, switchMap } from 'rxjs/operators';
 import { ApiService } from './api.service';
 import { routeForStorage } from '../utils/route';
 import { Auth } from '@angular/fire/auth';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 export interface ActiveRunDraft {
   version: 1;
@@ -26,6 +28,16 @@ export class RunningSessionService {
   private readonly memory = new Map<string, RunningSession[]>();
   private readonly reads = new ReadCache<RunningSession[]>();
   private readonly erasedOwners = new Set<string>();
+  constructor() {
+    if (typeof window !== 'undefined') {
+      fromEvent(window, 'online').pipe(takeUntilDestroyed()).subscribe(() => this.retryPending());
+    }
+  }
+
+  retryPending(): void {
+    if (this.auth.currentUser) this.resyncPending(this.loadLocal().filter(item => this.isTempId(item.id)));
+  }
+
   eraseCache(uid: string): void {
     this.erasedOwners.add(uid);
     this.memory.delete(uid);
@@ -186,7 +198,10 @@ export class RunningSessionService {
         uid,
         () => this.loadLocal(uid),
         () =>
-          this.api.get<{ sessions: RunningSession[] }>('/running-sessions').pipe(
+          readHistory<RunningSession, 'sessions'>('sessions', params => {
+            if (uid !== this.owner()) throw new Error('Account changed');
+            return this.api.get('/running-sessions', { params });
+          }).pipe(
             map((res) => {
               const pending = this.loadLocal(uid).filter((item) => this.isTempId(item.id));
               return [
@@ -220,6 +235,7 @@ export class RunningSessionService {
   }
 
   private resyncPending(pending: RunningSession[]): void {
+    if (!this.auth.currentUser || navigator.onLine === false) return;
     for (const item of pending) {
       if (item.id && this.uploads.has(item.id)) continue;
       this.upload(item).subscribe({
@@ -274,7 +290,7 @@ export class RunningSessionService {
       session.clientId && this.loadLocal(uid).find((item) => item.clientId === session.clientId);
     if (existing) {
       if (finishActiveRun && !this.volatileOwners.has(uid)) this.clearRunDraft(uid);
-      return this.isTempId(existing.id)
+      return this.isTempId(existing.id) && navigator.onLine !== false
         ? this.upload(existing).pipe(catchError(() => of(existing)))
         : of(existing);
     }
@@ -290,6 +306,7 @@ export class RunningSessionService {
     this.saveLocal([newSession, ...current]);
     if (finishActiveRun && !this.volatileOwners.has(uid)) this.clearRunDraft(uid);
 
+    if (navigator.onLine === false) return of(newSession);
     return this.upload(newSession).pipe(
       tap(() => {
         if (finishActiveRun) this.clearRunDraft(uid);

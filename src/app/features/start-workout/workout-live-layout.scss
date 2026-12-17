@@ -33,7 +33,7 @@
 .live-actions .live-primary { flex: 1; min-width: 0; background: transparent; border: 0; color: var(--ink); }
 :host ::ng-deep .live-actions .lg-button { min-height: 52px; }
 .session-clock { text-align: center; font-size: clamp(36px, 6dvh, 56px); line-height: 1.1; font-weight: 600; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--ink); }
-.session-clock { font-size: clamp(64px, 11dvh, 88px); font-weight: 700; }
+.session-clock { font-size: clamp(36px, min(11dvh, 14vw), 88px); font-weight: 700; }
 .exercise-position { display: block; margin-bottom: 8px; color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: .12em; text-align: center; text-transform: uppercase; }
 .live-body .live-exercise-head h1 { text-align: center; }
 .rest-next { display: grid; gap: 4px; text-align: center; }
@@ -44,11 +44,11 @@
 .hold-countdown { width: clamp(104px, 20dvh, 160px); }
 .hold-status { margin: 6px 0 0; }.hold-controls { margin-top: 0; }
 @media (max-height: 620px) {
-  .live-eyebrow { font-size: 8px; }.live-routine h2 { margin-top: 2px; font-size: 12px; }
+  .live-eyebrow { font-size: .6875rem; }.live-routine h2 { margin-top: 2px; font-size: 12px; }
   .live-progress-ring strong { font-size: 20px; }.live-progress-track { margin-top: 6px; }
   .live-body, .live-body.timed-exercise { gap: 6px; padding: 6px 0; }
   .live-exercise-head h1, .timed-exercise .live-exercise-head h1 { font-size: 22px; margin-top: 4px; }
-  .live-exercise-head .ant-tag { padding: 1px 9px; font-size: 10px; }
+  .live-exercise-head .ant-tag { padding: 1px 9px; font-size: .6875rem; }
   .live-weight, .timed-exercise .live-weight { padding: 10px 12px; }
   .live-adjust-stack { gap: 6px; }.live-adjust + .live-adjust { padding-top: 6px; }
   .weight-input { height: 44px; }
@@ -69,15 +69,15 @@
 .live-weight .live-stat { display: flex; align-items: baseline; gap: 6px; }
 .live-weight .live-stat .value { font-size: 13px; }
 .live-weight .live-stat:last-child .value { color: var(--accent); }
-.live-weight .live-adjust label, .live-stat label { text-transform: uppercase; letter-spacing: .07em; font-size: 10px; }
+.live-weight .live-adjust label, .live-stat label { text-transform: uppercase; letter-spacing: .07em; font-size: .6875rem; }
 .live-weight .weight-stepper { justify-content: space-between; }
 .live-weight .stepper-btn { border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface); }
-.live-actions .live-primary { --lg-fill: #347cf5; }
+.live-actions .live-primary { --lg-fill: #2563eb; }
 :host ::ng-deep .live-actions .lg-button { border-radius: 14px; }
 :host ::ng-deep .live-actions .live-stop.holding .lg-button { position: relative; overflow: hidden; }
 :host ::ng-deep .live-actions .live-stop.holding .lg-button::after { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: inherit; background: #ff453a30; content: ''; transform: scaleX(0); transform-origin: left; animation: stop-workout-hold 800ms linear forwards; pointer-events: none; }
 @keyframes stop-workout-hold { to { transform: scaleX(1); } }
-:host { display: block; background: var(--bg); }
+:host { display: block; }
 
 @media (min-width: 340px) {
   .set-navigation { grid-template-columns: auto 1fr auto; column-gap: 4px; align-items: center; }
@@ -138,4 +138,18 @@
   padding-top: max(24px, env(safe-area-inset-top));
   .live-routine h2 { padding: 0; border: 0; background: transparent; color: var(--ink-secondary); font-size: 15px; font-weight: 500; }
   .review h1 { margin: 0 0 12px; font-size: clamp(30px, 9vw, 38px); font-weight: 750; }
+}
+
+.workout-live {
+  padding-inline: max(16px, env(safe-area-inset-left), (100vw - 780px)/2) max(16px, env(safe-area-inset-right), (100vw - 780px)/2);
+  overflow-y: auto;
+}
+.live-body, .live-body.timed-exercise { justify-content: safe center; }
+.live-actions { flex-shrink: 0; }
+:host ::ng-deep .live-actions .lg-button { height: auto; padding-block: 8px; line-height: 1.25; }
+@media (max-height: 480px) {
+  .live-body, .live-body.timed-exercise { justify-content: flex-start; }
+  .live-top { gap: 6px; }
+  .live-progress-track { margin-top: 4px; }
+  .live-routine h2 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 }

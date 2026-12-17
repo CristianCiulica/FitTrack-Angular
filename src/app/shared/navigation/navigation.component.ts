@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NzIconModule } from 'ng-zorro-antd/icon';
@@ -8,6 +8,11 @@ import { FitTabBar } from '../glisse/controls';
 @Component({
   selector: 'ft-navigation',
   imports: [RouterLink, RouterLinkActive, RouterOutlet, NzIconModule, FitTabBar],
+  host: {
+    '[class.ft-mountain-theme]': 'showMountainBg()',
+    '[class.ft-gradient-theme]': 'gradientPage()',
+    '[class.ft-dashboard-theme]': 'isDashboard()',
+  },
   template: `
     <aside>
       <div class="bar">
@@ -32,9 +37,17 @@ import { FitTabBar } from '../glisse/controls';
 })
 export class NavigationComponent {
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly account = viewChild<ElementRef<HTMLDetailsElement>>('account');
   private readonly wide = window.matchMedia('(min-width: 901px)');
   readonly desktop = signal(this.wide.matches);
+  readonly currentUrl = signal(this.router.url);
+  readonly isDashboard = computed(() => this.currentUrl().startsWith('/dashboard'));
+  readonly gradientPage = computed(() => !this.currentUrl().startsWith('/running'));
+  readonly showMountainBg = computed(() => {
+    const url = this.currentUrl();
+    return !url.startsWith('/dashboard') && !url.startsWith('/running');
+  });
   readonly secondary = [
     ['/account', 'Profile', 'user'], ['/weight', 'Weight', 'ft:weight'], ['/settings', 'Settings', 'setting'],
     ['/nutrition-goals', 'Nutrition goals', 'ft:nutrition'],
@@ -43,8 +56,11 @@ export class NavigationComponent {
     const resize = () => { this.desktop.set(this.wide.matches); this.closeMenu(); };
     this.wide.addEventListener('change', resize);
     inject(DestroyRef).onDestroy(() => this.wide.removeEventListener('change', resize));
-    inject(Router).events.pipe(takeUntilDestroyed()).subscribe(event => {
-      if (event instanceof NavigationEnd) this.closeMenu();
+    this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
+      if (event instanceof NavigationEnd) {
+        this.currentUrl.set(event.urlAfterRedirects);
+        this.closeMenu();
+      }
     });
   }
   private closeMenu(): void {

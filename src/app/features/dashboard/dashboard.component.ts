@@ -91,16 +91,6 @@ export class DashboardComponent implements OnInit {
     return step === 'result' ? [] : ASSISTANT_OPTIONS[step];
   });
 
-  selectedAnswerLabels = computed(() =>
-    this.assistantStepOrder
-      .map((step) => {
-        const value = this.assistantAnswers()[step];
-        const option = ASSISTANT_OPTIONS[step].find((item) => item.value === value);
-        return option ? { step, label: option.label } : null;
-      })
-      .filter((item): item is { step: Exclude<AssistantStep, 'result'>; label: string } => !!item),
-  );
-
   recentWorkouts = computed(() => [...this.workouts()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5));
 
   private readonly runningSessionService = inject(RunningSessionService);
@@ -229,7 +219,7 @@ export class DashboardComponent implements OnInit {
     const dialog = this.assistantDialog?.nativeElement;
     if (!dialog) return;
     const buttons = Array.from(dialog.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      'button:not([disabled]), summary, a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
     )).filter(element => element.getClientRects().length > 0);
     const first = buttons[0];
     const last = buttons.at(-1);

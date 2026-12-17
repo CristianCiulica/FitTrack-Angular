@@ -1,6 +1,6 @@
 <nz-modal
   [nzVisible]="visible"
-  [nzClosable]="!saving"
+  [nzClosable]="false"
   [nzMaskClosable]="!saving"
   [nzKeyboard]="!saving"
   [nzTitle]="titleTpl"
@@ -12,6 +12,9 @@
 >
   <ng-template #titleTpl>
     <div class="wm-title">
+      <button type="button" class="wm-back" [disabled]="saving" aria-label="Back" (click)="onCancel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg>
+      </button>
       <div class="wm-title-copy">
         <strong>{{ title }}</strong>
         <small>{{ subtitle }}</small>
@@ -89,12 +92,12 @@
               <nz-input-number formControlName="reps" [nzMin]="0" [nzMax]="500" [nzStep]="1"></nz-input-number>
             </label>
           </div>
-          <p class="wm-weight-hint" *ngIf="!isEdit">
-            <span nz-icon nzType="bulb" nzTheme="outline"></span>
-            You'll set the weight while training — we remember it for next time.
-          </p>
         </div>
       </div>
+      <p class="wm-weight-hint" *ngIf="!isEdit">
+        <span nz-icon nzType="bulb" nzTheme="outline" aria-hidden="true"></span>
+        Set the weight while training. FitTrack remembers it for next time.
+      </p>
 
       <button type="button" class="wm-add" (click)="addExercise()">
         <span nz-icon nzType="plus"></span>

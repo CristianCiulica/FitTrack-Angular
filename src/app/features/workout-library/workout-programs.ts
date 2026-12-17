@@ -385,7 +385,7 @@ export function workoutPrograms(
       icon: 'aesthetic',
       highlights: [
         'Your Push / Pull / Legs split',
-        'Your seven-exercise Push session',
+        'Push and Pull hypertrophy sessions',
         'Your existing sets are preserved',
       ],
       guidance: [

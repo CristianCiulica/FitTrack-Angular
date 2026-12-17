@@ -1,4 +1,4 @@
-@if (tab() !== 'sessions' && activeSummary(); as active) {
+@if (tab() === 'mine' && activeSummary(); as active) {
   <section class="active-program">
     <div class="active-program-copy">
       <span class="library-eyebrow">YOUR CURRENT PLAN · SESSION {{ active.day }} / 30</span>
@@ -37,28 +37,8 @@
 }
 <div class="library-toolbar">
   <div class="library-tabs" role="group" aria-label="Workout library">
-    <button
-      type="button"
-      [class.active]="tab() === 'discover'"
-      [attr.aria-pressed]="tab() === 'discover'"
-      (click)="setTab('discover')"
-    >
-      Discover plans</button
-    ><button
-      type="button"
-      [class.active]="tab() === 'mine'"
-      [attr.aria-pressed]="tab() === 'mine'"
-      (click)="setTab('mine')"
-    >
-      My training</button
-    ><button
-      type="button"
-      [class.active]="tab() === 'sessions'"
-      [attr.aria-pressed]="tab() === 'sessions'"
-      (click)="setTab('sessions')"
-    >
-      Single sessions
-    </button>
+    <button type="button" [class.active]="tab() === 'sessions'" [attr.aria-pressed]="tab() === 'sessions'" (click)="setTab('sessions')">Single sessions</button>
+    <button type="button" [class.active]="tab() === 'mine'" [attr.aria-pressed]="tab() === 'mine'" (click)="setTab('mine')">Plans</button>
   </div>
   <label class="library-search"
     ><svg viewBox="0 0 24 24" aria-hidden="true">
@@ -72,87 +52,22 @@
       aria-label="Search training library"
   /></label>
 </div>
-@if (tab() === 'discover') {
-  <div class="program-goals" role="group" aria-label="Plan goals">
-    @for (item of goals; track item.id) {
-      <button
-        type="button"
-        [class.selected]="goal() === item.id"
-        [attr.aria-pressed]="goal() === item.id"
-        (click)="goal.set(item.id)"
-      >
-        {{ item.label }}
-      </button>
-    }
-  </div>
-  <header class="library-hero">
-    <h1>Programs</h1>
-    <p>30-session plans</p>
-  </header>
-  <div class="program-grid">
-    @for (program of filteredPrograms(); track program.id) {
-      <button
-        type="button"
-        class="program-tile"
-        [attr.aria-label]="'View ' + program.title + ' plan'"
-        (click)="showProgram(program)"
-      >
-        <div class="program-tile-main">
-          <span class="program-category">{{ program.eyebrow }}</span>
-          <h3>{{ program.title }}</h3>
-          <div class="program-tile-facts">
-            <span
-              ><strong>{{ program.gymDays }}</strong
-              ><small>days / week</small></span
-            >
-            <span
-              ><strong>{{ program.minutes }}</strong
-              ><small>minutes</small></span
-            >
-            <span><strong>30</strong><small>sessions</small></span>
-          </div>
-        </div>
-        <div class="program-tile-bottom">
-          <span class="program-difficulty">
-            <span class="difficulty-caption"
-              ><span>Difficulty</span><strong>{{ program.level }}</strong></span
-            >
-            <span class="difficulty-track" aria-hidden="true"
-              ><span
-                [style.width.%]="
-                  program.level === 'Advanced' ? 100 : program.level === 'Intermediate' ? 66 : 33
-                "
-              ></span
-            ></span>
-          </span>
-          <span class="program-view"
-            >View plan<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5" /></svg
-          ></span>
-        </div>
-      </button>
-    } @empty {
-      <div class="library-empty">
-        <h3>No matching plans.</h3>
-        <p>Try another goal or a shorter search.</p>
-        <button type="button" (click)="query.set(''); goal.set('all')">Show all plans</button>
-      </div>
-    }
-  </div>
-} @else if (tab() === 'mine') {
+@if (tab() === 'mine') {
   @if (filteredSaved().length) {
     <div class="library-section-heading"><h2>Your plans</h2></div>
-    <div class="saved-plan-grid">
+    <div class="library-group">
       @for (item of visibleSaved(); track item.plan.id) {
-        <button type="button" class="saved-plan-card" (click)="viewSavedPlan(item.plan.id)">
-          <span class="library-eyebrow">TRAINING ASSISTANT</span>
-          <h3>{{ item.plan.split }}</h3>
-          <p>
-            {{ item.plan.days.length }} sessions · {{ item.plan.preferences.minutes }} min ·
-            {{ goalLabels[item.plan.preferences.goal] }} ·
-            {{ dateLabel(item.plan.createdAt.slice(0, 10)) }}
-          </p>
-          <span>Open your plan <span aria-hidden="true">→</span></span>
-        </button>
+        <article class="library-row plan-row">
+          <span class="session-mark" aria-hidden="true">
+           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6m4-9v12m0-6h10m0-6v12m4-9v6"/></svg>
+        </span>
+          <button type="button" class="library-row-open" (click)="viewSavedPlan(item.plan.id)">
+            <strong>{{ item.plan.split }}</strong>
+            <small>{{ item.plan.days.length }} sessions · {{ item.plan.preferences.minutes }} min</small>
+            <span class="open-plan">Open your plan</span>
+          </button>
+          <button type="button" class="library-trash" [attr.aria-label]="'Delete plan ' + item.plan.split" (click)="confirmDeletePlan(item.plan.id, item.plan.split)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg></button>
+        </article>
       }
     </div>
   }
@@ -204,24 +119,61 @@
       }
     </details>
   }
+  <div class="library-section-heading" [class.collections-spaced]="filteredSaved().length > 0"><h2>Collections</h2></div>
+  <div class="library-group">
+    <button type="button" class="legends-row" (click)="openLegends.emit()">
+      <span class="session-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5"/></svg>
+      </span>
+      <strong>Legends collection</strong>
+      <span class="collection-stack" aria-hidden="true">
+        @for (athlete of ['arnold', 'mentzer', 'cbum', 'ronnie', 'dorian']; track athlete) {
+          <span class="legend-art" [attr.data-athlete]="athlete"></span>
+        }
+      </span>
+      <span aria-hidden="true">→</span>
+    </button>
+  </div>
+} @else {
+  <div class="library-section-heading"><h2>Single sessions</h2></div>
+  <div class="library-group">
+    @for (routine of filteredSessions(); track routine.name) {
+      <button type="button" class="library-row preset-row" (click)="viewRoutine(routine)">
+        <span class="session-mark" aria-hidden="true">
+           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6m4-9v12m0-6h10m0-6v12m4-9v6"/></svg>
+        </span>
+        <span class="library-row-open">
+          <strong>{{ routine.name }}</strong>
+          <small>{{ routine.exercises.length }} {{ routine.exercises.length === 1 ? 'exercise' : 'exercises' }} · ~{{ minuteEstimate(routine) }} min</small>
+        </span>
+        <span aria-hidden="true">→</span>
+      </button>
+    } @empty {
+      <div class="library-empty"><p>No matching preset sessions.</p></div>
+    }
+  </div>
   <div class="library-section-heading compact">
     <h2>Custom sessions</h2>
     <span>{{ customRoutines().length }} saved</span>
   </div>
-  <div class="session-grid">
+  <div class="library-group">
     @for (routine of visibleCustom(); track routine.id) {
-      <article class="session-tile">
-        <div class="session-kicker"><span>Custom</span><button type="button" class="session-delete" [disabled]="deletingIds.has(routine.id!)" [attr.aria-label]="'Delete ' + routine.name" (click)="deleteRoutine.emit(routine.id!)">•••</button></div>
-        <h3><button type="button" class="session-open" (click)="viewRoutine(routine)">{{ routine.name }}</button></h3>
-        <div class="session-facts"><span>{{ routine.exercises.length }} exercises</span><span>~{{ minuteEstimate(routine) }} min</span></div>
+      <article class="library-row">
+        <span class="session-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6m4-9v12m0-6h10m0-6v12m4-9v6"/></svg>
+        </span>
+        <button type="button" class="library-row-open" (click)="viewRoutine(routine)">
+          <strong>{{ routine.name }}</strong>
+          <small>{{ routine.exercises.length }} {{ routine.exercises.length === 1 ? 'exercise' : 'exercises' }} · ~{{ minuteEstimate(routine) }} min</small>
+        </button>
+        <button type="button" class="library-trash" [disabled]="deletingIds.has(routine.id!)" [attr.aria-label]="'Delete ' + routine.name" (click)="deleteRoutine.emit(routine.id!)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg></button>
       </article>
     } @empty {
       <div class="library-empty">
         <h3>Your sessions live here.</h3>
         <p>
-          Create a custom workout, or build a personalised plan with Training Assistant on Home.
+          Create a custom workout with your own exercises.
         </p>
-        <button type="button" (click)="createWorkout.emit()">Create a session</button>
       </div>
     }
   </div>
@@ -239,51 +191,15 @@
       </button>
     </div>
   }
-} @else {
-  <div class="session-filters" role="group" aria-label="Session category">
-    @for (item of sessionCategories; track item) {
-      <button type="button" [attr.aria-pressed]="category() === item" (click)="category.set(item); page.set(0)">{{ item }}</button>
-    }
-  </div>
-  <div class="session-grid">
-    @for (routine of visibleSessions(); track routine.name) {
-      <article class="session-tile">
-        <div class="session-kicker"><span>{{ routine.category || 'Strength' }}</span><span aria-hidden="true">➜</span></div>
-        <h3><button type="button" class="session-open" (click)="viewRoutine(routine)">{{ routine.name }}</button></h3>
-        <div class="session-facts"><span>{{ routine.exercises.length }} exercises</span><span>~{{ minuteEstimate(routine) }} min</span></div>
-      </article>
-    } @empty {
-      <div class="library-empty">
-        <h3>No sessions found.</h3>
-        <p>Try a workout name or an exercise such as “row”.</p>
-      </div>
-    }
-  </div>
-  @if (filteredSessions().length > 6) {
-    <div class="library-pagination">
-      <button type="button" [disabled]="page() === 0" (click)="changePage(-1)">← Previous</button
-      ><span
-        >{{ page() * 6 + 1 }}–{{ page() * 6 + visibleSessions().length }} of
-        {{ filteredSessions().length }}</span
-      ><button
-        type="button"
-        [disabled]="(page() + 1) * 6 >= filteredSessions().length"
-        (click)="changePage(1)"
-      >
-        Next →
-      </button>
-    </div>
-  }
-}
-<div class="library-section-heading compact"><h2>Collections</h2></div>
-<div class="collection-grid">
-  <button type="button" class="legends-collection-card" (click)="openLegends.emit()">
-    <span class="collection-copy"
-      ><span class="library-eyebrow">CLASSIC BODYBUILDING</span><strong>Legends collection</strong
-      ></span>
-    <span class="collection-stack" aria-hidden="true">@for (athlete of ['arnold', 'mentzer', 'cbum', 'ronnie', 'dorian']; track athlete) { <img [attr.data-athlete]="athlete" [src]="'legends/' + athlete + '.jpg'" alt="" /> }</span>
+  <button type="button" class="create-workout-card" (click)="createWorkout.emit()">
+    <span class="create-card-copy">
+      <span class="library-eyebrow">CUSTOM TRAINING</span>
+      <strong>Create your own workout</strong>
+      <span>Build a routine with your own exercises</span>
+    </span>
+    <span class="create-card-plus" aria-hidden="true">+</span>
   </button>
-</div>
+}
 <dialog
   #detailDialog
   class="program-dialog"
@@ -426,7 +342,7 @@
               <h3>{{ entry.day.title }}</h3>
               @if (entry.day.routine; as routine) {
                 <p class="session-prescription-note">
-                  {{ routine.exercises.length }} exercises · {{ totalSets(routine) }} sets
+                  {{ routine.exercises.length }} {{ routine.exercises.length === 1 ? 'exercise' : 'exercises' }} · {{ totalSets(routine) }} sets
                 </p>
                 <div class="program-exercises">
                   @for (exercise of visibleExercises(); track $index) {
@@ -523,7 +439,7 @@
               <h3>{{ routine.name }}</h3>
             }
             <p>
-              {{ routine.exercises.length }} exercises · {{ totalSets(routine) }} working sets · ~{{
+              {{ routine.exercises.length }} {{ routine.exercises.length === 1 ? 'exercise' : 'exercises' }} · {{ totalSets(routine) }} working sets · ~{{
                 minuteEstimate(routine)
               }}
               min

@@ -1,9 +1,16 @@
-import { test } from 'node:test';
+import { before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { workoutBodySchema, sessionBodySchema } from '../src/validation/activity';
 import { createOnce } from '../src/utils/idempotent-create';
-import { performDeletion } from '../src/services/account-deletion';
-import { makeRequireAuth } from '../src/middleware/auth';
+let performDeletion: typeof import('../src/services/account-deletion').performDeletion;
+let makeRequireAuth: typeof import('../src/middleware/auth').makeRequireAuth;
+
+before(async () => {
+  // Both modules read configuration at import time. These tests inject their own stores.
+  process.env.MONGO_URI = 'mongodb://127.0.0.1/not-used';
+  ({ performDeletion } = await import('../src/services/account-deletion'));
+  ({ makeRequireAuth } = await import('../src/middleware/auth'));
+});
 
 const workout = {
   name: 'Push',

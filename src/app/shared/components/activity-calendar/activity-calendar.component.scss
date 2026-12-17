@@ -4,9 +4,18 @@
 .activity-calendar {
   color: var(--ink);
   padding: 28px;
-  background: var(--surface-strong);
-  border: 1px solid var(--glass-border);
+  background: var(--ft-glass-surface, var(--surface-strong));
+  border: 1px solid var(--ft-glass-border, var(--glass-border));
+  backdrop-filter: var(--ft-glass-blur, none);
+  -webkit-backdrop-filter: var(--ft-glass-blur, none);
   border-radius: 26px;
+  box-shadow: var(--ft-glass-shadow, var(--glass-shadow));
+}
+:host-context(html[data-theme='dark']) .activity-calendar {
+  background: var(--surface-strong);
+  border-color: var(--glass-border);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: var(--glass-shadow);
 }
 .calendar-top {
@@ -17,7 +26,7 @@
   margin-bottom: 25px;
 }
 .eyebrow {
-  font-size: 9px;
+  font-size: .6875rem;
   letter-spacing: 0.15em;
   color: var(--ink-tertiary);
   font-weight: 700;
@@ -44,8 +53,8 @@ button {
   place-items: center;
   padding: 0;
   svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  width: 34px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--hairline);
   border-radius: 10px;
   background: transparent;
@@ -139,7 +148,7 @@ summary > span {
 }
 .weekdays {
   margin-bottom: 11px;
-  font-size: 9px;
+  font-size: .6875rem;
   font-weight: 600;
   color: var(--ink-tertiary);
   text-align: center;
@@ -201,7 +210,7 @@ summary > span {
   gap: 16px;
   margin-top: 19px;
   color: var(--ink-tertiary);
-  font-size: 9px;
+  font-size: .6875rem;
 }
 .legend > span {
   display: inline-flex;
@@ -235,7 +244,7 @@ summary > span {
   justify-content: space-between;
   gap: 10px;
   color: var(--ink-tertiary);
-  font-size: 8px;
+  font-size: .6875rem;
   letter-spacing: 0.13em;
   font-weight: 650;
 }
@@ -263,7 +272,7 @@ summary > span {
 }
 .journal-date > div > span + span {
   color: var(--ink-tertiary);
-  font-size: 10px;
+  font-size: .6875rem;
 }
 .journal-status {
   font-size: 18px;
@@ -315,7 +324,7 @@ summary > span {
   justify-content: space-between;
   gap: 10px;
   margin-top: 23px;
-  font-size: 9px;
+  font-size: .6875rem;
   color: var(--ink-tertiary);
 }
 :host-context(html[data-theme='dark']) {
@@ -381,7 +390,7 @@ summary > span {
     font-size: 12px;
   }
   .day i {
-    font-size: 9px;
+    font-size: .6875rem;
     bottom: 2px;
     right: 4px;
   }
@@ -403,7 +412,7 @@ summary > span {
   }
   .calendar-footnote {
     flex-wrap: wrap;
-    font-size: 8px;
+    font-size: .6875rem;
   }
   .legend {
     justify-content: space-between;
@@ -440,11 +449,23 @@ summary > span {
   .calendar-top { margin: 0; padding: 20px 22px 0; border-bottom: 0; border-radius: 22px 22px 0 0; }
   .month { padding: 4px 16px 15px; border-top: 0; border-radius: 0 0 22px 22px; }
   .calendar-body { gap: 12px; }
-  .arrow { border-radius: 50%; width: 32px; height: 32px; line-height: 1; background: var(--hairline); border: 0; }
+  .arrow { border-radius: 50%; width: 44px; height: 44px; line-height: 1; background: var(--hairline); border: 0; }
   summary { font-size: 15px; }
   .weekdays, .days-grid { gap: 4px; }
   .day { height: 40px; aspect-ratio: auto; font-size: 14px; border-radius: 12px; }
   .legend { justify-content: flex-start; gap: 16px; margin: 14px 4px 0; font-size: 12px; }
   .day-detail { padding: 20px; border-radius: 22px; }
   .journal-link { min-height: 52px; font-size: 16px; border-radius: 16px; }
+}
+
+.legend { flex-wrap: wrap; }
+.month-navigation { min-width: 0; }
+.arrow { flex-shrink: 0; }
+@media (max-width: 380px) {
+  .calendar-top { padding-inline: 10px; }
+  .month { padding-inline: 10px; }
+  .month-navigation { gap: 2px; }
+  summary { padding-inline: 4px; white-space: normal; text-align: center; }
+  .month-browser { left: 50%; right: auto; transform: translateX(-50%); }
+  .legend { gap: 8px; }
 }

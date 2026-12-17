@@ -43,6 +43,21 @@ describe('Running session persistence', () => {
     service = TestBed.inject(RunningSessionService);
     service.getSessions().subscribe();
   });
+  it('syncs a locally saved run when the device comes online', () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    try {
+      service.saveSession({ ...record, clientId: 'offline-run' }).subscribe();
+      expect(api.post).not.toHaveBeenCalled();
+      api.post.mockReturnValue(of({ session: { ...record, id: 'confirmed', clientId: 'offline-run' } }));
+      online.mockReturnValue(true);
+      window.dispatchEvent(new Event('online'));
+      window.dispatchEvent(new Event('online'));
+      expect(api.post).toHaveBeenCalledTimes(1);
+      expect(service.sessions().some(run => run.id === 'confirmed')).toBe(true);
+    } finally {
+      online.mockRestore();
+    }
+  });
   it('retains a record and reports a failed server deletion', () => {
     api.delete.mockReturnValue(throwError(() => new Error('Offline')));
     const failure = vi.fn();

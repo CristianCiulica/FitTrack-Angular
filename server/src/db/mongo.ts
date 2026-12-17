@@ -3,10 +3,6 @@ import { env } from '../config/env';
 
 export async function connectMongo(): Promise<void> {
   mongoose.set('strictQuery', true);
-  await mongoose.connect(env.mongoUri, { autoIndex: true });
-  console.log(`[mongo] connected to ${redactUri(env.mongoUri)}`);
-}
-
-function redactUri(uri: string): string {
-  return uri.replace(/\/\/([^:]+):([^@]+)@/, '//$1:***@');
+  await mongoose.connect(env.mongoUri, { autoIndex: true, serverSelectionTimeoutMS: 8000, waitQueueTimeoutMS: 5000 });
+  console.log('[mongo] connected');
 }

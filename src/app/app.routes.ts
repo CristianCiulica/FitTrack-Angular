@@ -81,7 +81,7 @@ export const routes: Routes = [
       {
         path: 'settings',
         title: 'Settings · FitTrack',
-        canActivate: [authGuard, onboardingGuard],
+        canActivate: [authGuard],
         loadChildren: () => import('./features/settings/settings.routes').then((m) => m.settingsRoutes),
       },
     ],

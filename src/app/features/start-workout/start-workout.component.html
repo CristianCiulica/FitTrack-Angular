@@ -1,32 +1,18 @@
 <nz-layout class="app-layout" [attr.inert]="workoutInProgress() ? '' : null">
 
   <nz-layout class="main-layout">
-    <nz-header class="app-header" *ngIf="state() !== 'finished'">
-      <div class="header-left">
-        <app-menu></app-menu>
-        <h2>
-          <span class="desktop-page-title">Workout</span>
-          <span class="mobile-header-brand">Workout</span>
-        </h2>
-      </div>
-      <div class="header-actions"  *ngIf="!workoutInProgress()">
-        <button type="button" class="create-workout-action" aria-label="Create workout" (click)="openAddWorkout()">
-          <span nz-icon nzType="plus" aria-hidden="true"></span>
-          <span class="button-label">Create workout</span><span class="compact-button-label" aria-hidden="true">Create</span>
-        </button>
-      </div>
-    </nz-header>
-
-    <nz-content role="main" class="app-content">
+    <nz-content role="main" class="app-content mobile-menu-content">
       <div class="container">
 
         <!-- SETUP STATE -->
         <ng-container *ngIf="state() === 'setup'">
+          <header class="workout-top-menu">
+            <app-menu />
+            <h1>Workout</h1>
+          </header>
           <app-workout-library
-            [initialTab]="libraryTab()"
             [gymRoutines]="gymRoutines"
             [homeRoutines]="homeRoutines"
-            [routines]="routines"
             [personalRoutines]="personalRoutines()"
             [deletingIds]="deletingIds()"
             (startRoutine)="startLibraryRoutine($event)"
@@ -55,7 +41,7 @@
                 <small class="load-change" [class.load-up]="change.delta > 0" [class.load-down]="change.delta < 0">Set {{ change.set }} · {{ change.delta > 0 ? '+' : '' }}{{ change.delta | number:'1.0-1' }} {{ weightUnit() }} <span>vs {{ change.date | date:'MMM d' }}</span></small>
               }
             </div> }</div>
-            <p *ngIf="savedLocally()" class="summary-saved" role="status">{{ savedLocally() ? 'Saved on this device. It will sync when you reconnect and open your history.' : 'Saved to your workout history.' }}</p>
+            <p *ngIf="savedLocally()" class="summary-saved" role="status">Saved on this device. Syncs when you reconnect.</p>
             <div class="summary-actions"><button type="button" (click)="exportSummary()" [disabled]="exporting()">{{ exporting() ? 'Preparing image…' : 'Save as image' }}</button><a routerLink="/dashboard" class="summary-primary" (click)="reset()">Back to Home</a></div>
           </section>
         </ng-container>
@@ -83,7 +69,7 @@
         @if (legendRoutine(); as routine) {
           <div class="log-scroll">
             <header class="athlete-cover">
-              <img [attr.data-athlete]="plan.id" [src]="'legends/' + plan.id + '.jpg'" alt="" />
+              <span class="legend-art" [attr.data-athlete]="plan.id" aria-hidden="true"></span>
               <button type="button" class="log-back" aria-label="Back to legends" (click)="backToLegends()"><span nz-icon nzType="left"></span></button>
               <div><h1>{{ plan.athlete }}</h1><p class="log-title">{{ plan.title }}</p></div>
             </header>
@@ -125,7 +111,7 @@
           @for (plan of officialPlans; track plan.id) {
             <button type="button" class="lc-athlete-card" (click)="openPlan(plan)">
               <div class="lc-portrait">
-                <img [attr.data-athlete]="plan.id" [src]="'legends/' + plan.id + '.jpg'" alt="" loading="lazy" />
+                <span class="legend-art" [attr.data-athlete]="plan.id" aria-hidden="true"></span>
                 <span class="lc-card-number">{{ ($index + 1).toString().padStart(2, '0') }}</span>
                 <div><span>{{ plan.title }}</span><h2>{{ plan.athlete }}</h2></div>
               </div>

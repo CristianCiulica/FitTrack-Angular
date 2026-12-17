@@ -1,3 +1,5 @@
+import { routePreview } from '../utils/route-preview';
+import { historyPage } from '../utils/history-page';
 import { Router } from 'express';
 import { Document } from 'mongoose';
 import { RunningSession } from '../models/running-session.model';
@@ -28,17 +30,36 @@ function serialize(doc: Document | any) {
 
 router.get('/', async (req, res, next) => {
   try {
-    const items = await RunningSession.find({ userId: req.user!.uid }).sort({ startedAt: -1 });
+    // Older installed clients still expect an unpaged response.
+    if (req.query.limit !== undefined || req.query.cursor !== undefined) {
+      const page = historyPage(req.query, 'startedAt');
+      const items = await RunningSession.find({ userId: req.user!.uid, ...page.after })
+        .select('-route').sort(page.sort).limit(page.limit + 1).lean();
+      res.json({ sessions: items.slice(0, page.limit).map(row => ({ ...serialize(row), route: undefined, routeDeferred: row.routePointCount !== 0,
+        routePreview: row.routePreview, routePointCount: row.routePointCount })), nextCursor: page.next(items) });
+      return;
+    }
+    const items = await RunningSession.find({ userId: req.user!.uid }).sort({ startedAt: -1 }).lean();
     res.json({ sessions: items.map(serialize) });
   } catch (err) {
     next(err);
   }
 });
 
+router.get('/:id/route', async (req, res, next) => {
+  try {
+    const row = await RunningSession.findOne({ _id: req.params.id, userId: req.user!.uid })
+      .select('route -_id').lean();
+    if (!row) { res.status(404).json({ error: 'Run not found' }); return; }
+    res.json({ route: row.route ?? [] });
+  } catch (error) { next(error); }
+});
+
 router.post('/', async (req, res, next) => {
   try {
     const body = sessionBodySchema.parse(req.body);
-    const created = await createOnce(RunningSession, req.user!.uid, body);
+    const data = { ...body, routePreview: routePreview(body.route), routePointCount: body.route?.length ?? 0 };
+    const created = await createOnce(RunningSession, req.user!.uid, data);
     res.status(201).json({ session: serialize(created) });
   } catch (err) {
     next(err);

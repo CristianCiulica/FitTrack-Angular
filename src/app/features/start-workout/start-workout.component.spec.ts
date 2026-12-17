@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { readProgramSession } from '../../core/utils/program-records';
 import { vi } from 'vitest';
 import { of, throwError, Subject } from 'rxjs';
@@ -7,13 +8,15 @@ describe('Workout session recovery', () => {
   let component: StartWorkoutComponent;
   let save: ReturnType<typeof vi.fn>;
   let history: ReturnType<typeof vi.fn>;
+  const savedRecords = signal<{ id: string }[]>([]);
   beforeEach(() => {
     vi.useFakeTimers();
+    savedRecords.set([]);
     save = vi.fn(() => of({ id: 'saved' }));
     history = vi.fn(() => of([]));
     component = new StartWorkoutComponent(
       { currentUserId: 'test' } as any,
-      { getWorkouts: history, addWorkout: save, isDurablySaved: () => true } as any,
+      { workouts: savedRecords, getWorkouts: history, addWorkout: save, isDurablySaved: () => true } as any,
       { weightKg: () => 75 } as any,
       { success: vi.fn(), error: vi.fn(), warning: vi.fn() } as any,
       { queryParams: of({}) } as any,
@@ -124,12 +127,13 @@ describe('Workout session recovery', () => {
     expect(component.totalSets()).toBe(2);
   });
 
-  it('logs the Lower Home hold in seconds and restores its unit in the library', () => {
-    const routine = component.routines.find(routine => routine.name === 'Lower Home')!;
-    component.selectRoutine(routine, 'lower-home');
+  it('logs a timed hold in seconds and restores its unit in the library', () => {
+    component.selectRoutine({ name: 'Timed session', exercises: [
+      { name: 'Wide Squat Hold', sets: 1, reps: 30, repUnit: 'seconds', weight: 0, muscleGroup: 'Legs' },
+      { name: 'Kickback (per leg)', sets: 1, reps: 20, weight: 0, muscleGroup: 'Legs' },
+    ] }, 'timed-session');
     component.startWorkout();
-    expect(component.totalSets()).toBe(12);
-    for (let i = 0; i < 6; i++) component.skipSet();
+    expect(component.totalSets()).toBe(2);
     expect(component.currentExercise()?.name).toBe('Wide Squat Hold');
     expect(component.currentExercise()?.repUnit).toBe('seconds');
     expect(component.currentReps()).toBe(0);
@@ -138,7 +142,7 @@ describe('Workout session recovery', () => {
     component.finishSet(); component.skipRest();
     expect(component.currentExercise()?.name).toBe('Kickback (per leg)');
     expect(component.currentReps()).toBe(20);
-    for (let i = 0; i < 5; i++) component.skipSet();
+    component.skipSet();
     component.finishWorkout();
     const saved = save.mock.calls[0][0];
     expect(saved.exercises).toEqual([expect.objectContaining({
@@ -325,10 +329,13 @@ describe('Workout session recovery', () => {
     save.mockReturnValueOnce(throwError(() => new Error('Offline')));
     component.finishWorkout();
     vi.advanceTimersByTime(10000);
+    savedRecords.set([{ id: 'w_local' }]);
     save.mockReturnValueOnce(of({id:'w_local'})); component.finishWorkout();
     expect(save.mock.calls[1][0].durationSeconds).toBe(90);
     expect(component.finishedDuration()).toBe(90);
     expect(component.savedLocally()).toBe(true);
+    savedRecords.set([{ id: 'confirmed' }]);
+    expect(component.savedLocally()).toBe(false);
   });
 
 });
@@ -360,7 +367,7 @@ describe('Workout draft and immediate input', () => {
     component.cancelWorkout(); component.ngOnDestroy();
     component = create({ plan: 'push-pull-legs' }); component.ngOnInit();
     expect(component.gymPlanOpen()).toBe(true);
-    expect(component.gymRoutines.map(routine => routine.name)).toEqual(['PUSH', 'PULL', 'LEGS']);
+    expect(component.gymRoutines.map(routine => routine.name)).toEqual(['Push Hypertrophy', 'Pull Hypertrophy', 'LEGS']);
   });
   it('preserves a recovered session instead of covering it with the recommended plan', () => {
     component.ngOnDestroy();

@@ -97,9 +97,9 @@ html[data-theme='dark'] body .legend-dot.target { background: #e5e5ea !important
 /* Content cards are opaque enough for comfortable extended reading. */
 html[data-theme='dark'] body :is(
   .plan-promo, .plan-card, .legend-card, .plan-hero, .live-weight,
-  .cardio-session-card, .table-card, .mobile-workout-card, .wm-exercise,
+  .cardio-session-card, .table-card, .mobile-workout-card,
   .settings-card, .projection,
-  .recent-empty, .empty-cardio-history, .mobile-empty-state,
+  .empty-cardio-history, .mobile-empty-state,
   .empty-personal-routines, .goal-options button
 ) {
   color: var(--theme-ink) !important;
@@ -112,7 +112,7 @@ html[data-theme='dark'] body :is(.plan-card:hover, .plan-promo:hover) {
 }
 html[data-theme='dark'] body :is(.heading-count, .plan-chip, .filter-pills button, .stepper-btn,
   .segmented, .goal-segmented-large, .modern-close-icon,
-  .desktop-exercise-stats span, .cardio-details, .wm-summary,
+  .desktop-exercise-stats span, .cardio-details,
   .projection-grid > div, .result-section.compact p, .option-icon) {
   background: var(--theme-raised) !important;
   color: var(--theme-muted) !important;
@@ -160,7 +160,7 @@ html[data-theme='dark'] body :is(.text-input:focus, .glass-input:focus, .wm-inpu
   box-shadow: 0 0 0 3px rgba(100,181,255,.18) !important;
 }
 html[data-theme='dark'] body :is(.text-input, .glass-input, .wm-input, .apple-input)::placeholder { color: #98989f !important; }
-html[data-theme='dark'] body :is(.wm-btn-ghost, .ghost-btn, .google-btn, .assistant-back,
+html[data-theme='dark'] body :is(.ghost-btn, .google-btn, .assistant-back,
   .assistant-reset, .avatar-edit, .hamburger) {
   color: var(--theme-ink) !important;
   background: var(--theme-raised) !important;
@@ -172,7 +172,6 @@ html[data-theme='dark'] body .calc-row :is(select, .ant-input-number-input) { co
 html[data-theme='dark'] body .calc-row nz-input-number { background: transparent !important; }
 html[data-theme='dark'] body .wm-input.is-invalid { border-color: #ff6961 !important; }
 html[data-theme='dark'] body .wm-select-native.is-invalid { border-color: #ff6961 !important; }
-html[data-theme='dark'] body .wm-weight-hint { background: rgba(10,132,255,.12) !important; }
 html[data-theme='dark'] body :is(.auth-wrapper, .onboarding)::before {
   background: radial-gradient(70% 65% at 10% 8%, rgba(10,132,255,.12), transparent 70%),
     radial-gradient(60% 60% at 95% 90%, rgba(94,92,230,.09), transparent 70%), #101014 !important;

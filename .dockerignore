@@ -12,3 +12,15 @@ server/node_modules
 firebase-service-account.json
 .env.local
 .env
+.env.*
+**/.env*
+public/firebase-config.js
+android
+ios
+docs
+video
+output
+ProiectFinalDAM*
+*.pem
+*.p12
+**/*service-account*.json

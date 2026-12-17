@@ -13,5 +13,8 @@ export interface RunningSession {
   averageSpeedKmh: number;
   calories: number;
   /** traseul GPS: perechi [lat, lng] */
+  routePreview?: [number, number][];
+  routePointCount?: number;
+  routeDeferred?: boolean;
   route?: [number, number][];
 }

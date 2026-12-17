@@ -1,3 +1,4 @@
+import { historyPage } from '../utils/history-page';
 import { Router } from 'express';
 import { Workout } from '../models/workout.model';
 import { workoutBodySchema } from '../validation/activity';
@@ -25,7 +26,15 @@ function serialize(doc: any) {
 
 router.get('/', async (req, res, next) => {
   try {
-    const items = await Workout.find({ userId: req.user!.uid }).sort({ date: -1, createdAt: -1 });
+    // Older installed clients still expect an unpaged response.
+    if (req.query.limit !== undefined || req.query.cursor !== undefined) {
+      const page = historyPage(req.query, 'date');
+      const items = await Workout.find({ userId: req.user!.uid, ...page.after })
+        .sort(page.sort).limit(page.limit + 1).lean();
+      res.json({ workouts: items.slice(0, page.limit).map(serialize), nextCursor: page.next(items) });
+      return;
+    }
+    const items = await Workout.find({ userId: req.user!.uid }).sort({ date: -1, createdAt: -1 }).lean();
     res.json({ workouts: items.map(serialize) });
   } catch (err) {
     next(err);

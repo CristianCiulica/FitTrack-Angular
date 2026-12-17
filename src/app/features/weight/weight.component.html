@@ -1,7 +1,7 @@
 <nz-layout class="app-layout">
 
   <nz-layout class="main-layout">
-    <nz-content role="main" class="app-content">
+    <nz-content role="main" class="app-content mobile-menu-content">
       <div class="weight-page">
         <header class="weight-heading"><app-menu /><h1>Weight history</h1></header>
         @if (error()) { <div class="weight-error" role="alert">{{ error() }} @if (!loaded()) { <button type="button" (click)="load()" [disabled]="loading()">Try again</button> }</div> }

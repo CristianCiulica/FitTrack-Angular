@@ -47,7 +47,7 @@
               }
             </div>
             <h1 #heading tabindex="-1">{{ questions[step()].title }}</h1>
-            @if (step() === 3) { <p class="question-copy">{{ questions[step()].description }}</p> }
+
             @switch (step()) {
               @case (0) {
                 <div class="choice-stack">
@@ -176,7 +176,6 @@
                         (click)="toggleDay(i)"
                       >
                         <span>{{ day.slice(0, 3) }}</span
-                        ><strong>{{ day.slice(0, 1) }}</strong
                         ><span class="day-dot" aria-hidden="true"></span>
                       </button>
                     }
@@ -198,10 +197,6 @@
                     }
                   </div>
                 </fieldset>
-                <p class="field-note">
-                  Choose the week you can repeat. Your split will follow your actual days, and
-                  longer rests stay in the time estimate.
-                </p>
               }
               @case (4) {
                 <div class="choice-stack">
@@ -277,68 +272,23 @@
       } @else if (plan(); as p) {
         <div class="result-layout">
           <section class="plan-intro">
-            <div class="plan-intro-top">
-              <span class="eyebrow">BUILT AROUND YOUR WEEK</span
-              ><button
-                type="button"
-                class="quiet-action"
-                [disabled]="saving()"
-                (click)="startAgain()"
-              >
-                Start again
-              </button>
+            <div>
+              <h1 #heading tabindex="-1">{{ p.split }}</h1>
+              <p>{{ p.days.length }} days a week · {{ p.preferences.minutes }} min per session</p>
             </div>
-            <h1 #heading tabindex="-1">{{ p.split }}<span class="title-dot">.</span></h1>
-            <p>{{ p.rationale }}</p>
-            <div class="plan-context">
-              <span>{{ goalLabels[p.preferences.goal] }}</span
-              ><span>{{ focusLabels[p.preferences.focus] }}</span>
-            </div>
+            <button type="button" class="quiet-action" [disabled]="saving()" (click)="startAgain()">Start again</button>
           </section>
-          <div class="plan-summary">
-            <div>
-              <strong>{{ p.days.length }}<small> days</small></strong
-              ><span>Per week</span>
-            </div>
-            <div>
-              <strong>{{ p.preferences.minutes }}<small> min</small></strong
-              ><span>Session budget</span>
-            </div>
-            <div>
-              <strong
-                >{{
-                  p.preferences.readiness === 'returning' || p.preferences.experience === 'new'
-                    ? '3'
-                    : '2'
-                }}<small> reps</small></strong
-              ><span>Left in reserve</span>
-            </div>
-          </div>
           <div class="result-columns">
             <div class="sessions-column">
-              <div class="section-heading">
-                <h2>Your training week</h2>
-                <span>Repeat & progress</span>
-              </div>
               <div class="plan-week" role="group" aria-label="Select a training day">
                 @for (weekday of weekdays; track weekday; let i = $index) {
                   @if (dayForWeekday(i); as day) {
-                    <button
-                      type="button"
-                      [class.active]="activeDay() === day.index"
+                    <button type="button" [class.active]="activeDay() === day.index"
                       [attr.aria-pressed]="activeDay() === day.index"
                       [attr.aria-label]="weekday + ': ' + day.name"
-                      (click)="selectDay(day.index)"
-                    >
-                      <span>{{ weekLabel(i) }}</span
-                      ><strong>{{ day.index + 1 }}</strong
-                      ><span class="week-status">Train</span>
-                    </button>
+                      (click)="selectDay(day.index)">{{ weekLabel(i) }}</button>
                   } @else {
-                    <div class="rest-day">
-                      <span>{{ weekLabel(i) }}</span
-                      ><strong>—</strong><span class="week-status">Rest</span>
-                    </div>
+                    <span class="rest-day" [attr.aria-label]="weekday + ': rest'">{{ weekLabel(i) }}</span>
                   }
                 }
               </div>
@@ -346,26 +296,18 @@
                 <div class="session-title">
                   <div>
                     <h2>{{ day.name }}</h2>
-                    <p>{{ day.emphasis }}</p>
+                    <p>{{ day.exercises.length }} exercises · {{ totalSets() }} sets</p>
                   </div>
                   <span class="session-duration">~{{ day.estimatedMinutes }} min</span>
                 </div>
-                <p class="session-meta">
-                  {{ day.exercises.length }} exercises <span>·</span> {{ totalSets() }} working sets
-                  <span>·</span> Warm-up included in time
-                </p>
                 <div class="exercise-list">
                   @for (exercise of day.exercises; track exercise.movement.id; let i = $index) {
                     <article class="exercise-card">
                       <div class="exercise-top">
-                        <span class="exercise-number">{{
-                          (i + 1).toString().padStart(2, '0')
-                        }}</span>
                         <div>
                           <h3>{{ exercise.movement.name }}</h3>
                           <p>
-                            {{ exercise.movement.primary
-                            }}{{ exercise.movement.unilateral ? ' · Both sides' : '' }}
+                            {{ exercise.sets }} sets × {{ exercise.minReps }}–{{ exercise.maxReps }} reps{{ exercise.movement.unilateral ? ' per side' : '' }}
                           </p>
                         </div>
                         <button
@@ -381,28 +323,9 @@
                           ><span>Swap</span>
                         </button>
                       </div>
-                      <div class="exercise-prescription">
-                        <div>
-                          <strong>{{ exercise.sets }}</strong
-                          ><span>Sets</span>
-                        </div>
-                        <div>
-                          <strong>{{ exercise.minReps }}–{{ exercise.maxReps }}</strong
-                          ><span>{{ exercise.movement.unilateral ? 'Reps / side' : 'Reps' }}</span>
-                        </div>
-                        <div>
-                          <strong>{{ restLabel(exercise.restSeconds) }}</strong
-                          ><span>Rest</span>
-                        </div>
-                        <div>
-                          <strong>{{ exercise.rir }}</strong
-                          ><span>Reps left</span>
-                        </div>
-                      </div>
                       <details class="coaching-detail">
-                        <summary>
-                          Execution & starting load <span aria-hidden="true">+</span>
-                        </summary>
+                        <summary>Exercise details</summary>
+                        <p>{{ exercise.movement.primary }} · Rest {{ restLabel(exercise.restSeconds) }} · {{ exercise.rir }} reps in reserve</p>
                         <p>{{ exercise.movement.cue }}</p>
                         <div class="load-reference">
                           <strong>{{ loadHint(exercise).value }}</strong>
@@ -415,8 +338,8 @@
                           [attr.aria-label]="'Alternatives for ' + exercise.movement.name"
                         >
                           <div>
-                            <strong>Same role. Different movement.</strong>
-                            <p>Matched to your equipment and this exercise’s primary muscle.</p>
+                            <strong>Alternatives</strong>
+
                           </div>
                           @for (alternative of alternatives(); track alternative.id) {
                             <button type="button" (click)="swap(i, alternative.id)">
@@ -438,22 +361,14 @@
                     </article>
                   }
                 </div>
-                <div class="warmup-note">
-
-                  <div>
-                    <strong>Earn your working weight.</strong>
-                    <p>
-                      Start with easy movement, then 2–3 progressively heavier warm-up sets for your
-                      first main lift. Use fewer warm-up reps as load rises; stay well short of
-                      fatigue. The listed working sets exclude warm-ups.
-                    </p>
-                  </div>
-                </div>
               }
             </div>
             <aside class="plan-sidebar">
               <details class="plan-guidance">
-                <summary>Make the plan work for you <span aria-hidden="true">+</span></summary>
+                <summary>Training notes</summary>
+                <p>{{ p.rationale }}</p>
+                <p>{{ goalLabels[p.preferences.goal] }} · {{ focusLabels[p.preferences.focus] }}</p>
+                <p>Allow time for a warm-up. Start with easy movement and build up to your working weight over 2–3 sets.</p>
                 <p>
                   Keep the same exercises for several weeks so your logs are comparable. Swap when
                   equipment or comfort requires it.
@@ -471,7 +386,7 @@
                 </p>
               </details>
               <details class="plan-sources">
-                <summary>The principles behind this plan <span aria-hidden="true">+</span></summary>
+                <summary>Sources</summary>
                 <p>
                   These are practical starting prescriptions informed by resistance-training
                   research. Your response and recovery still guide adjustments.

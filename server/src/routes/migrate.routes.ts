@@ -1,3 +1,4 @@
+import { routePreview } from '../utils/route-preview';
 import { Router } from 'express';
 import { z } from 'zod';
 import { Workout } from '../models/workout.model';
@@ -45,10 +46,13 @@ router.post('/', strictLimiter, async (req, res, next) => {
       });
     }
     for (const session of body.runningSessions) {
-      await createOnce(RunningSession, uid, {
+      const data = {
         ...session,
+        routePreview: routePreview(session.route),
+        routePointCount: session.route.length,
         clientId: session.clientId ?? legacyId('run', session),
-      });
+      };
+      await createOnce(RunningSession, uid, data);
     }
 
     await UserProfile.updateOne(

@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 
 interface FitTrackRuntimeConfig {
   firebase?: FirebaseOptions;
+  appleSignInEnabled?: boolean;
   /** setat doar cand API_BASE_URL a fost dat explicit la build */
   apiBaseUrl?: string | null;
   localApiBaseUrl?: string;

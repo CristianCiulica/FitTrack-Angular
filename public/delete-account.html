@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete account · FitTrack</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: Canvas; color: CanvasText; line-height: 1.6; }
+    main { max-width: 66ch; margin: auto; padding: 20px 20px 64px; }
+    .back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: inherit; font-weight: 600; text-decoration: none; }
+    .back:hover { text-decoration: underline; }
+    h1 { margin: 20px 0 4px; font-size: clamp(32px, 6vw, 44px); line-height: 1.12; letter-spacing: -.045em; }
+    h2 { margin: 28px 0 6px; font-size: 21px; line-height: 1.25; }
+    p { margin: 8px 0; }
+    .updated { font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="./">‹ FitTrack</a>
+    <h1>Delete your FitTrack account</h1>
+    <p>You can delete your account here on the web or from the app. You do not need to reinstall the app.</p>
+    <ol>
+      <li><a href="./auth/login">Sign in</a> with the account you want to delete.</li>
+      <li>Open <a href="./settings">Settings</a>. Choose <strong>Export to JSON</strong> first if you want to keep a copy.</li>
+      <li>Select <strong>Delete account</strong> and confirm. If prompted, sign in again and confirm within five minutes.</li>
+    </ol>
+    <h2>What happens to your data</h2>
+    <p>Deletion is permanent. FitTrack removes your sign-in account, profile, workouts, runs and routes, weight history and food diary. If processing is interrupted, FitTrack keeps the account identifier to retry the deletion.</p>
+    <p>FitTrack clears the account cache on this device. Remove local copies on other devices and any downloaded exports separately. Uninstalling the app alone does not delete your account.</p>
+    <a class="back" href="./privacy-policy.html">Privacy policy</a>
+  </main>
+</body>
+</html>

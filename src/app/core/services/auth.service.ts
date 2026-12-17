@@ -1,11 +1,14 @@
 import { Injectable, signal } from '@angular/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import {
   Auth,
   signInWithEmailAndPassword,
+  signInWithCredential,
   createUserWithEmailAndPassword,
   signOut,
   setPersistence,
   browserLocalPersistence,
+  browserPopupRedirectResolver,
   browserSessionPersistence,
   updateProfile,
   user,
@@ -18,16 +21,23 @@ import {
   User,
 } from '@angular/fire/auth';
 import { Router } from '@angular/router';
-import { from, Observable } from 'rxjs';
+import { from, Observable, switchMap } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { inject } from '@angular/core';
 import { MigrationService } from './migration.service';
 import { ProfileService } from './profile.service';
+import { WorkoutService } from './workout.service';
+import { RunningSessionService } from './running-session.service';
 import { NativeRunService } from './native-run.service';
+
+const nativeApple = registerPlugin<{ signIn(): Promise<{ idToken: string; rawNonce: string }> }>('FitTrackApple');
+const nativeGoogle = registerPlugin<{ signIn(): Promise<{ idToken: string }> }>('FitTrackGoogle');
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private auth = inject(Auth);
+  private readonly workouts = inject(WorkoutService);
+  private readonly runs = inject(RunningSessionService);
   private nativeRun = inject(NativeRunService);
   private router = inject(Router);
   private migration = inject(MigrationService);
@@ -49,6 +59,8 @@ export class AuthService {
         this.profileService.clear();
         return;
       }
+      this.workouts.retryPending();
+      this.runs.retryPending();
       this.migration.migrateIfNeeded(uid);
       this.profileService
         .load(true)
@@ -56,7 +68,7 @@ export class AuthService {
     });
 
   // Firebase restores the session when returning from provider sign-in.
-  private readonly redirectSub = getRedirectResult(this.auth)
+  private readonly redirectSub = !Capacitor.isNativePlatform() && getRedirectResult(this.auth)
     .then((result) => {
       if (result?.user) {
         this.router.navigate(['/dashboard']);
@@ -100,22 +112,34 @@ export class AuthService {
   }
 
   signInWithGoogle() {
+    if (Capacitor.getPlatform() === 'android') {
+      return from(nativeGoogle.signIn()).pipe(
+        switchMap(({ idToken }) =>
+          signInWithCredential(this.auth, GoogleAuthProvider.credential(idToken)),
+        ),
+      );
+    }
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
 
     // iOS PWA requires synchronous popup execution (no async/awaits before calling signInWithPopup).
     // Default persistence is already local, so we don't need to call setPersistence.
-    return from(signInWithPopup(this.auth, provider));
+    return from(signInWithPopup(this.auth, provider, browserPopupRedirectResolver));
   }
 
   signInWithApple() {
     const provider = new OAuthProvider('apple.com');
+    if (Capacitor.getPlatform() === 'ios' && Capacitor.isPluginAvailable('FitTrackApple')) {
+      return from(nativeApple.signIn()).pipe(
+        switchMap(tokens => signInWithCredential(this.auth, provider.credential(tokens))),
+      );
+    }
     provider.addScope('email');
     provider.addScope('name');
     provider.setCustomParameters({ locale: navigator.language.replace('-', '_') });
-    const attempt = signInWithPopup(this.auth, provider).catch((error: { code?: string }) => {
+    const attempt = signInWithPopup(this.auth, provider, browserPopupRedirectResolver).catch((error: { code?: string }) => {
       // A same-origin auth helper can recover the redirect session even with partitioned storage.
-      if (error.code === 'auth/popup-blocked' && location.host === this.auth.config.authDomain) {
+      if (!Capacitor.isNativePlatform() && error.code === 'auth/popup-blocked' && location.host === this.auth.config.authDomain) {
         return signInWithRedirect(this.auth, provider);
       }
       throw error;

@@ -76,16 +76,25 @@
   background: none;
   padding: 0;
   color: var(--accent);
-  font-size: 10px;
+  font-size: .6875rem;
   cursor: pointer;
   margin-top: 8px;
 }
 .weight-journey,
 .profile-form-card {
   padding: 28px;
-  background: var(--surface-strong);
-  border: 1px solid var(--hairline);
+  background: var(--ft-glass-surface, var(--surface-strong));
+  border: 1px solid var(--ft-glass-border, var(--hairline));
+  backdrop-filter: var(--ft-glass-blur, none);
+  -webkit-backdrop-filter: var(--ft-glass-blur, none);
   border-radius: 24px;
+  box-shadow: var(--ft-glass-shadow, var(--glass-shadow));
+}
+:host-context(html[data-theme='dark']) :is(.weight-journey, .profile-form-card) {
+  background: var(--surface-strong);
+  border-color: var(--hairline);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: var(--glass-shadow);
 }
 .weight-journey {
@@ -223,11 +232,11 @@ fieldset {
   padding-top: 24px;
   border-top: 1px solid var(--hairline);
   color: var(--ink-tertiary);
-  font-size: 9px;
+  font-size: .6875rem;
   letter-spacing: 0.06em;
 }
 .form-divider a {
-  font-size: 10px;
+  font-size: .6875rem;
   letter-spacing: 0;
 }
 .height-inputs {
@@ -246,7 +255,7 @@ fieldset {
   border-top: 1px solid var(--hairline);
 }
 .save-status {
-  font-size: 10px;
+  font-size: .6875rem;
   color: var(--ink-tertiary);
 }
 .save-buttons {
@@ -260,11 +269,12 @@ fieldset {
   gap: 16px;
   padding: 13px 18px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   font: inherit;
   font-size: 12px;
-  font-weight: 550;
-  background: var(--accent);
+  font-weight: 600;
+  background: var(--ft-primary-blue, var(--accent));
+  box-shadow: none;
   color: white;
   cursor: pointer;
 }
@@ -348,7 +358,7 @@ fieldset {
     margin-left: 5px;
   }
   .journey-time {
-    font-size: 10px;
+    font-size: .6875rem;
   }
   .field-grid {
     gap: 13px;
@@ -408,9 +418,12 @@ fieldset {
   gap: 7px;
   min-width: 0;
   padding: 18px 8px 13px;
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--ft-glass-border, var(--hairline));
   border-radius: 18px;
-  background: var(--surface-strong);
+  background: var(--ft-glass-surface, var(--surface-strong));
+  backdrop-filter: var(--ft-glass-blur, none);
+  -webkit-backdrop-filter: var(--ft-glass-blur, none);
+  box-shadow: var(--ft-glass-shadow, none);
   color: var(--ink);
   font: inherit;
   cursor: pointer;
@@ -423,7 +436,7 @@ fieldset {
   }
   small {
     color: var(--ink-tertiary);
-    font-size: 10px;
+    font-size: .6875rem;
     line-height: 1.5;
   }
   &:focus-visible {
@@ -448,7 +461,7 @@ fieldset {
   gap: 5px;
   margin-top: auto;
   padding-top: 6px;
-  font-size: 10px;
+  font-size: .6875rem;
   color: var(--ink-secondary);
 }
 .selected .badge-selection {
@@ -503,7 +516,7 @@ fieldset {
 }
 .badge-manage .anticon {
   margin-left: 5px;
-  font-size: 9px;
+  font-size: .6875rem;
 }
 .profile-badges[open] .badge-manage .anticon {
   visibility: hidden;

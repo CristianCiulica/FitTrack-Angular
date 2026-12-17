@@ -4,6 +4,16 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class RunTrackingMathTest {
+    @Test public void sendsOnlyNewPointsOnAnUnchangedRoute() {
+        assertTrue(RunTrackingMath.canAppend("a", "a", 3999, 4000));
+        assertTrue(RunTrackingMath.canAppend("a", "a", 4000, 4000));
+    }
+    @Test public void fallsBackToFullRouteAfterCompactionOrSessionChange() {
+        assertFalse(RunTrackingMath.canAppend("b", "a", 10, 2501));
+        assertFalse(RunTrackingMath.canAppend("a", "a", 5000, 2501));
+        assertFalse(RunTrackingMath.canAppend("a", null, 0, 100));
+        assertFalse(RunTrackingMath.canAppend("a", "a", -1, 100));
+    }
     @Test public void acceptsRunningAtPlausibleSpeed() {
         assertTrue(RunTrackingMath.acceptSegment(12, 4, 10));
     }

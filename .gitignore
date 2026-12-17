@@ -54,3 +54,12 @@ Thumbs.db
 
 # Firebase deploy cache
 .firebase/
+firebase-debug*.log
+
+# Local platform credentials and signing files
+/android/app/google-services.json
+/ios/App/App/GoogleService-Info.plist
+*.jks
+*.keystore
+*.p12
+*.mobileprovision

@@ -23,8 +23,11 @@
   align-items: center;
   gap: 10px;
   padding: 12px 15px;
-  background: var(--surface-strong);
-  border: 1px solid var(--hairline);
+  background: var(--ft-glass-surface-strong, var(--surface-strong));
+  border: 1px solid var(--ft-glass-border, var(--hairline));
+  backdrop-filter: var(--ft-glass-blur, none);
+  -webkit-backdrop-filter: var(--ft-glass-blur, none);
+  box-shadow: var(--ft-glass-shadow, none);
   border-radius: 16px;
   svg {
     width: 18px;
@@ -58,8 +61,11 @@
 }
 .record-card {
   min-width: 0;
-  background: var(--surface-strong);
-  border: 1px solid var(--hairline);
+  background: var(--ft-glass-surface, var(--surface-strong));
+  border: 1px solid var(--ft-glass-border, var(--hairline));
+  backdrop-filter: var(--ft-glass-blur, none);
+  -webkit-backdrop-filter: var(--ft-glass-blur, none);
+  box-shadow: var(--ft-glass-shadow, none);
   border-radius: 24px;
   overflow: hidden;
   header {
@@ -76,7 +82,7 @@
     }
   }
   time {
-    font-size: 10px;
+    font-size: .6875rem;
     color: var(--ink-tertiary);
   }
 }
@@ -189,7 +195,7 @@ details[open] summary svg {
   }
   small {
     display: block;
-    font-size: 10px;
+    font-size: .6875rem;
     color: var(--ink-secondary);
     overflow-wrap: anywhere;
   }

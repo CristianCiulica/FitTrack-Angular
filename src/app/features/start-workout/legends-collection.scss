@@ -37,7 +37,7 @@
 }
 .lc-eyebrow {
   color: var(--ink-tertiary);
-  font-size: 9px;
+  font-size: .6875rem;
   letter-spacing: 0.14em;
   font-weight: 650;
 }
@@ -62,7 +62,7 @@
   flex-wrap: wrap;
   gap: 18px;
   margin: 24px 0 35px;
-  font-size: 10px;
+  font-size: .6875rem;
   color: var(--ink-tertiary);
 }
 .lc-index-meta > span + span::before {
@@ -97,12 +97,10 @@
   inset: 0;
   background: linear-gradient(180deg, #0001 25%, #0003 50%, #000d 100%);
 }
-.lc-portrait > img {
+.lc-portrait > .legend-art {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center var(--portrait-y, 20%);
-  filter: grayscale(1);
+  display: block;
   transition: transform 0.45s ease;
 }
 .lc-portrait > div {
@@ -115,7 +113,7 @@
 }
 .lc-portrait > div > span {
   display: block;
-  font-size: 9px;
+  font-size: .6875rem;
   letter-spacing: 0.06em;
   color: #ddd;
   margin-bottom: 9px;
@@ -134,7 +132,7 @@
   top: 18px;
   z-index: 1;
   color: #fff;
-  font-size: 10px;
+  font-size: .6875rem;
   padding: 6px 9px;
   border: 1px solid #ffffff50;
   border-radius: 7px;
@@ -152,7 +150,7 @@
 .lc-card-footer > span:first-child > span {
   display: block;
   margin-top: 5px;
-  font-size: 10px;
+  font-size: .6875rem;
   font-weight: 400;
   color: var(--ink-tertiary);
 }
@@ -177,7 +175,7 @@
   .lc-athlete-card:hover {
     transform: translateY(-3px);
   }
-  .lc-athlete-card:hover img {
+  .lc-athlete-card:hover .legend-art {
     transform: scale(1.035);
   }
 }
@@ -200,7 +198,7 @@
   }
   .lc-index-meta {
     gap: 10px;
-    font-size: 9px;
+    font-size: .6875rem;
     margin: 20px 0 26px;
   }
   .lc-index-meta > span + span::before {
@@ -225,13 +223,13 @@
     overflow-wrap: anywhere;
   }
   .lc-portrait > div > span {
-    font-size: 8px;
+    font-size: .6875rem;
     line-height: 1.5;
   }
   .lc-card-number {
     top: 11px;
     left: 11px;
-    font-size: 9px;
+    font-size: .6875rem;
     padding: 4px 7px;
   }
   .lc-card-footer {
@@ -240,7 +238,7 @@
     font-size: 11px;
   }
   .lc-card-footer > span:first-child > span {
-    font-size: 8px;
+    font-size: .6875rem;
   }
   .lc-card-footer > span:nth-child(2) {
     width: 27px;
@@ -250,7 +248,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .lc-athlete-card,
-  .lc-portrait > img {
+  .lc-portrait > .legend-art {
     transition: none;
   }
 }
@@ -273,7 +271,7 @@
   .log-tabs button { flex: none; min-width: 150px; padding: 12px 16px; border: 1px solid var(--hairline); border-radius: 18px; background: var(--surface); color: var(--ink); text-align: left; }
   .log-tabs button[aria-pressed=true] { background: var(--log-blue); color: white; border-color: transparent; }
   .log-tabs:has(button:nth-child(3):last-child) button { flex: 1; min-width: 0; padding-inline: 10px; }
-  .log-tabs small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
+  .log-tabs small { display: block; font-size: .6875rem; text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
   .log-tabs strong { font-size: 15px; }
   .log-card { margin: 16px 0 20px; padding: 18px 20px; border: 1px solid var(--hairline); border-radius: 24px; background: var(--surface); }
   .log-card h2 { font-size: 23px; line-height: 1.3; letter-spacing: -.04em; font-weight: 700; }
@@ -303,7 +301,7 @@
   .lc-index .lc-intro h1 { margin: 38px 0 50px; font-size: 38px; line-height: 1.05; }
   .lc-index .lc-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
   .lc-index .lc-athlete-card { border-radius: 21px; }
-  .lc-index .lc-portrait { aspect-ratio: 1.02; }
+  .lc-index .lc-portrait { aspect-ratio: .82; min-height: 186px; }
   .lc-index .lc-portrait > div { left: 14px; bottom: 12px; }
   .lc-index .lc-portrait > div > span { font-size: 11px; margin-bottom: 3px; line-height: 1.2; }
   .lc-index .lc-portrait h2 { font-size: 17px; line-height: 1.13; max-width: 8em; }
@@ -317,11 +315,21 @@
   position: relative; isolation: isolate; display: flex; align-items: end;
   min-height: clamp(280px, 52dvh, 460px); margin: calc(-25px - env(safe-area-inset-top)) -16px 20px;
   padding: 24px 20px 8px; background: #101013; color: white;
-  img, &::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-  img { object-fit: cover; object-position: center var(--portrait-y, 22%); }
+  .legend-art, &::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+
   &::after { content: ''; background: linear-gradient(180deg, #0002, transparent 35%, #0c0c10ee); }
   .log-back { position: absolute; top: max(16px, env(safe-area-inset-top)); left: 16px; border-radius: 12px; background: #151518c9; color: white; }
   .log-back span { width: auto; height: auto; background: transparent; border: 0; }
   h1 { color: white; max-width: 12ch; font-size: clamp(36px, 9vw, 48px); }
-  .log-title { color: #97baff; }
+  .log-title { color: #dceaff; }
+}
+
+.legend-log .athlete-cover h1 { overflow-wrap: anywhere; max-width: 100%; }
+.legend-log .log-tabs button { overflow-wrap: anywhere; }
+@media (max-width: 374px) {
+  .lc-index .lc-grid { grid-template-columns: minmax(0, 1fr); }
+  .lc-index .lc-portrait { aspect-ratio: 1.5; }
+  .lc-index .lc-portrait h2 { font-size: 23px; max-width: none; }
+  .lc-index .lc-intro h1 { font-size: 32px; margin: 18px 0 24px; }
+  .legend-log .log-tabs:has(button:nth-child(3):last-child) button { flex: 0 0 136px; }
 }

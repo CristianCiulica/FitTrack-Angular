@@ -1,3 +1,4 @@
+import { emailAuthError } from '../email-auth-error';
 import { AuthProvidersComponent } from '../auth-providers.component';
 import { FitAction } from '../../../shared/glisse/controls';
 import { Component } from '@angular/core';
@@ -31,6 +32,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 export class RegisterComponent {
   form: FormGroup;
   loading = false;
+  emailErrorMessage = '';
   providerBusy = false;
   passwordVisible = false;
   confirmPasswordVisible = false;
@@ -57,11 +59,15 @@ export class RegisterComponent {
 
   submit() {
     if (this.providerBusy || this.loading) return;
+    this.emailErrorMessage = '';
     if (this.form.invalid) {
+      this.form.markAllAsTouched();
       for (const control of Object.values(this.form.controls)) {
         control.markAsDirty();
         control.updateValueAndValidity({ onlySelf: true });
       }
+      const field = Object.keys(this.form.controls).find(key => this.form.get(key)?.invalid) ?? 'confirmPassword';
+      document.getElementById('register-' + field)?.focus();
       return;
     }
     this.loading = true;
@@ -72,7 +78,7 @@ export class RegisterComponent {
         this.router.navigate(['/dashboard']);
       },
       error: (err) => {
-        this.message.error(err.message ?? 'Registration failed.');
+        this.emailErrorMessage = emailAuthError(err);
         this.loading = false;
       }
     });

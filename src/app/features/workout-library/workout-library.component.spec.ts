@@ -1,3 +1,8 @@
+import { ConfirmationService } from '../../shared/components/confirmation';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { buildTrainingPlan } from '../training-planner/training-planner.engine';
+import { trainingPlanWorkouts } from '../training-planner/training-plan-storage';
+import { Workout } from '../../core/models/workout.model';
 import { enrollmentWorkout, readProgramEnrollment } from '../../core/utils/program-records';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -13,6 +18,8 @@ describe('Workout library navigation', () => {
     TestBed.configureTestingModule({
       imports: [WorkoutLibraryComponent],
       providers: [
+        { provide: ConfirmationService, useValue: { confirm: vi.fn() } },
+        { provide: NzMessageService, useValue: { success: vi.fn(), error: vi.fn() } },
         { provide: AuthService, useValue: { currentUserId: 'u' } },
         { provide: ProfileService, useValue: { units: signal('metric') } },
         {
@@ -22,12 +29,28 @@ describe('Workout library navigation', () => {
             addWorkout: vi.fn((w) => of({ ...w, id: 'saved' })),
             isDurablySaved: () => true,
             updateWorkout: vi.fn(),
+            deleteWorkout: vi.fn(() => of(undefined)),
           },
         },
       ],
     }),
   );
-  it('shows six sessions per page and resets pagination when the search changes', () => {
+  it('deletes only the selected plan templates after confirmation', async () => {
+    const component = TestBed.createComponent(WorkoutLibraryComponent).componentInstance;
+    const service = TestBed.inject(WorkoutService);
+    const plan = buildTrainingPlan({ goal: 'muscle', experience: 'consistent', equipment: ['dumbbells'],
+      days: [0, 3], minutes: 45, focus: 'balanced', readiness: 'ready' }, 'tp_test');
+    const routines = trainingPlanWorkouts(plan, 'u', [], '2026-12-03').map((r, i) => ({ ...r, id: 'day' + i }));
+    const other = trainingPlanWorkouts({ ...plan, id: 'tp_other' }, 'u', [], '2026-12-03')[0];
+    const records = service.workouts as ReturnType<typeof signal<Workout[]>>;
+    records.set([...routines, { ...routines[0], kind: 'session', id: 'history' }, { ...other, id: 'other' }]);
+    component.confirmDeletePlan(plan.id, plan.split);
+    expect(service.deleteWorkout).not.toHaveBeenCalled();
+    const [options] = vi.mocked(TestBed.inject(ConfirmationService).confirm).mock.calls[0];
+    await options.nzOnOk?.();
+    expect(vi.mocked(service.deleteWorkout).mock.calls).toEqual([['day0'], ['day1']]);
+  });
+  it('searches single sessions and resets personal routine pagination', () => {
     const fixture = TestBed.createComponent(WorkoutLibraryComponent),
       component = fixture.componentInstance;
     const routines = Array.from({ length: 19 }, (_, i) => ({
@@ -42,17 +65,14 @@ describe('Workout library navigation', () => {
         },
       ],
     }));
-    fixture.componentRef.setInput('routines', routines);
+    fixture.componentRef.setInput('gymRoutines', [routines[0], routines[1], routines[18]]);
     fixture.componentRef.setInput(
       'personalRoutines',
       routines.map((r, i) => ({ ...r, id: String(i) })),
     );
-    expect(component.visibleSessions().length).toBe(6);
-    component.changePage(1);
-    expect(component.visibleSessions()[0].name).toBe('Session 7');
+    expect(component.filteredSessions().length).toBe(3);
     component.search('Special row');
-    expect(component.page()).toBe(0);
-    expect(component.visibleSessions().map((r) => r.name)).toEqual(['Session 19']);
+    expect(component.filteredSessions().map(r => r.name)).toEqual(['Session 19']);
     component.search('');
     component.changeMinePage(1);
     expect(component.visibleCustom().length).toBe(6);
@@ -74,16 +94,6 @@ describe('Workout library navigation', () => {
     expect(component.currentRoutine()!.exercises.length).toBeGreaterThan(3);
     component.selectDay(6);
     expect(component.visibleExercises().length).toBeGreaterThan(0);
-  });
-  it('filters programs by goal and keeps custom sessions out of the discovery grid', () => {
-    const fixture = TestBed.createComponent(WorkoutLibraryComponent),
-      component = fixture.componentInstance;
-    expect(component.filteredPrograms().length).toBe(6);
-    component.goal.set('busy');
-    expect(component.filteredPrograms().map((p) => p.id)).toEqual(['busy-30']);
-    component.goal.set('all');
-    component.search('glute');
-    expect(component.filteredPrograms().some((p) => p.id === 'glutes-30')).toBe(true);
   });
   it('retries enrollment with one stable identity and launches a future scheduled session', async () => {
     const component = TestBed.createComponent(WorkoutLibraryComponent).componentInstance;

@@ -14,7 +14,7 @@ import { RunningSessionService } from '../../core/services/running-session.servi
 import { AuthService } from '../../core/services/auth.service';
 import { Workout } from '../../core/models/workout.model';
 import { RunSplitsComponent } from '../../shared/components/run-splits/run-splits.component';
-import { RouteMapComponent } from '../../shared/components/route-map/route-map.component';
+import { HistoryRouteComponent } from './history-route.component';
 import { RunningSession } from '../../core/models/running-session.model';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 
@@ -30,6 +30,10 @@ type SortDirection = 'ascend' | 'descend' | null;
 
 // Draw collapsed routes without loading another tile map for every list item.
 function routeThumbnail(run: RunningSession) {
+  if (run.routePreview?.length) {
+    const [x, y] = run.routePreview[run.routePreview.length - 1];
+    return { line: run.routePreview.map(point => point.join(',')).join(' '), end: { x, y } };
+  }
   const points = routeForStorage(run.route, 48);
   if (!points.length) return null;
   const longitudeScale = Math.cos(points[0][0] * Math.PI / 180);
@@ -55,7 +59,7 @@ function routeThumbnail(run: RunningSession) {
     NzLayoutModule,
     WorkoutModalComponent,
     AppMenuComponent,
-    RouteMapComponent,
+    HistoryRouteComponent,
   ],
   templateUrl: './workouts.component.html',
   styleUrls: ['./workouts.component.scss']
@@ -68,10 +72,10 @@ export class WorkoutsComponent implements OnInit {
   speedValue(kmh: number) { return displaySpeed(kmh, this.profileService.units()); }
   private readonly destroy = inject(DestroyRef);
   readonly durationLabel = durationLabel;
-  workouts = signal<Workout[]>([]);
-  private readonly outdoorSessions = signal<RunningSession[]>([]);
+  readonly workouts = computed(() => this.workoutService.workouts().filter(isWorkoutSession));
+
   readonly runningSessions = computed<CardioHistorySession[]>(() => [
-    ...this.outdoorSessions(),
+    ...this.runningSessionService.sessions(),
     ...this.workouts().map(indoorHistorySession).filter((session): session is CardioHistorySession => !!session),
   ].sort((a,b) => b.startedAt.localeCompare(a.startedAt)));
   sortColumn = signal<WorkoutSortColumn>('date');
@@ -89,17 +93,26 @@ export class WorkoutsComponent implements OnInit {
   readonly filter = signal<(typeof this.filters)[number]>('All');
   private readonly timeline = computed(() => {
     const runs = this.filter() === 'Workouts' ? [] : this.runningSessions().map(run => ({
-      key: 'run:' + (run.id ?? run.startedAt), date: run.startedAt, run, workout: null, thumbnail: routeThumbnail(run),
+      key: 'run:' + (run.id ?? run.startedAt), date: run.startedAt, run, workout: null,
     }));
     const workouts = this.filter() === 'Runs' ? [] : this.filteredWorkouts().map(workout => ({
-      key: 'workout:' + (workout.id ?? workout.date + workout.name), date: workout.date, run: null, workout, thumbnail: null,
+      key: 'workout:' + (workout.id ?? workout.date + workout.name), date: workout.date, run: null, workout,
     }));
     const entries = [...runs, ...workouts];
     if (this.filter() !== 'Workouts') entries.sort((a,b) => b.date.localeCompare(a.date));
     return entries;
   });
+  readonly visibleCount = linkedSignal(() => {
+    this.filter();
+    this.sortColumn();
+    this.sortDirection();
+    return 30;
+  });
+  readonly hasMore = computed(() => this.timeline().length > this.visibleCount());
   readonly months = computed(() => {
-    const entries = this.timeline();
+    const entries = this.timeline().slice(0, this.visibleCount()).map(entry => ({
+      ...entry, thumbnail: entry.run ? routeThumbnail(entry.run) : null,
+    }));
     const groups = new Map<string, typeof entries>();
     for (const entry of entries) {
       const month = activityDateKey(entry.date)?.slice(0, 7) ?? '';
@@ -124,27 +137,25 @@ export class WorkoutsComponent implements OnInit {
     });
   }
 
-  filteredWorkouts = computed(() => {
-    let data = this.workouts().filter(w => isWorkoutSession(w) && !indoorCardio(w));
-
-    const sc = this.sortColumn();
-    const sd = this.sortDirection();
-    if (sc && sd) {
-      const multiplier = sd === 'ascend' ? 1 : -1;
-      data.sort((a, b) => {
-        const av = this.getSortValue(a, sc);
-        const bv = this.getSortValue(b, sc);
-        if (typeof av === 'string' && typeof bv === 'string') {
-          return av.localeCompare(bv) * multiplier;
-        }
-        return (Number(av) - Number(bv)) * multiplier;
-      });
-    }
-
-    return data;
+  readonly filteredWorkouts = computed(() => {
+    const column = this.sortColumn();
+    const direction = this.sortDirection() === 'ascend' ? 1 : -1;
+    // Keep months together before paging. Compute volume and exercise counts
+    // once per record instead of repeating them for every sort comparison.
+    return this.workouts()
+      .filter(workout => !indoorCardio(workout))
+      .map(workout => ({
+        workout, month: activityDateKey(workout.date)?.slice(0, 7) ?? '',
+        value: this.getSortValue(workout, column),
+      }))
+      .sort((a, b) => {
+        if (column !== 'date' && a.month !== b.month) return b.month.localeCompare(a.month);
+        const comparison = typeof a.value === 'string' && typeof b.value === 'string'
+          ? a.value.localeCompare(b.value) : Number(a.value) - Number(b.value);
+        return comparison * direction;
+      })
+      .map(entry => entry.workout);
   });
-
-
 
   sortWorkouts(index: number) {
     const option = this.sortOptions[index];
@@ -235,9 +246,7 @@ export class WorkoutsComponent implements OnInit {
 
   ngOnInit() {
     this.refreshWorkouts();
-    this.runningSessionService.getSessions().pipe(takeUntilDestroyed(this.destroy)).subscribe((sessions) => {
-      this.outdoorSessions.set(sessions);
-    });
+    this.runningSessionService.getSessions().pipe(takeUntilDestroyed(this.destroy)).subscribe();
   }
 
   formatDuration(totalSeconds: number): string {
@@ -255,7 +264,7 @@ export class WorkoutsComponent implements OnInit {
   }
 
   refreshWorkouts() {
-    this.workoutService.getWorkouts().pipe(takeUntilDestroyed(this.destroy)).subscribe((data) => this.workouts.set(data.filter(isWorkoutSession)));
+    this.workoutService.getWorkouts().pipe(takeUntilDestroyed(this.destroy)).subscribe();
   }
 
   openEdit(workout: Workout) {
@@ -322,9 +331,7 @@ export class WorkoutsComponent implements OnInit {
     this.runningSessionService.deleteSession(id).subscribe({
       next: () => {
         this.message.success('Running session deleted!');
-        this.runningSessionService.getSessions().pipe(takeUntilDestroyed(this.destroy)).subscribe((sessions) => {
-          this.outdoorSessions.set(sessions);
-        });
+        this.runningSessionService.getSessions().pipe(takeUntilDestroyed(this.destroy)).subscribe();
       },
       error: () => this.message.error('Delete failed.')
     });

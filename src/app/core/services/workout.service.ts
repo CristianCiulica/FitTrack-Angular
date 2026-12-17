@@ -1,12 +1,14 @@
+import { readHistory } from '../utils/history-pages';
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { Workout } from '../models/workout.model';
-import { Observable, of, defer, forkJoin, throwError } from 'rxjs';
+import { Observable, fromEvent, of, defer, forkJoin, throwError } from 'rxjs';
 import { isWorkoutSession } from '../utils/workout-kind';
 import { workoutVolume } from '../utils/workout-history';
 import { ReadCache } from '../utils/read-cache';
 import { map, tap, catchError, finalize, shareReplay, switchMap } from 'rxjs/operators';
 import { ApiService } from './api.service';
 import { Auth } from '@angular/fire/auth';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 const editable = (item: Workout) => ({
   name: item.name,
@@ -36,6 +38,16 @@ export class WorkoutService {
   private readonly memory = new Map<string, Workout[]>();
   private readonly reads = new ReadCache<Workout[]>();
   private readonly erasedOwners = new Set<string>();
+
+  constructor() {
+    if (typeof window !== 'undefined') {
+      fromEvent(window, 'online').pipe(takeUntilDestroyed()).subscribe(() => this.retryPending());
+    }
+  }
+
+  retryPending(): void {
+    if (this.auth.currentUser) this.resyncPending(this.loadLocal().filter(item => this.isTempId(item.id) || item.pendingUpdate));
+  }
 
   eraseCache(uid: string): void {
     this.erasedOwners.add(uid);
@@ -105,7 +117,10 @@ export class WorkoutService {
         uid,
         () => this.loadLocal(uid),
         () =>
-          this.api.get<{ workouts: Workout[] }>('/workouts').pipe(
+          readHistory<Workout, 'workouts'>('workouts', params => {
+            if (uid !== this.owner()) throw new Error('Account changed');
+            return this.api.get('/workouts', { params });
+          }).pipe(
             map((res) => {
               const pending = this.loadLocal(uid).filter(
                 (item) => this.isTempId(item.id) || item.pendingUpdate,
@@ -142,6 +157,7 @@ export class WorkoutService {
   }
 
   private resyncPending(pending: Workout[]): void {
+    if (!this.auth.currentUser || navigator.onLine === false) return;
     for (const item of pending) {
       if (item.id && this.uploads.has(item.id)) continue;
       (this.isTempId(item.id) ? this.upload(item) : this.syncEdit(item, this.owner())).subscribe({
@@ -189,7 +205,7 @@ export class WorkoutService {
     const existing =
       workout.clientId && this.loadLocal().find((item) => item.clientId === workout.clientId);
     if (existing)
-      return this.isTempId(existing.id)
+      return this.isTempId(existing.id) && navigator.onLine !== false
         ? this.upload(existing).pipe(catchError(() => of(existing)))
         : of(existing);
     const tempId = 'w_' + crypto.randomUUID();
@@ -199,6 +215,7 @@ export class WorkoutService {
     const current = this.loadLocal();
     this.saveLocal([newWorkout, ...current]);
 
+    if (navigator.onLine === false) return of(newWorkout);
     return this.upload(newWorkout).pipe(
       catchError((err) => {
         console.warn('API add workout failed, using local storage', err);
@@ -218,6 +235,7 @@ export class WorkoutService {
     if (this.isTempId(id)) {
       local.pendingUpdate = true;
       this.saveLocal(updated, uid);
+      if (navigator.onLine === false) return of(local);
       return this.upload(local).pipe(
         catchError(() =>
           of(this.loadLocal(uid).find((item) => item.clientId === local.clientId) ?? local),
@@ -241,6 +259,9 @@ export class WorkoutService {
     uid: string,
     localId: string,
   ): Observable<Workout> {
+    if (uid !== this.owner() || this.erasedOwners.has(uid)) {
+      return of({ ...local, id: serverId, pendingUpdate: true });
+    }
     return this.api.put<{ workout: Workout }>(`/workouts/${serverId}`, local).pipe(
       switchMap((response) => {
         const latest = this.loadLocal(uid).find((item) => item.id === localId);
@@ -260,14 +281,19 @@ export class WorkoutService {
   }
 
   private syncEdit(item: Workout, uid: string): Observable<Workout> {
-    return defer(() => this.flushEdit(item, item.id!, uid, item.id!)).pipe(
+    const id = item.id!;
+    const sync = defer(() => this.flushEdit(item, id, uid, id)).pipe(
       tap((saved) =>
         this.saveLocal(
           this.loadLocal(uid).map((record) => (record.id === item.id ? saved : record)),
           uid,
         ),
       ),
+      finalize(() => this.uploads.delete(id)),
+      shareReplay({ bufferSize: 1, refCount: false }),
     );
+    this.uploads.set(id, sync);
+    return sync;
   }
 
   /** Remove a library template without deleting performed sessions or reviving legacy copies. */
@@ -299,8 +325,12 @@ export class WorkoutService {
     if (upload) {
       // An offline item may already be uploading when its Delete button is
       // pressed. Wait for its server id, then delete that record as well.
-      return upload.pipe(switchMap((saved) => this.deleteWorkout(saved.id!)));
+      return upload.pipe(switchMap((saved) => this.deleteConfirmedWorkout(saved.id!)));
     }
+    return this.deleteConfirmedWorkout(id);
+  }
+
+  private deleteConfirmedWorkout(id: string): Observable<void> {
     id = this.uploadedIds.get(id) ?? id;
     const uid = this.owner();
     const removeLocal = () =>

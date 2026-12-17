@@ -1,12 +1,17 @@
 :host {
   display: block;
-  color: var(--ink);
-  --calendar-panel: #fff;
-  --calendar-line: #e0e2e8;
+  color: var(--ft-text-primary, var(--ink));
+  --calendar-panel: var(--ft-glass-surface, rgba(255, 255, 255, 0.52));
+  --calendar-line: var(--ft-glass-border, rgba(255, 255, 255, 0.62));
+  --calendar-shadow: var(--ft-glass-shadow, 0 8px 32px rgba(25, 35, 55, 0.08));
+  --calendar-blur: var(--ft-glass-blur, blur(20px) saturate(140%));
 }
 :host-context(html[data-theme='dark']) {
+  color: var(--ink);
   --calendar-panel: #17171b;
   --calendar-line: #252529;
+  --calendar-shadow: none;
+  --calendar-blur: none;
 }
 .calendar-header {
   display: flex;
@@ -50,6 +55,9 @@ button:disabled {
   padding: 19px 22px 15px;
   border: 1px solid var(--dash-line, var(--calendar-line));
   background: var(--dash-panel, var(--calendar-panel));
+  backdrop-filter: var(--dash-blur, var(--calendar-blur));
+  -webkit-backdrop-filter: var(--dash-blur, var(--calendar-blur));
+  box-shadow: var(--dash-shadow, var(--calendar-shadow));
   border-radius: 23px;
 }
 .calendar-card h2 {
@@ -111,11 +119,12 @@ button:disabled {
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--ft-primary-blue, #2563EB);
   }
   &[aria-pressed='true'] {
     color: #fff;
-    background: var(--dash-blue, #245fef);
+    background: var(--dash-blue, var(--ft-primary-blue, #2563EB));
+    box-shadow: none;
     small {
       color: #fff;
     }
@@ -135,10 +144,7 @@ button:disabled {
     margin: 19px 0 15px;
     padding: 12px 12px 10px;
   }
-  .week-controls button {
-    width: 34px;
-    height: 34px;
-  }
+
   .calendar-days {
     gap: 2px;
     margin-top: 8px;
@@ -155,4 +161,18 @@ button:disabled {
   .desktop-month {
     display: none;
   }
+}
+
+:host(.dashboard-week) {
+  .calendar-card {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+  .mobile-week { display: inline; }
+  .desktop-month { display: none; }
+  .calendar-day { min-height: 48px; }
 }

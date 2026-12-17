@@ -19,7 +19,10 @@ import android.os.Looper;
 import androidx.core.app.NotificationCompat;
 import com.getcapacitor.JSObject;
 import org.json.JSONArray;
-import java.time.Instant;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
 
 /** GPS and checkpoints live outside the WebView, including when the screen locks. */
 public class RunTrackingService extends Service implements LocationListener {
@@ -33,6 +36,14 @@ public class RunTrackingService extends Service implements LocationListener {
     private long startedElapsed;
     private int baseDuration;
     private boolean discard;
+    private String routeVersion;
+    // java.time.Instant is unavailable on API 24 and 25 without desugaring.
+    private final SimpleDateFormat instant = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US);
+
+    @Override public void onCreate() {
+        super.onCreate();
+        instant.setTimeZone(TimeZone.getTimeZone("UTC"));
+    }
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable checkpoint = new Runnable() {
         @Override public void run() { persist(); handler.postDelayed(this, 5000); }
@@ -43,16 +54,33 @@ public class RunTrackingService extends Service implements LocationListener {
             active.discard = true;
             context.stopService(new Intent(context, RunTrackingService.class));
         }
-        context.getSharedPreferences("fittrack_runs", 0).edit().remove(owner).commit();
+        context.getSharedPreferences("fittrack_runs", 0).edit().remove(owner).apply();
     }
     public static String owner() { return active == null ? "" : active.uid; }
-    public static JSObject snapshot(Context context, String owner) throws Exception {
+    public static JSObject snapshot(Context context, String owner, String version, int offset) throws Exception {
         JSObject result = new JSObject();
         boolean isActive = active != null && active.uid.equals(owner);
         result.put("active", isActive);
         if (isActive) {
             active.updateMetrics();
-            result.put("session", new JSObject(active.session.toString()));
+            result.put("routeVersion", active.routeVersion);
+            JSONArray route = active.session.optJSONArray("route");
+            if (route != null && RunTrackingMath.canAppend(active.routeVersion, version, offset, route.length())) {
+                // Copy only the metrics and the newly appended coordinates across the bridge.
+                JSObject metrics = new JSObject();
+                var keys = active.session.keys();
+                while (keys.hasNext()) {
+                    String key = keys.next();
+                    if (!key.equals("route")) metrics.put(key, active.session.get(key));
+                }
+                JSONArray points = new JSONArray();
+                for (int i = offset; i < route.length(); i++) points.put(route.get(i));
+                metrics.put("route", points);
+                result.put("routeOffset", offset);
+                result.put("session", new JSObject(metrics.toString()));
+            } else {
+                result.put("session", new JSObject(active.session.toString()));
+            }
         } else {
             String raw = context.getSharedPreferences("fittrack_runs", 0).getString(owner, null);
             if (raw != null) result.put("session", new JSObject(raw));
@@ -70,6 +98,8 @@ public class RunTrackingService extends Service implements LocationListener {
             baseDuration = session.optInt("durationSeconds");
             startedElapsed = android.os.SystemClock.elapsedRealtime();
             anchor = null;
+            discard = false;
+            routeVersion = java.util.UUID.randomUUID().toString();
             active = this;
             NotificationManager notifications = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (Build.VERSION.SDK_INT >= 26) notifications.createNotificationChannel(new NotificationChannel(CHANNEL, "Active run", NotificationManager.IMPORTANCE_LOW));
@@ -79,9 +109,14 @@ public class RunTrackingService extends Service implements LocationListener {
                 .setSmallIcon(R.drawable.ic_run_notification).setContentTitle("FitTrack · Run in progress")
                 .setContentText("Recording your route. Tap to return to your run.")
                 .setContentIntent(pending).setOngoing(true).setOnlyAlertOnce(true).build();
+            if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                throw new SecurityException("Allow precise location access to record a run.");
+            }
             if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
             else startForeground(NOTIFICATION, notification);
             locations = (LocationManager) getSystemService(LOCATION_SERVICE);
+            session.remove("trackingError");
             boolean provider = false;
             for (String name : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
                 if (locations.isProviderEnabled(name)) {
@@ -127,19 +162,21 @@ public class RunTrackingService extends Service implements LocationListener {
             route.put(new JSONArray().put(location.getLatitude()).put(location.getLongitude()));
             // Keep a bounded full-session route, preserving its first/latest point.
             if (route.length() > 5000) {
+                routeVersion = java.util.UUID.randomUUID().toString();
                 JSONArray compact = new JSONArray();
                 for (int i = 0; i < route.length() - 1; i += 2) compact.put(route.get(i));
                 compact.put(route.get(route.length() - 1)); route = compact;
             }
             session.put("route", route); session.put("gpsAccuracy", location.getAccuracy());
-            persist();
+            // The five-second checkpoint batches fixes. Save the first fix and final stop immediately.
+            if (route.length() == 1) persist();
         } catch (Exception error) { session.put("trackingError", "Could not record a GPS position."); }
     }
     private void persist() {
         if (discard || session == null || uid.isEmpty()) return;
         try {
             updateMetrics();
-            getSharedPreferences("fittrack_runs", 0).edit().putString(uid, session.toString()).commit();
+            getSharedPreferences("fittrack_runs", 0).edit().putString(uid, session.toString()).apply();
         } catch (Exception ignored) { /* Retain the previous durable checkpoint. */ }
     }
     private void updateMetrics() {
@@ -147,7 +184,7 @@ public class RunTrackingService extends Service implements LocationListener {
         int duration = Math.min(604800, baseDuration + (int)((android.os.SystemClock.elapsedRealtime() - startedElapsed) / 1000));
         double distance = session.optDouble("distanceMeters");
         session.put("durationSeconds", duration);
-        session.put("endedAt", Instant.now().toString());
+        session.put("endedAt", instant.format(new Date()));
         session.put("steps", (int)(distance / 1.2));
         session.put("averageSpeedKmh", duration > 0 ? distance / duration * 3.6 : 0);
         session.put("calories", distance / 1000 * 60);

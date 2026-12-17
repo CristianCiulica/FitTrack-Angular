@@ -51,15 +51,16 @@ router.get('/', async (req, res, next) => {
       // intarziat ar re-crea prin upsert profilul abia sters.
       try {
         await getAuth().getUser(user.uid);
-      } catch {
+      } catch (error) {
+        if ((error as { code?: string }).code !== 'auth/user-not-found') throw error;
         res.status(401).json({ error: 'account-deleted' });
         return;
       }
-      profile = await UserProfile.create({
-        uid: user.uid,
-        email: user.email,
-        displayName: user.displayName,
-      });
+      profile = await UserProfile.findOneAndUpdate(
+        { uid: user.uid },
+        { $setOnInsert: { email: user.email, displayName: user.displayName } },
+        { upsert: true, new: true },
+      ).select('-following');
     } else if (profile.email !== user.email) {
       profile.email = user.email ?? '';
       await profile.save();
@@ -183,6 +184,10 @@ router.delete('/', strictLimiter, async (req, res, next) => {
   try {
     const user = req.user!;
 
+    if (!user.authTime || Date.now() / 1000 - user.authTime > 300) {
+      res.status(403).json({ error: 'recent-login-required' });
+      return;
+    }
     await deleteAccount(user.uid);
 
     res.json({ deleted: true });

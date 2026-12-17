@@ -99,7 +99,7 @@
 .eyebrow {
   display: block;
   color: var(--ink-tertiary);
-  font-size: 10px;
+  font-size: .6875rem;
   line-height: 1.5;
   font-weight: 650;
   letter-spacing: 0.12em;
@@ -331,32 +331,23 @@ fieldset {
 .weekday-picker {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 7px;
+  gap: 2px;
   button {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 13px;
-    padding: 15px 4px 12px;
-    min-height: 100px;
-    border: 1px solid var(--hairline);
-    border-radius: 14px;
-    background: var(--planner-card);
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 4px;
+    min-height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
     color: var(--ink-secondary);
-    span:first-child {
-      font-size: 10px;
-    }
-    strong {
-      font-size: 18px;
-      color: var(--ink);
-    }
+    font-size: 13px;
     &.selected {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: color-mix(in srgb, var(--accent) 5%, var(--planner-card));
-      .day-dot {
-        background: var(--accent);
-      }
+      background: var(--planner-action);
+      color: white;
+      .day-dot { background: currentColor; }
     }
   }
 }
@@ -506,7 +497,7 @@ fieldset {
       font-size: 20px;
     }
     .eyebrow {
-      font-size: 8px;
+      font-size: .6875rem;
       letter-spacing: 0.1em;
     }
   }
@@ -559,21 +550,7 @@ fieldset {
         font-size: 12px;
       }
       small {
-        font-size: 10px;
-      }
-    }
-  }
-  .weekday-picker {
-    gap: 5px;
-    button {
-      border-radius: 10px;
-      padding-inline: 0;
-      min-height: 88px;
-      span:first-child {
-        font-size: 9px;
-      }
-      strong {
-        font-size: 16px;
+        font-size: .6875rem;
       }
     }
   }
@@ -585,95 +562,6 @@ fieldset {
         font-size: 21px;
       }
     }
-  }
-  .plan-intro h1 {
-    font-size: 36px;
-  }
-  .plan-intro > p {
-    font-size: 12px;
-    line-height: 1.85;
-  }
-  .plan-intro-top .eyebrow {
-    font-size: 8px;
-  }
-  .quiet-action {
-    font-size: 10px !important;
-    white-space: nowrap;
-  }
-  .plan-summary {
-    margin: 23px 0 28px;
-    padding: 17px 0;
-    border-radius: 17px;
-    > div {
-      padding: 0 12px;
-      strong {
-        font-size: 23px;
-      }
-      small {
-        font-size: 11px;
-      }
-      > span {
-        font-size: 9px;
-      }
-    }
-  }
-  .plan-context {
-    font-size: 10px;
-  }
-  .plan-week {
-    padding: 7px 5px;
-    gap: 2px;
-    button,
-    .rest-day {
-      min-height: 82px;
-      > span:first-child {
-        font-size: 9px;
-      }
-      .week-status {
-        font-size: 8px;
-      }
-    }
-  }
-  .exercise-card {
-    padding: 17px 15px;
-    border-radius: 17px;
-  }
-  .exercise-top {
-    gap: 9px;
-    h3 {
-      font-size: 13px;
-    }
-  }
-  .swap-button {
-    padding: 8px;
-    span {
-      display: none;
-    }
-  }
-  .exercise-prescription > div strong {
-    font-size: 15px;
-  }
-  .exercise-prescription > div span {
-    font-size: 8px;
-  }
-  .session-title {
-    margin-top: 25px;
-    h2 {
-      font-size: 23px;
-    }
-    p {
-      font-size: 11px;
-    }
-  }
-  .session-duration {
-    font-size: 11px;
-  }
-  .session-meta {
-    font-size: 9px;
-    gap: 5px;
-  }
-  .plan-sidebar {
-    grid-template-columns: 1fr;
   }
   .planner-footer {
     padding: 13px 20px max(13px, env(safe-area-inset-bottom));

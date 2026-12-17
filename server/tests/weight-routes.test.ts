@@ -61,3 +61,9 @@ test('profile badges persist per account and reject duplicate, unknown or excess
   assert.equal((await save([])).status, 200);
   assert.deepEqual((await (await fetch(profileUrl)).json() as any).profile.featuredBadgeIds, []);
 });
+
+test('deletion requires recent authentication even for an authenticated request', async () => {
+  const result = await fetch(base.replace('/weight-entries', ''), {method:'DELETE'});
+  assert.equal(result.status,403);
+  assert.deepEqual(await result.json(), {error:'recent-login-required'});
+});

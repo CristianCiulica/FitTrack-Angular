@@ -21,7 +21,7 @@
 .reverse .step-enter { animation-name: step-back; }
 @keyframes step-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes step-back { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-.eyebrow { display: block; color: var(--accent); font-size: 10px; font-weight: 650; letter-spacing: 1.6px; text-transform: uppercase; margin-bottom: 12px; }
+.eyebrow { display: block; color: var(--accent); font-size: .6875rem; font-weight: 650; letter-spacing: 1.6px; text-transform: uppercase; margin-bottom: 12px; }
 h1 { font-size: clamp(26px, 5vw, 32px); line-height: 1.12; font-weight: 700; letter-spacing: -1.1px; color: var(--ink); margin: 0 0 16px; overflow-wrap: anywhere; &:focus { outline: none; } }
 .lead { font-size: 14px; line-height: 1.55; color: var(--ink-secondary); margin: 0 0 26px; max-width: 38ch; }
 .field-label { display: block; color: var(--ink-secondary); font-size: 12px; font-weight: 550; margin: 0 0 9px; }
@@ -57,7 +57,7 @@ h1 { font-size: clamp(26px, 5vw, 32px); line-height: 1.12; font-weight: 700; let
 .goal-options { display: grid; gap: 9px; button { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; padding: 15px 16px; background: var(--surface-input); border: 1px solid var(--hairline); border-radius: 17px; cursor: pointer; color: var(--ink); transition: border-color 160ms, background 160ms; strong { display: block; font-size: 15px; font-weight: 600; } small { display: block; font-size: 12px; color: var(--ink-secondary); margin-top: 2px; } &.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 5%, var(--surface-input)); } } }
 .pace-field { margin-top: 20px; }
 .pace-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink-secondary); margin-bottom: 4px; strong { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; } }
-.workout-count-picker { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 28px; button { min-height: 44px; border: 1px solid var(--hairline); border-radius: 13px; background: var(--surface-input); color: var(--ink-secondary); font: inherit; cursor: pointer; font-weight: 600; &.selected { color: white; background: #0071e3; border-color: #0071e3; box-shadow: 0 5px 16px #0071e326; } } }
+.workout-count-picker { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 28px; button { min-height: 44px; border: 1px solid var(--hairline); border-radius: 13px; background: var(--surface-input); color: var(--ink-secondary); font: inherit; cursor: pointer; font-weight: 600; &.selected { color: white; background: #0071e3; border-color: #0071e3; box-shadow: none; } } }
 .workout-count-caption { font-size: 13px; color: var(--ink-secondary); margin: 17px 0 0; strong { color: var(--ink); } }
 .bmi-hero { padding: 22px; border-radius: 22px; background: var(--surface-input); border: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 24px; }
 .bmi-label { display: block; font-size: 12px; color: var(--ink-secondary); margin-bottom: 6px; }
@@ -70,10 +70,10 @@ h1 { font-size: clamp(26px, 5vw, 32px); line-height: 1.12; font-weight: 700; let
 .recommended-plan { padding: 22px; border: 1px solid var(--hairline); background: var(--surface-input); border-radius: 24px; }
 .plan-top { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
 .plan-symbol { color: var(--accent); font-size: 21px; }
-.plan-tag { color: var(--ink-tertiary); font-size: 9px; letter-spacing: 1.5px; font-weight: 650; }
+.plan-tag { color: var(--ink-tertiary); font-size: .6875rem; letter-spacing: 1.5px; font-weight: 650; }
 h2 { color: var(--ink); font-size: 26px; font-weight: 650; letter-spacing: -.8px; margin: 0; }
 .plan-subtitle { color: var(--ink-secondary); font-size: 12px; margin: 3px 0 20px; }
-.plan-sessions { display: grid; gap: 14px; > div { display: grid; grid-template-columns: 24px 1fr; column-gap: 8px; align-items: center; } span { grid-row: span 2; color: var(--ink-tertiary); font-size: 10px; font-variant-numeric: tabular-nums; } strong { color: var(--ink); font-size: 14px; font-weight: 600; } small { color: var(--ink-secondary); font-size: 11px; margin-top: 1px; } }
+.plan-sessions { display: grid; gap: 14px; > div { display: grid; grid-template-columns: 24px 1fr; column-gap: 8px; align-items: center; } span { grid-row: span 2; color: var(--ink-tertiary); font-size: .6875rem; font-variant-numeric: tabular-nums; } strong { color: var(--ink); font-size: 14px; font-weight: 600; } small { color: var(--ink-secondary); font-size: 11px; margin-top: 1px; } }
 .plan-note { border-top: 1px solid var(--hairline); padding-top: 14px; margin: 18px 0 0; font-size: 11px; line-height: 1.5; color: var(--ink-secondary); }
 .onboarding-foot { flex: 0 0 auto; padding-top: 12px; }
 .next-btn { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 52px; font-size: 15px; font-weight: 600; border-radius: 26px; }

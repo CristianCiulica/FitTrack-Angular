@@ -72,7 +72,7 @@ export class FitSlider {
       const value = this.value(), max = this.max(), id = this.inputId();
       const label = this.label(), valueText = this.valueText();
       const change = (next: number) => this.zone.run(() => this.changed.emit(next));
-      this.root.render(this.appearance.effectStyle() === 'blur'
+      this.root.render(this.appearance.useSimpleControls()
         ? h('input', { className: 'ft-blur-range', id, type: 'range', min: 0.1, max, step: 0.01, value,
             'aria-label': label, 'aria-valuetext': valueText, onChange: event => change(event.currentTarget.valueAsNumber) })
         : h(PaceSlider, { value, max, id, label, valueText, change }));
@@ -118,7 +118,7 @@ export class FitAction {
         'aria-label': this.label(), 'aria-busy': this.busy(), onClick: () => zone.run(() => this.activated.emit()),
       };
       const label = h('span', {ref: (el: HTMLSpanElement | null) => { if (el) el.append(content); }});
-      const button = this.appearance.effectStyle() === 'blur'
+      const button = this.appearance.useSimpleControls()
         ? h('button', { ...props, className: 'lg-button ft-blur-button', 'data-variant': variant,
             'data-destructive': destructive ? '' : undefined }, label)
         : h(Button, { ...props, variant, destructive }, label);
@@ -154,7 +154,7 @@ export class FitTabBar {
       const url = this.router.lastSuccessfulNavigation?.()?.finalUrl?.toString() ?? this.router.url;
       const path = url?.split(/[?#]/)[0];
       const selected = links.find(item => item.value === path)?.value ?? null;
-      if (this.appearance.effectStyle() === 'blur') {
+      if (this.appearance.useSimpleControls()) {
         this.root.render(h(BlurTabBar, { links, selected, desktop: this.desktop(),
           navigate: path => this.zone.run(() => void this.router.navigateByUrl(path)) }));
         return;

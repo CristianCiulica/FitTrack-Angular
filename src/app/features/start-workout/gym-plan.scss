@@ -1,6 +1,6 @@
-/* The two collections share a compact, quiet entry point. */
+/* The training collections share a compact, quiet entry point. */
 .workout-intro { grid-template-columns: 1fr 1.3fr; gap: 28px; }
-.plan-promos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.plan-promos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .plan-promos .plan-promo { position: relative; min-width: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 18px; padding: 20px; }
 .plan-promos .promo-symbol { align-self: flex-start; font-size: 28px; }
 .plan-promos .plan-promo > [nz-icon]:last-child { position: absolute; top: 24px; right: 20px; color: var(--ink-tertiary); font-size: 14px; }
@@ -16,6 +16,6 @@
 .gym-exercise-list { margin-top: 18px; }.gym-exercise-list li { gap: 10px; border-color: var(--hairline); color: var(--ink-secondary); line-height: 1.5; }.gym-exercise-list li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 900px) { .workout-intro { grid-template-columns: 1fr; gap: 24px; }.gym-plan-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) {
-  .plan-promos { gap: 10px; }.plan-promos .plan-promo { padding: 16px; gap: 16px; border-radius: 22px; }.plan-promos .promo-copy strong { font-size: 21px; }.plan-promos .promo-copy small { font-size: 8px; }.plan-promos .promo-copy > span { font-size: 11px; }.plan-promos .plan-promo > [nz-icon]:last-child { top: 20px; right: 16px; font-size: 12px; }
+  .plan-promos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }.plan-promos .plan-promo { padding: 16px; gap: 16px; border-radius: 22px; }.plan-promos .promo-copy strong { font-size: 21px; }.plan-promos .promo-copy small { font-size: .6875rem; }.plan-promos .promo-copy > span { font-size: 11px; }.plan-promos .plan-promo > [nz-icon]:last-child { top: 20px; right: 16px; font-size: 12px; }
   .gym-plan-list { grid-template-columns: minmax(0, 1fr); }.gym-plan-intro { margin: 8px 0 24px; }.gym-plan-list .plan-card { padding: 22px; }.gym-exercise-list li { font-size: 12px; padding: 12px 0; }
 }

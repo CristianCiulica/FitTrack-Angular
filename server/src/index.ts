@@ -1,3 +1,5 @@
+import { webHeaders } from './middleware/web-headers';
+import mongoose from 'mongoose';
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
@@ -15,10 +17,12 @@ import meRoutes from './routes/me.routes';
 import workoutsRoutes from './routes/workouts.routes';
 import runningRoutes from './routes/running-sessions.routes';
 import migrateRoutes from './routes/migrate.routes';
-import { apiLimiter } from './middleware/rate-limit';
+import { apiLimiter, accountLimiter } from './middleware/rate-limit';
 import { resumeAccountDeletions } from './services/account-deletion';
 import { Workout } from './models/workout.model';
 import { RunningSession } from './models/running-session.model';
+import { WeightEntry } from './models/weight-entry.model';
+import { UserProfile } from './models/user-profile.model';
 import { AccountDeletion } from './models/account-deletion.model';
 
 async function main() {
@@ -30,6 +34,8 @@ async function main() {
     NutritionRecord.createIndexes(),
     RunningSession.createIndexes(),
     AccountDeletion.createIndexes(),
+    WeightEntry.createIndexes(),
+    UserProfile.createIndexes(),
   ]);
   resumeAccountDeletions();
 
@@ -45,14 +51,20 @@ async function main() {
     cors({
       origin: env.corsOrigin,
       credentials: true,
+      // The web and Capacitor clients need the limiter's delay across origins.
+      exposedHeaders: ['Retry-After'],
     }),
   );
-  app.use(express.json({ limit: '2mb' }));
+
   if (!isProduction) {
     app.use(morgan('dev'));
   }
 
-  app.use('/api/', apiLimiter);
+  let draining = false;
+  app.get('/api/ready', (_req, res) => {
+    const ready = !draining && mongoose.connection.readyState === 1;
+    res.status(ready ? 200 : 503).json({ ready });
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({
@@ -62,11 +74,16 @@ async function main() {
     });
   });
 
-  app.use('/api/nutrition', requireAuth, nutritionRoutes);
-  app.use('/api/me', requireAuth, meRoutes);
-  app.use('/api/workouts', requireAuth, workoutsRoutes);
-  app.use('/api/running-sessions', requireAuth, runningRoutes);
-  app.use('/api/migrate', requireAuth, migrateRoutes);
+  app.use('/api/', apiLimiter, (_req, res, next) => {
+    res.set('Cache-Control', 'private, no-store');
+    next();
+  }, express.json({ limit: '2mb' }));
+
+  app.use('/api/nutrition', requireAuth, accountLimiter, nutritionRoutes);
+  app.use('/api/me', requireAuth, accountLimiter, meRoutes);
+  app.use('/api/workouts', requireAuth, accountLimiter, workoutsRoutes);
+  app.use('/api/running-sessions', requireAuth, accountLimiter, runningRoutes);
+  app.use('/api/migrate', requireAuth, accountLimiter, migrateRoutes);
 
   if (isProduction) {
     // Serveste frontend-ul doar daca build-ul exista langa server (deploy all-in-one).
@@ -74,9 +91,18 @@ async function main() {
     // lipseste si sarim peste, ca sa nu crape sendFile pe fisier inexistent.
     const frontendPath = path.join(__dirname, '../../dist/FitTrack-Angular/browser');
     if (fs.existsSync(path.join(frontendPath, 'index.html'))) {
-      app.use(express.static(frontendPath));
+      app.use(webHeaders(frontendPath));
+      app.use(express.static(frontendPath, {
+        setHeaders: (res, filename) => {
+          if (filename.endsWith('.html') || /\/(firebase-config\.js|ngsw\.json|ngsw-worker\.js)$/.test(filename))
+            res.setHeader('Cache-Control', 'no-cache');
+          else if (/-[A-Z0-9]{8}\.(css|js)$/.test(filename))
+            res.setHeader('Cache-Control', 'public,max-age=31536000,immutable');
+        },
+      }));
       app.get('*', (_req, res, next) => {
         if (_req.path.startsWith('/api/')) return next();
+        res.set('Cache-Control', 'no-cache');
         res.sendFile(path.join(frontendPath, 'index.html'));
       });
     }
@@ -85,9 +111,25 @@ async function main() {
   app.use(notFound);
   app.use(errorHandler);
 
-  app.listen(env.port, () => {
+  const server = app.listen({ port: env.port, backlog: 8192 }, () => {
     console.log(`[server] listening on http://localhost:${env.port}`);
   });
+  // Leave pooled connections available for the next burst from the proxy.
+  server.keepAliveTimeout = 65_000;
+  server.headersTimeout = 70_000;
+  server.requestTimeout = 90_000;
+  const shutdown = () => {
+    if (draining) return;
+    draining = true;
+    const deadline = setTimeout(() => process.exit(1), 30000);
+    deadline.unref();
+    server.close(async () => {
+      await mongoose.disconnect();
+      clearTimeout(deadline);
+    });
+  };
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
 }
 
 main().catch((err) => {

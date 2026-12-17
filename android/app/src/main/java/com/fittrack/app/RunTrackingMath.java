@@ -4,6 +4,10 @@ package com.fittrack.app;
 final class RunTrackingMath {
     private RunTrackingMath() {}
 
+    static boolean canAppend(String version, String requested, int offset, int size) {
+        return version != null && version.equals(requested) && offset > 0 && offset <= size;
+    }
+
     static boolean acceptSegment(double distance, double seconds, double accuracy) {
         return Double.isFinite(distance) && Double.isFinite(seconds) && Double.isFinite(accuracy)
             && accuracy >= 0 && accuracy <= 50 && seconds > 0 && seconds <= 60

@@ -1,5 +1,18 @@
-:host { display: block; }
+:host { display: block; position: relative; min-height: 100dvh; }
 aside { position: sticky; top: 0; z-index: 101; background: var(--bg); }
+@media (min-width: 901px) {
+  :host(.ft-gradient-theme) aside {
+    background: transparent;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+}
+:host-context(html:not([data-theme='dark'])):host(.ft-mountain-theme) summary,
+:host-context(html:not([data-theme='dark'])):host(.ft-dashboard-theme) summary {
+  background: rgba(255, 255, 255, 0.56);
+  border-color: rgba(255, 255, 255, 0.68);
+  color: var(--ft-text-primary, #0F172A);
+}
 .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 80px; max-width: 1184px; margin: auto; padding: 0 32px; }
 .wordmark { font-size: 25px; line-height: 32px; font-weight: 750; letter-spacing: -.065em; color: var(--ink); }
 .wordmark span { color: #ff8862; }

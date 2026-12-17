@@ -1,0 +1,94 @@
+name: Device checks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Test narrow, landscape, tablet and desktop layouts
+        run: |
+          bash scripts/visual/serve.sh &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --silent --fail --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:4220/ >/dev/null
+          node scripts/visual/check.mjs
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: failed-layout
+          path: __screenshots__/
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: android
+          - os: macos-latest
+            platform: ios
+    runs-on: ${{ matrix.os }}
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - name: Configure Android client
+        if: matrix.platform == 'android'
+        env:
+          ANDROID_CLIENT: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON }}
+        run: |
+          test -n "$ANDROID_CLIENT" || { echo "Missing ANDROID_GOOGLE_SERVICES_JSON"; exit 1; }
+          printf '%s' "$ANDROID_CLIENT" >android/app/google-services.json
+      - name: Build native web assets
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_STORAGE_BUCKET: ${{ secrets.FIREBASE_STORAGE_BUCKET }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_APPLE_SIGN_IN_ENABLED: ${{ vars.FIREBASE_APPLE_SIGN_IN_ENABLED }}
+        run: npm run build && node_modules/.bin/cap copy ${{ matrix.platform }}
+      - name: Android tests and release bundle
+        if: matrix.platform == 'android'
+        working-directory: android
+        run: bash gradlew :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease
+      - name: Run Android WebView smoke test
+        if: matrix.platform == 'android'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: cd android && bash gradlew :app:connectedDebugAndroidTest
+      - name: Build for iOS Simulator
+        if: matrix.platform == 'ios'
+        run: |
+          simulator=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for group in json.load(sys.stdin)["devices"].values() for d in group if d["name"].startswith("iPhone")))')
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -destination "id=$simulator" -derivedDataPath "$RUNNER_TEMP/BuildCheck" CODE_SIGNING_ALLOWED=NO build
+          xcrun simctl boot "$simulator" || xcrun simctl bootstatus "$simulator" -b
+          xcrun simctl bootstatus "$simulator"
+          app="$RUNNER_TEMP/BuildCheck/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl install "$simulator" "$app"
+          xcrun simctl launch "$simulator" "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")"

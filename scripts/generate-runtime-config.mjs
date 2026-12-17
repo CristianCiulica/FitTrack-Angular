@@ -56,6 +56,8 @@ const localApiBaseUrl =
   readValue('LOCAL_API_BASE_URL') || fileEnvironment['API_BASE_URL']?.trim() || 'http://localhost:4000/api';
 const prodApiBaseUrl = readValue('PROD_API_BASE_URL') || 'https://fittrack-angular.onrender.com/api';
 
+const appleSignInEnabled = readValue('FIREBASE_APPLE_SIGN_IN_ENABLED') === 'true';
+
 const requiredFields = [
   ['FIREBASE_API_KEY', firebase.apiKey],
   ['FIREBASE_AUTH_DOMAIN', firebase.authDomain],
@@ -80,7 +82,7 @@ mkdirSync(outputDirectory, { recursive: true });
 
 writeFileSync(
   outputPath,
-  `window.__FITTRACK_CONFIG__ = Object.freeze(${JSON.stringify({ firebase, apiBaseUrl, localApiBaseUrl, prodApiBaseUrl }, null, 2)});\n`,
+  `window.__FITTRACK_CONFIG__ = Object.freeze(${JSON.stringify({ firebase, appleSignInEnabled, apiBaseUrl, localApiBaseUrl, prodApiBaseUrl }, null, 2)});\n`,
   'utf8',
 );
 

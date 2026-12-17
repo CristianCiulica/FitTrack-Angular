@@ -20,7 +20,7 @@ import { WorkoutService } from '../../core/services/workout.service';
 import { RunningSessionService } from '../../core/services/running-session.service';
 import { WeightService } from '../../core/services/weight.service';
 import { NativeRunService } from '../../core/services/native-run.service';
-import { finalize } from 'rxjs';
+import { finalize, firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-settings',
@@ -117,36 +117,44 @@ export class SettingsComponent implements OnInit {
   confirmDeleteAccount(): void {
     this.confirmation.confirm({
       nzTitle: 'Delete your account?',
-      nzContent: "Your profile, workouts, runs and weight entries will be permanently deleted. This can't be undone.",
+      nzContent: "Your profile, workouts, runs, weight entries and nutrition data will be permanently deleted. This can't be undone.",
       nzCancelText: 'Keep account', nzOkText: 'Delete account', nzOkDanger: true,
       nzOnOk: () => this.deleteAccount(),
     });
   }
 
-  deleteAccount(): void {
-    if (this.deleting()) return;
+  async deleteAccount(): Promise<boolean> {
+    if (this.deleting()) return false;
     const uid = this.auth.currentUserId;
     this.deleting.set(true);
-    // backend-ul sterge datele + contul din Firebase Auth (Admin SDK);
-    // clientul doar se delogheaza dupa aceea
-    this.profileService.deleteAccount().subscribe({
-      next: () => {
-        void this.nativeRun.clear(uid);
-        this.workouts.eraseCache(uid);
-        this.runs.eraseCache(uid);
-        this.weights.eraseCache(uid);
-        this.profileService.clear();
-        signOut(this.firebaseAuth).finally(() => {
-          this.deleting.set(false);
-          this.message.success('Your account has been deleted.');
-          this.router.navigate(['/auth/register']);
-        });
-      },
-      error: () => {
-        this.deleting.set(false);
-        this.message.error('Could not delete your account. Please try again.');
-      },
-    });
+    try {
+      await firstValueFrom(this.profileService.deleteAccount());
+      this.workouts.eraseCache(uid);
+      this.runs.eraseCache(uid);
+      this.weights.eraseCache(uid);
+      const [checkpoint, session] = await Promise.allSettled([
+        this.nativeRun.clear(uid),
+        signOut(this.firebaseAuth),
+      ]);
+      if (session.status === 'rejected' || checkpoint.status === 'rejected') {
+        this.message.warning('Account deleted. Restart FitTrack to finish closing this session.');
+      } else {
+        this.message.success('Your account has been deleted.');
+      }
+      void this.router.navigate(['/auth/register'], { replaceUrl: true });
+      return true;
+    } catch (error) {
+      if ((error as { error?: { error?: string } }).error?.error !== 'recent-login-required') throw error;
+      this.confirmation.confirm({
+        nzTitle: 'Sign in again to delete your account',
+        nzContent: 'For your security, sign in again and return to Settings to confirm deletion within five minutes.',
+        nzCancelText: 'Cancel', nzOkText: 'Sign in again',
+        nzOnOk: () => firstValueFrom(this.auth.logout()),
+      });
+      return true;
+    } finally {
+      this.deleting.set(false);
+    }
   }
 
   logout(): void {

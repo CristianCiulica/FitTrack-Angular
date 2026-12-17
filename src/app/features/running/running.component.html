@@ -1,17 +1,6 @@
 <nz-layout class="app-layout run-layout">
 
   <nz-layout class="main-layout">
-    <nz-header class="app-header" [attr.inert]="isTracking ? '' : null">
-      <div class="header-left">
-        <app-menu></app-menu>
-        <h2>
-          <span class="desktop-page-title">Running</span>
-          <span class="mobile-header-brand">Running</span>
-        </h2>
-      </div>
-
-    </nz-header>
-
     <nz-content role="main" class="app-content">
       <h1 class="sr-only">Running</h1>
       @if (finishedRun(); as run) {
@@ -27,7 +16,9 @@
         </section>
       }
       <div class="run-dashboard" *ngIf="!isTracking && !finishedRun()">
-        <nz-card appLiquidGlass class="weather-card" [ngClass]="weatherTheme">
+        <div class="run-top">
+          <app-menu></app-menu>
+          <div class="weather-card" [ngClass]="weatherTheme">
           <div class="weather-content weather-loading" *ngIf="weatherLoading">
             Checking local conditions…
           </div>
@@ -76,7 +67,8 @@
               </p>
             </div>
           </div>
-        </nz-card>
+          </div>
+        </div>
 
         <div class="run-launch">
           @if (recoveredRun) {

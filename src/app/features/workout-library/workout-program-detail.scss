@@ -162,7 +162,7 @@
   background: var(--detail-band);
   > div > span:first-child {
     display: block;
-    font-size: 10px;
+    font-size: .6875rem;
     line-height: 12px;
     font-weight: 600;
     letter-spacing: 0.07em;
@@ -233,7 +233,7 @@
       font-weight: 700;
     }
     small {
-      font-size: 10px;
+      font-size: .6875rem;
       line-height: 14px;
       color: var(--ink-secondary);
     }

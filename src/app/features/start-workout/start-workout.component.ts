@@ -64,33 +64,31 @@ const isBodyweightAbs = (name: string) => /^(?:leg raises?|(?:abdominal )?crunch
 
 const PREDEFINED_ROUTINES: Routine[] = [
   {
-    name: 'PUSH',
+    name: 'Push Hypertrophy',
     category: 'Push',
-    description: 'Your main push session. Chest, triceps and shoulders.',
+    description: 'Chest, shoulders and triceps, finishing with machine chest flys.',
     restSeconds: 90,
     exercises: [
-      { name: 'Dumbbell Bench Press', sets: 3, reps: 10, weight: 0, muscleGroup: 'Chest' },
-      { name: 'Incline Chest Press (Machine)', sets: 4, reps: 10, weight: 0, muscleGroup: 'Chest' },
-      { name: 'Chest Dip', sets: 1, reps: 15, weight: 0, muscleGroup: 'Chest' },
-      { name: 'Shoulder Press', sets: 3, reps: 12, weight: 0, muscleGroup: 'Shoulders' },
-      { name: 'Triceps Rope Pushdown', sets: 3, reps: 12, weight: 0, muscleGroup: 'Arms' },
-      { name: 'Overhead Triceps Extension', sets: 3, reps: 12, weight: 0, muscleGroup: 'Arms' },
-      { name: 'Lateral Raise (Dumbbell)', sets: 6, reps: 15, weight: 0, muscleGroup: 'Shoulders' },
+      { name: 'Incline Press Machine', sets: 4, reps: 12, weight: 0, muscleGroup: 'Chest' },
+      { name: 'Lateral Raises', sets: 4, reps: 12, weight: 0, muscleGroup: 'Shoulders' },
+      { name: 'Cable Fly Upper Chest', sets: 3, reps: 10, weight: 0, muscleGroup: 'Chest' },
+      { name: 'Triceps Extensions', sets: 3, reps: 10, weight: 0, muscleGroup: 'Arms' },
+      { name: 'Triceps Rope', sets: 3, reps: 10, weight: 0, muscleGroup: 'Arms' },
+      { name: 'Machine Chest Flys', sets: 3, reps: 10, weight: 0, muscleGroup: 'Chest' },
     ],
   },
   {
-    name: 'PULL',
+    name: 'Pull Hypertrophy',
     category: 'Pull',
-    description: 'Your main pull session. Back, biceps and rear delts.',
+    description: 'Back, biceps, traps and rear delts with controlled hypertrophy rep ranges.',
     restSeconds: 90,
     exercises: [
-      { name: 'Pull Up', sets: 4, reps: 8, weight: 0, muscleGroup: 'Back' },
-      { name: 'Bicep Curl (Cable)', sets: 3, reps: 12, weight: 0, muscleGroup: 'Arms' },
-      { name: 'Hammer Curl', sets: 3, reps: 12, weight: 0, muscleGroup: 'Arms' },
-      { name: 'Bent Over Row (Machine)', sets: 3, reps: 10, weight: 0, muscleGroup: 'Back' },
-      { name: 'Shrug (Barbell)', sets: 3, reps: 12, weight: 0, muscleGroup: 'Back' },
-      { name: 'Rear Delt Work', sets: 3, reps: 15, weight: 0, muscleGroup: 'Shoulders' },
-      { name: 'Bicep Curl (Cable, Individual Handles)', sets: 5, reps: 12, weight: 0, muscleGroup: 'Arms' },
+      { name: 'Lat Pulldown Machine', sets: 4, reps: 8, repRange: '8–12', weight: 0, muscleGroup: 'Back' },
+      { name: 'Chest Supported Machine Row', sets: 3, reps: 8, repRange: '8–12', weight: 0, muscleGroup: 'Back' },
+      { name: 'Cable Biceps Curl', sets: 4, reps: 10, repRange: '10–12', weight: 0, muscleGroup: 'Arms' },
+      { name: 'Hammer Curl', sets: 3, reps: 10, repRange: '10–15', weight: 0, muscleGroup: 'Arms' },
+      { name: 'Barbell Shrugs', sets: 3, reps: 10, repRange: '10–15', weight: 0, muscleGroup: 'Back' },
+      { name: 'Reverse Pec Deck', sets: 3, reps: 12, repRange: '12–20', weight: 0, muscleGroup: 'Shoulders' },
     ],
   },
   {
@@ -108,307 +106,6 @@ const PREDEFINED_ROUTINES: Routine[] = [
       { name: 'Machine Calf Raise', sets: 3, reps: 12, weight: 0, muscleGroup: 'Legs' },
     ],
   },
-  {
-    "name": "Foundation · A",
-    "category": "Full body",
-    "description": "Your first strength session. Squat, push, pull and hinge. Alternate with Foundation B.",
-    "restSeconds": 90,
-    "exercises": [
-      {
-        "name": "Goblet Squat",
-        "sets": 3,
-        "reps": 8,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      },
-      {
-        "name": "Dumbbell Bench Press",
-        "sets": 3,
-        "reps": 10,
-        "weight": 0,
-        "muscleGroup": "Chest"
-      },
-      {
-        "name": "Chest-Supported Dumbbell Row",
-        "sets": 3,
-        "reps": 10,
-        "weight": 0,
-        "muscleGroup": "Back"
-      },
-      {
-        "name": "Dumbbell Romanian Deadlift",
-        "sets": 2,
-        "reps": 10,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      },
-      {
-        "name": "Dead Bug",
-        "sets": 2,
-        "reps": 8,
-        "weight": 0,
-        "muscleGroup": "Core"
-      }
-    ]
-  },
-  {
-    "name": "Foundation · B",
-    "category": "Full body",
-    "description": "The other half of your week. Single-leg work, vertical pulling and controlled pressing.",
-    "restSeconds": 90,
-    "exercises": [
-      {
-        "name": "Reverse Lunge",
-        "sets": 3,
-        "reps": 8,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      },
-      {
-        "name": "Lat Pulldown",
-        "sets": 3,
-        "reps": 10,
-        "weight": 0,
-        "muscleGroup": "Back"
-      },
-      {
-        "name": "Seated Dumbbell Shoulder Press",
-        "sets": 2,
-        "reps": 10,
-        "weight": 0,
-        "muscleGroup": "Shoulders"
-      },
-      {
-        "name": "Glute Bridge",
-        "sets": 3,
-        "reps": 12,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      },
-      {
-        "name": "Pallof Press",
-        "sets": 2,
-        "reps": 10,
-        "weight": 0,
-        "muscleGroup": "Core"
-      }
-    ]
-  },
-  {
-    name: 'Lower Home',
-    category: 'Legs',
-    description: 'Bodyweight legs and core at home. Kickbacks are 20 reps per leg; hold the wide squat for 30 seconds.',
-    restSeconds: 90,
-    exercises: [
-      { name: 'Bodyweight Squats', sets: 2, reps: 20, weight: 0, muscleGroup: 'Legs' },
-      { name: 'Wide Squats', sets: 2, reps: 20, weight: 0, muscleGroup: 'Legs' },
-      { name: 'Calf Raises', sets: 2, reps: 20, weight: 0, muscleGroup: 'Legs' },
-      { name: 'Wide Squat Hold', sets: 1, reps: 30, repUnit: 'seconds', weight: 0, muscleGroup: 'Legs' },
-      { name: 'Kickback (per leg)', sets: 3, reps: 20, weight: 0, muscleGroup: 'Legs' },
-      { name: 'Lying Leg Raises', sets: 2, reps: 15, weight: 0, muscleGroup: 'Core' },
-    ],
-  },
-  {
-    "name": "Lower · Squat Focus",
-    "category": "Legs",
-    "description": "Quads lead the session. Hamstrings, calves and trunk round it out.",
-    "restSeconds": 120,
-    "exercises": [
-      {
-        "name": "Back Squat",
-        "sets": 3,
-        "reps": 6,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      },
-      {
-        "name": "Leg Press",
-        "sets": 3,
-        "reps": 10,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      },
-      {
-        "name": "Seated Leg Curl",
-        "sets": 3,
-        "reps": 12,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      },
-      {
-        "name": "Standing Calf Raise",
-        "sets": 3,
-        "reps": 12,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      },
-      {
-        "name": "Cable Crunch",
-        "sets": 2,
-        "reps": 12,
-        "weight": 0,
-        "muscleGroup": "Core"
-      }
-    ]
-  },
-  {
-    "name": "Lower · Hinge Focus",
-    "category": "Legs",
-    "description": "A second lower-body day built around hamstrings, glutes and single-leg strength.",
-    "restSeconds": 120,
-    "exercises": [
-      {
-        "name": "Romanian Deadlift",
-        "sets": 3,
-        "reps": 8,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      },
-      {
-        "name": "Hip Thrust",
-        "sets": 3,
-        "reps": 10,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      },
-      {
-        "name": "Reverse Lunge",
-        "sets": 2,
-        "reps": 10,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      },
-      {
-        "name": "Lying Leg Curl",
-        "sets": 2,
-        "reps": 12,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      },
-      {
-        "name": "Seated Calf Raise",
-        "sets": 3,
-        "reps": 15,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      }
-    ]
-  },
-  {
-    "name": "Dumbbells · The Essentials",
-    "category": "Full body",
-    "description": "A complete session with a pair of dumbbells and a bench. Simple equipment, purposeful work.",
-    "restSeconds": 90,
-    "exercises": [
-      {
-        "name": "Dumbbell Front Squat",
-        "sets": 3,
-        "reps": 10,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      },
-      {
-        "name": "Dumbbell Floor Press",
-        "sets": 3,
-        "reps": 10,
-        "weight": 0,
-        "muscleGroup": "Chest"
-      },
-      {
-        "name": "Bench-Supported One-Arm Row",
-        "sets": 3,
-        "reps": 10,
-        "weight": 0,
-        "muscleGroup": "Back"
-      },
-      {
-        "name": "Dumbbell Romanian Deadlift",
-        "sets": 3,
-        "reps": 10,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      },
-      {
-        "name": "Dumbbell Lateral Raise",
-        "sets": 2,
-        "reps": 12,
-        "weight": 0,
-        "muscleGroup": "Shoulders"
-      }
-    ]
-  },
-  {
-    "name": "Core · Control & Stability",
-    "category": "Core",
-    "description": "Train trunk control without racing the clock. Pause briefly at the end of each rep.",
-    "restSeconds": 90,
-    "exercises": [
-      {
-        "name": "Dead Bug",
-        "sets": 3,
-        "reps": 8,
-        "weight": 0,
-        "muscleGroup": "Core"
-      },
-      {
-        "name": "Bird Dog",
-        "sets": 2,
-        "reps": 8,
-        "weight": 0,
-        "muscleGroup": "Core"
-      },
-      {
-        "name": "Pallof Press",
-        "sets": 3,
-        "reps": 10,
-        "weight": 0,
-        "muscleGroup": "Core"
-      },
-      {
-        "name": "Reverse Crunch",
-        "sets": 2,
-        "reps": 12,
-        "weight": 0,
-        "muscleGroup": "Core"
-      }
-    ]
-  },
-  {
-    "name": "Move · Low Impact",
-    "category": "Cardio",
-    "description": "A short, low-impact conditioning session. Keep the pace steady and rest between sets.",
-    "restSeconds": 90,
-    "exercises": [
-      {
-        "name": "Step Jack",
-        "sets": 3,
-        "reps": 20,
-        "weight": 0,
-        "muscleGroup": "Cardio"
-      },
-      {
-        "name": "Bodyweight Squat",
-        "sets": 3,
-        "reps": 12,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      },
-      {
-        "name": "Standing Knee Drive",
-        "sets": 3,
-        "reps": 15,
-        "weight": 0,
-        "muscleGroup": "Cardio"
-      },
-      {
-        "name": "Alternating Step-Back Lunge",
-        "sets": 2,
-        "reps": 10,
-        "weight": 0,
-        "muscleGroup": "Legs"
-      }
-    ]
-  }
 ];
 
 // planuri "oficiale" ale legendelor fitness-ului: colectii de rutine cu
@@ -768,7 +465,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
 
   routines = PREDEFINED_ROUTINES;
   officialPlans = OFFICIAL_PLANS;
-  readonly gymRoutines = PREDEFINED_ROUTINES.filter(routine => ['PUSH', 'PULL', 'LEGS'].includes(routine.name));
+  readonly gymRoutines = PREDEFINED_ROUTINES;
   readonly gymTotalSets = this.gymRoutines.reduce((total, routine) => total + routine.exercises.reduce((sets, exercise) => sets + exercise.sets, 0), 0);
   gymPlanOpen = signal(false);
   readonly homeRoutines = HOME_ROUTINES;
@@ -920,7 +617,11 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
   finishedDuration = signal(0);
   finishedPrevious = signal<Workout | null>(null);
   finishedExercises = signal<{name:string;sets:number;volume:number;seconds?:number;loadChanges:{set:number;delta:number;date:string}[]}[]>([]);
-  savedLocally = signal(false);
+  private readonly pendingSavedId = signal<string | null>(null);
+  readonly savedLocally = computed(() => {
+    const id = this.pendingSavedId();
+    return !!id && this.workoutService.workouts().some(workout => workout.id === id);
+  });
   exporting = signal(false);
   summaryImage = signal<string | null>(null);
   readonly durationLabel = durationLabel;
@@ -1007,11 +708,9 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
   trackPersonalRoutine(_index: number, routine: { id?: string }) { return routine.id ?? routine; }
   trackPredefined(_index: number, item: { index: number }) { return item.index; }
 
-  readonly libraryTab = signal<'discover' | 'sessions'>('sessions');
 
   ngOnInit() {
     this.reads.add(this.route.queryParams.subscribe(params => {
-      this.libraryTab.set(params['view'] === 'discover' ? 'discover' : 'sessions');
       if (params['date']) {
         this.targetDate.set(params['date']);
       }
@@ -1022,7 +721,6 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
     this.restoreWorkout();
     this.reads.add(this.route.queryParams.subscribe(params => {
       if (params['plan'] === 'push-pull-legs') this.openGymPlan();
-      if (params['plan'] === 'upper-lower-home') this.openHomePlan();
     }));
   }
 
@@ -1317,7 +1015,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
     this.sessionClientId = 'w_' + crypto.randomUUID();
     this.sessionEndedAt = null;
     this.inputsTouched = false;
-    this.savedLocally.set(false);
+    this.pendingSavedId.set(null);
     this.state.set('active');
     this.loadLastWeights();
     this.syncCurrentWeight();
@@ -1697,7 +1395,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
           this.message.error('Storage is unavailable and the upload failed. Keep this screen open and retry saving.');
           return;
         }
-        this.savedLocally.set(!!saved.id?.startsWith('w_'));
+        this.pendingSavedId.set(saved.id?.startsWith('w_') ? saved.id : null);
         this.saving.set(false);
         this.unlockPageScroll();
         this.state.set('finished');

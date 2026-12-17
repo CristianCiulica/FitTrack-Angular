@@ -106,17 +106,22 @@ describe('30-session training programs', () => {
     expect(
       sessions[0].routine!.exercises.map(({ name, sets, reps }) => ({ name, sets, reps })),
     ).toEqual([
-      { name: 'Dumbbell Bench Press', sets: 3, reps: 10 },
-      { name: 'Incline Chest Press (Machine)', sets: 4, reps: 10 },
-      { name: 'Chest Dip', sets: 1, reps: 15 },
-      { name: 'Shoulder Press', sets: 3, reps: 12 },
-      { name: 'Triceps Rope Pushdown', sets: 3, reps: 12 },
-      { name: 'Overhead Triceps Extension', sets: 3, reps: 12 },
-      { name: 'Lateral Raise (Dumbbell)', sets: 6, reps: 15 },
+      { name: 'Incline Press Machine', sets: 4, reps: 12 },
+      { name: 'Lateral Raises', sets: 4, reps: 12 },
+      { name: 'Cable Fly Upper Chest', sets: 3, reps: 10 },
+      { name: 'Triceps Extensions', sets: 3, reps: 10 },
+      { name: 'Triceps Rope', sets: 3, reps: 10 },
+      { name: 'Machine Chest Flys', sets: 3, reps: 10 },
     ]);
-    expect(sessions[1].routine!.exercises.slice(0, 2).map((e) => e.name)).toEqual([
-      'Pull Up',
-      'Bent Over Row (Machine)',
+    expect(
+      sessions[1].routine!.exercises.map(({ name, sets, repRange }) => ({ name, sets, repRange })),
+    ).toEqual([
+      { name: 'Lat Pulldown Machine', sets: 4, repRange: '8–12' },
+      { name: 'Chest Supported Machine Row', sets: 3, repRange: '8–12' },
+      { name: 'Cable Biceps Curl', sets: 4, repRange: '10–12' },
+      { name: 'Hammer Curl', sets: 3, repRange: '10–15' },
+      { name: 'Barbell Shrugs', sets: 3, repRange: '10–15' },
+      { name: 'Reverse Pec Deck', sets: 3, repRange: '12–20' },
     ]);
   });
   it('keeps Aesthetics lifting days in place and replaces cardio with recovery', () => {

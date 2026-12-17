@@ -25,10 +25,9 @@
         <a class="run-recovery-notice" routerLink="/running"><span>Run recovered</span><strong>Resume or save ›</strong></a>
       }
 
-      <ft-week-calendar [selected]="selectedDateKey()" [markedDates]="activityDates()"
+      <ft-week-calendar class="dashboard-week" [selected]="selectedDateKey()" [markedDates]="activityDates()"
         (selectedChange)="selectCalendarDate($event)" />
 
-      <div class="dashboard-metrics">
         <section class="dash-card activity-panel" aria-labelledby="activity-title">
           <div class="dash-card-header"><h2 id="activity-title">Activity</h2><app-activity-goals /></div>
           <div class="activity-pair">
@@ -50,22 +49,23 @@
               }
             </div>
           </div>
-          <p class="move-caption">@if (moveGoal() > burnedKcal()) { {{ moveGoal() - burnedKcal() }} kcal to close your Move ring. } @else { Move goal reached. }</p>
+          <section class="steps-row" aria-labelledby="steps-title">
+            <div class="steps-readout">
+              <h3 id="steps-title">Steps</h3>
+              <div class="steps-values">
+                <strong class="step-count">{{ stepsForDay() | number }}</strong>
+                <span>{{ activityDistance() | number:'1.2-2' }} {{ activityDistanceUnit() | lowercase }} recorded</span>
+              </div>
+            </div>
+            <a routerLink="/running" class="record-steps">Record activity</a>
+          </section>
         </section>
 
-        <section class="dash-card steps-panel" aria-labelledby="steps-title">
-          <h2 id="steps-title">Steps</h2>
-          <strong class="step-count">{{ stepsForDay() | number }}</strong>
-          <p>{{ activityDistance() | number:'1.2-2' }} {{ activityDistanceUnit() | lowercase }} recorded</p>
-          <a routerLink="/running" class="record-steps">Record activity</a>
-        </section>
-      </div>
-
-      <section class="recent-section">
+      <section class="recent-section dash-card" aria-labelledby="recent-workouts-title">
         <div class="recent-heading">
           <div>
             <span class="recent-eyebrow">Training log</span>
-            <h3>Recent workouts</h3>
+            <h3 id="recent-workouts-title">Recent workouts</h3>
           </div>
           <a routerLink="/workouts" class="recent-see-all">See all</a>
         </div>
@@ -118,23 +118,19 @@
             </div>
 
             <div class="assistant-body" #chatBody>
-              <div class="assistant-progress">
-                <div class="progress-copy">
-                  <span>{{ assistantQuestion().eyebrow }}</span>
-                  @if (assistantStep(); as step) {
-                    @if (step !== 'result') { <span>{{ assistantStepOrder.indexOf(step) + 1 }} / {{ assistantStepOrder.length }}</span> }
-                  }
-                </div>
-                <div class="assistant-step-track" role="progressbar" aria-label="Meal preferences" [attr.aria-valuenow]="assistantProgress()" aria-valuemin="0" aria-valuemax="100">
-                  <span *ngFor="let step of assistantStepOrder; let index = index" [class.completed]="(index + 1) * 20 <= assistantProgress()"></span>
-                </div>
-              </div>
-
-              <div class="answer-summary" *ngIf="assistantStep() === 'result'">
-                <span *ngFor="let item of selectedAnswerLabels()">{{ item.label }}</span>
-              </div>
-
               <ng-container *ngIf="assistantStep() !== 'result'; else assistantResultTemplate">
+                <div class="assistant-progress">
+                  <div class="progress-copy">
+                    <span>{{ assistantQuestion().eyebrow }}</span>
+                    @if (assistantStep(); as step) {
+                      @if (step !== 'result') { <span>{{ assistantStepOrder.indexOf(step) + 1 }} / {{ assistantStepOrder.length }}</span> }
+                    }
+                  </div>
+                  <div class="assistant-step-track" role="progressbar" aria-label="Meal preferences" [attr.aria-valuenow]="assistantProgress()" aria-valuemin="0" aria-valuemax="100">
+                    <span *ngFor="let step of assistantStepOrder; let index = index" [class.completed]="(index + 1) * 20 <= assistantProgress()"></span>
+                  </div>
+                </div>
+
                 <section class="assistant-question">
                   <h4 #assistantHeading tabindex="-1">{{ assistantQuestion().title }}</h4>
 
@@ -148,10 +144,7 @@
                     [attr.aria-pressed]="isAssistantOptionSelected(option.value)"
                     (click)="chooseAssistantOption(option.value)"
                   >
-                    <span class="option-copy">
-                      <strong>{{ option.label }}</strong>
-
-                    </span>
+                    <span class="option-copy"><strong>{{ option.label }}</strong></span>
                     <span class="selection-dot" aria-hidden="true"></span>
                   </button>
                 </div>
@@ -159,67 +152,34 @@
 
               <ng-template #assistantResultTemplate>
                 <div class="assistant-result" *ngIf="assistantResult() as result">
-                  <div class="result-hero">
-                    <span class="result-kicker">Your next meal</span>
-                    <h4 #assistantHeading tabindex="-1">{{ result.title }}</h4>
-                    <p>{{ result.subtitle }}</p>
-                    <div class="result-meta">
-                      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ result.prepMinutes }} min active prep</span>
-                      <span>{{ result.cost }} cost</span>
-                    </div>
-                    <div class="result-kcal">
-                      <strong>{{ result.calories }}</strong>
-                      <div class="result-kcal-copy">
-                        <span>kcal</span>
-                        <small>estimated per serving</small>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="macro-grid">
-                    <div class="macro-card protein">
-                      <span class="macro-dot" aria-hidden="true"></span>
-                      <strong>{{ result.protein }}g</strong>
-                      <span>Protein</span>
-                    </div>
-                    <div class="macro-card carbs">
-                      <span class="macro-dot" aria-hidden="true"></span>
-                      <strong>{{ result.carbs }}g</strong>
-                      <span>Carbs</span>
-                    </div>
-                    <div class="macro-card fats">
-                      <span class="macro-dot" aria-hidden="true"></span>
-                      <strong>{{ result.fats }}g</strong>
-                      <span>Fats</span>
-                    </div>
-                  </div>
-
-                  <section class="result-section">
-                    <h5>Ingredients</h5>
-                    <ul>
-                      <li *ngFor="let ingredient of result.ingredients">{{ ingredient }}</li>
-                    </ul>
-                  </section>
-
-                  <section class="result-section">
-                    <h5>How to make it</h5>
-                    <ol>
-                      <li *ngFor="let instruction of result.steps">{{ instruction }}</li>
-                    </ol>
-                  </section>
-
-                  <section class="result-section compact">
-                    <h5>Smart swaps</h5>
-                    <p *ngFor="let swap of result.swaps">{{ swap }}</p>
-                  </section>
-
-                  <div class="kitchen-note">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2Z"/></svg>
+                  <header class="meal-heading">
                     <div>
-                      <strong>Kitchen note</strong>
-                      <p>{{ result.coachTip }}</p>
+                      <h4 #assistantHeading tabindex="-1">{{ result.title }}</h4>
+                      <p>{{ result.prepMinutes }} min active prep · {{ result.cost }} cost</p>
                     </div>
-                  </div>
+                    <button type="button" class="restart-meal" (click)="resetAssistant()">Start again</button>
+                  </header>
+
+                  <dl class="meal-nutrients" aria-label="Estimated nutrition per serving">
+                    <div><dt>Energy</dt><dd>~{{ result.calories }} kcal</dd></div>
+                    <div><dt>Protein</dt><dd>{{ result.protein }} g</dd></div>
+                    <div><dt>Carbs</dt><dd>{{ result.carbs }} g</dd></div>
+                    <div><dt>Fat</dt><dd>{{ result.fats }} g</dd></div>
+                  </dl>
+
+                  <h5>Ingredients per serving</h5>
+                  <ul class="meal-ingredients">
+                    @for (ingredient of result.ingredients; track $index) { <li>{{ ingredient }}</li> }
+                  </ul>
+                  <details>
+                    <summary>Preparation</summary>
+                    <ol>@for (instruction of result.steps; track $index) { <li>{{ instruction }}</li> }</ol>
+                  </details>
+                  <details>
+                    <summary>Swaps & tips</summary>
+                    @for (swap of result.swaps; track $index) { <p>{{ swap }}</p> }
+                    <p>{{ result.coachTip }}</p>
+                  </details>
                 </div>
               </ng-template>
             </div>
@@ -236,14 +196,9 @@
               @if (assistantStep() !== 'result') {
                 <button type="button" class="meal-next" [disabled]="!canAdvanceMeal()" (click)="advanceMeal()">{{ assistantStep() === 'budget' ? 'Find my meal' : 'Continue' }}</button>
               }
-              <div class="assistant-result-actions" *ngIf="assistantStep() === 'result'">
-                <button type="button" class="assistant-another" (click)="showAnotherRecipe()">
-                  Another recipe
-                </button>
-                <button type="button" class="assistant-reset" (click)="resetAssistant()">
-                  Start again
-                </button>
-              </div>
+              @if (assistantStep() === 'result') {
+                <button type="button" class="meal-next" (click)="showAnotherRecipe()">Another recipe</button>
+              }
             </div>
           </div>
       </dialog>

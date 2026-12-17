@@ -1,3 +1,4 @@
+import { emailAuthError } from '../email-auth-error';
 import { AuthProvidersComponent } from '../auth-providers.component';
 import { FitAction } from '../../../shared/glisse/controls';
 import { Component } from '@angular/core';
@@ -34,8 +35,10 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 export class LoginComponent {
   form: FormGroup;
   loading = false;
+  emailErrorMessage = '';
   providerBusy = false;
   passwordVisible = false;
+  showEmailForm = false;
 
   constructor(
     private fb: FormBuilder,
@@ -53,11 +56,15 @@ export class LoginComponent {
 
   submit() {
     if (this.providerBusy || this.loading) return;
+    this.emailErrorMessage = '';
     if (this.form.invalid) {
+      this.form.markAllAsTouched();
       for (const control of Object.values(this.form.controls)) {
         control.markAsDirty();
         control.updateValueAndValidity({ onlySelf: true });
       }
+      const field = Object.keys(this.form.controls).find(key => this.form.get(key)?.invalid) ?? 'confirmPassword';
+      document.getElementById('login-' + field)?.focus();
       return;
     }
     this.loading = true;
@@ -67,8 +74,8 @@ export class LoginComponent {
         this.loadingService.showAfterNextNavigation(1000);
         this.router.navigate(['/dashboard']);
       },
-      error: () => {
-        this.message.error('Incorrect email or password.');
+      error: (err) => {
+        this.emailErrorMessage = emailAuthError(err);
         this.loading = false;
       }
     });
@@ -83,6 +90,7 @@ export class LoginComponent {
     if (!emailControl?.value || emailControl.invalid) {
       this.message.warning('Please enter a valid email address to reset your password.');
       emailControl?.markAsDirty();
+      document.getElementById('login-email')?.focus();
       return;
     }
 

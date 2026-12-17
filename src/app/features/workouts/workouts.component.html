@@ -1,6 +1,6 @@
 <nz-layout class="app-layout">
   <nz-layout class="main-layout">
-    <nz-content role="main" class="history-content">
+    <nz-content role="main" class="history-content mobile-menu-content">
       <header class="history-heading"><app-menu /><h1>Activity History</h1></header>
       <div class="history-filters" role="group" aria-label="Activity type">
         @for (option of filters; track option) {
@@ -34,13 +34,14 @@
                   }
                   <span class="entry-name"><strong>{{ run.indoor ? (run.mode === 'walking' ? 'Treadmill walk' : 'Treadmill run') : (run.mode === 'walking' ? 'Walk' : 'Run') }}</strong>
                     <small>{{ run.startedAt | date:'d MMM, HH:mm' }}</small>
+                    @if (run.id.startsWith('r_') || run.id.startsWith('indoor:w_')) { <small role="status">Waiting to sync</small> }
                     @if (!open && !run.distanceMeters) { <small>Too short to track</small> }
                   </span>
                   <span class="distance">{{ distanceValue(run.distanceMeters) | number:'1.2-2' }} <small>{{ distanceUnit }}</small></span>
                   <span class="chevron" aria-hidden="true" >{{ open ? '−' : '+' }}</span>
                 </button>
                 @if (open) {
-                  @if (run.route?.length) { <app-route-map [route]="run.route" label="Recorded running route" /> }
+                  @if (run.routeDeferred || run.route?.length) { <app-history-route [run]="run" /> }
                   <app-run-splits [session]="run" />
                   <details class="run-details"><summary title="Session details" aria-label="Session details">
                   <span class="metrics">
@@ -55,15 +56,17 @@
                       @if (run.indoor && run.indoor.inclinePercent !== null) { <dt>Incline</dt><dd>{{ run.indoor.inclinePercent }}%</dd> }
                       <dt>Started</dt><dd>{{ run.startedAt | date:'HH:mm:ss' }}</dd>
                       <dt>Finished</dt><dd>{{ run.endedAt | date:'HH:mm:ss' }}</dd>
-                      @if (run.route?.length) { <dt>GPS points</dt><dd>{{ run.route?.length }}</dd> }
+                      @if (run.routePointCount || run.route?.length) { <dt>GPS points</dt><dd>{{ run.routePointCount ?? run.route?.length }}</dd> }
                     </dl>
                     <button class="action danger" type="button" (click)="confirmDeleteRunningSession(run.id!)">Delete session</button>
                   </details>
                 }
               } @else if (entry.workout; as w) {
+                @let count = getExerciseCount(w);
                 <button class="entry-heading" type="button" [attr.aria-expanded]="open" (click)="toggleEntry(entry.key)">
                   @if (!open) { <span nz-icon class="type-icon" nzType="ft:workout"></span> }
-                  <span class="entry-name"><strong>{{ w.name }}</strong><small>{{ w.date | date:'d MMM' }} · {{ getExerciseCount(w) }} exercises</small></span>
+                  <span class="entry-name"><strong>{{ w.name }}</strong><small>{{ w.date | date:'d MMM' }} · {{ count }} {{ count === 1 ? 'exercise' : 'exercises' }}</small>
+                    @if (w.id?.startsWith('w_') || w.pendingUpdate) { <small role="status">Waiting to sync</small> }</span>
                   <span class="chevron" aria-hidden="true" >{{ open ? '−' : '+' }}</span>
                 </button>
                 @if (open) {
@@ -77,7 +80,7 @@
                       <p><strong>Treadmill walk</strong><br>{{ durationLabel(record.seconds) }} · ~{{ treadmillEnergy(record) }} kcal estimated</p>
                     }
                     @for (ex of w.exercises; track $index) {
-                      <p><strong>{{ ex.exerciseName }}</strong> · {{ ex.muscleGroup }}<br>{{ ex.sets }} sets ·
+                      <p><strong>{{ ex.exerciseName }}</strong> · {{ ex.muscleGroup }}<br>{{ ex.sets }} {{ ex.sets === 1 ? 'set' : 'sets' }} ·
                         {{ ex.setReps?.length ? formatSetReps(ex.setReps!, ex.repUnit) : ex.reps + (ex.repUnit === 'seconds' ? ' sec' : ' reps') }} ·
                         {{ ex.setWeights?.length ? formatSetWeights(ex.setWeights!) : displayLoad(ex.weight) + ' ' + weightUnit }}
                         @for (drop of ex.dropSets; track $index) { <br>Drop · set {{ drop.setIndex + 1 }}: {{ drop.reps }} reps × {{ displayLoad(drop.weight) }} {{ weightUnit }} }
@@ -93,6 +96,9 @@
         </section>
       } @empty {
         <p class="empty">{{ filter() === 'Runs' ? 'Your runs and walks will appear here.' : filter() === 'Workouts' ? 'Your saved workouts will appear here.' : 'Your saved runs and workouts will appear here.' }}</p>
+      }
+      @if (hasMore()) {
+        <button type="button" class="action load-more" (click)="visibleCount.set(visibleCount() + 30)">Show more activities</button>
       }
     </nz-content>
   </nz-layout>

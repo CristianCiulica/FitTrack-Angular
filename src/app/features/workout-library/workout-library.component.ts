@@ -9,6 +9,7 @@ import {
   ViewChild,
   computed,
   inject,
+  linkedSignal,
   input,
   signal,
 } from '@angular/core';
@@ -27,7 +28,9 @@ import {
 } from '../../core/utils/program-records';
 import { localDateKey } from '../../core/utils/weight-progress';
 import { GOAL_LABELS } from '../training-planner/training-planner.model';
-import { savedTrainingPlans } from '../training-planner/training-plan-storage';
+import { ConfirmationService } from '../../shared/components/confirmation';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { savedTrainingPlans, trainingMetadata } from '../training-planner/training-plan-storage';
 import {
   WorkoutProgram,
   PROGRAM_PHASES,
@@ -47,9 +50,7 @@ import {
 export class WorkoutLibraryComponent {
   readonly gymRoutines = input<WorkoutRoutine[]>([]);
   readonly homeRoutines = input<WorkoutRoutine[]>([]);
-  readonly routines = input<WorkoutRoutine[]>([]);
   readonly personalRoutines = input<WorkoutRoutine[]>([]);
-  @Input() set initialTab(tab: 'discover' | 'sessions') { this.setTab(tab); }
   @Input() deletingIds = new Set<string>();
   @Output() startRoutine = new EventEmitter<{ routine: WorkoutRoutine; key: string }>();
   @Output() createWorkout = new EventEmitter<void>();
@@ -63,16 +64,11 @@ export class WorkoutLibraryComponent {
   private destroyed = false;
   private opener: HTMLElement | null = null;
   private pendingEnrollment: ProgramEnrollment | null = null;
-  readonly tab = signal<'discover' | 'mine' | 'sessions'>('discover');
-  readonly goal = signal('all');
-  readonly category = signal('All');
-  readonly sessionCategories = ['All', 'Push', 'Pull', 'Legs', 'Full body'];
+  readonly tab = signal<'mine' | 'sessions'>('sessions');
   readonly query = signal('');
-  readonly page = signal(0);
-  readonly minePage = signal(0);
-  readonly savedPage = signal(0);
+  private readonly confirmation = inject(ConfirmationService);
+  private readonly message = inject(NzMessageService);
   readonly blockPage = signal(0);
-  readonly goalLabels = GOAL_LABELS;
   readonly selectedProgram = signal<WorkoutProgram | null>(null);
   readonly selectedRoutine = signal<WorkoutRoutine | null>(null);
   readonly selectedSavedId = signal<string | null>(null);
@@ -101,32 +97,13 @@ export class WorkoutLibraryComponent {
   readonly activeProgram = computed(
     () => this.programs().find((p) => p.id === this.activeEnrollment()?.programId) ?? null,
   );
-  readonly filteredPrograms = computed(() => {
-    const q = this.query().trim().toLowerCase();
-    return this.programs().filter(
-      (p) =>
-        (this.goal() === 'all' || p.goal === this.goal()) &&
-        (!q ||
-          [p.title, p.eyebrow, p.description, p.level, p.equipment, ...p.highlights]
-            .join(' ')
-            .toLowerCase()
-            .includes(q)),
-    );
-  });
   readonly filteredSessions = computed(() => {
-    const q = this.query().trim().toLowerCase();
-    return this.routines().filter(
-      (r) => (this.category() === 'All' || this.category() === (r.category || 'Strength')) && (
-        !q ||
-        [r.name, r.description, r.category, ...r.exercises.map((e) => e.name)]
-          .join(' ')
-          .toLowerCase()
-          .includes(q)),
+    const query = this.query().trim().toLowerCase();
+    return this.gymRoutines().filter(routine =>
+      [routine.name, routine.description, ...routine.exercises.map(exercise => exercise.name)]
+        .join(' ').toLowerCase().includes(query),
     );
   });
-  readonly visibleSessions = computed(() =>
-    this.filteredSessions().slice(this.page() * 6, this.page() * 6 + 6),
-  );
   readonly savedPlans = computed(() => savedTrainingPlans(this.workouts.workouts()));
   readonly filteredSaved = computed(() => {
     const q = this.query().trim().toLowerCase();
@@ -143,6 +120,10 @@ export class WorkoutLibraryComponent {
           .includes(q),
     );
   });
+  readonly savedPage = linkedSignal<number, number>({
+    source: () => this.filteredSaved().length,
+    computation: (count, previous) => Math.min(previous?.value ?? 0, Math.max(0, Math.ceil(count / 6) - 1)),
+  });
   readonly visibleSaved = computed(() =>
     this.filteredSaved().slice(this.savedPage() * 6, this.savedPage() * 6 + 6),
   );
@@ -158,6 +139,10 @@ export class WorkoutLibraryComponent {
   readonly filteredCustom = computed(() =>
     this.customRoutines().filter((r) => r.name.toLowerCase().includes(this.query().toLowerCase())),
   );
+  readonly minePage = linkedSignal<number, number>({
+    source: () => this.filteredCustom().length,
+    computation: (count, previous) => Math.min(previous?.value ?? 0, Math.max(0, Math.ceil(count / 6) - 1)),
+  });
   readonly visibleCustom = computed(() =>
     this.filteredCustom().slice(this.minePage() * 6, this.minePage() * 6 + 6),
   );
@@ -212,30 +197,20 @@ export class WorkoutLibraryComponent {
       percent: total ? (done / total) * 100 : 0,
     };
   });
-  readonly goals = [
-    { id: 'all', label: 'All plans' },
-    { id: 'muscle', label: 'Build muscle' },
-    { id: 'fat-loss', label: 'Strength + cardio' },
-    { id: 'busy', label: 'Short on time' },
-    { id: 'glutes', label: 'Glute focus' },
-    { id: 'home', label: 'At home' },
-  ];
   constructor() {
     this.destroy.onDestroy(() => {
       this.destroyed = true;
       if (this.dialog?.nativeElement.open) this.dialog.nativeElement.close();
     });
   }
-  setTab(tab: 'discover' | 'mine' | 'sessions') {
+  setTab(tab: 'mine' | 'sessions') {
     this.tab.set(tab);
     this.query.set('');
-    this.page.set(0);
     this.minePage.set(0);
     this.savedPage.set(0);
   }
   search(value: string) {
     this.query.set(value);
-    this.page.set(0);
     this.minePage.set(0);
     this.savedPage.set(0);
   }
@@ -271,6 +246,29 @@ export class WorkoutLibraryComponent {
     this.error.set('');
     this.status.set('');
     this.showDialog();
+  }
+  confirmDeletePlan(id: string, title: string) {
+    this.confirmation.confirm({
+      nzTitle: `Delete ${title}?`,
+      nzContent: 'Remove this plan and its saved sessions from your library? Completed workouts stay in History.',
+      nzOkText: 'Delete plan', nzCancelText: 'Keep plan', nzOkDanger: true,
+      nzOnOk: async () => {
+        const records = this.workouts.workouts().filter(record =>
+          record.kind === 'routine' && trainingMetadata(record)?.id === id,
+        );
+        try {
+          for (const record of records) {
+            if (!record.id) throw new Error('Missing routine ID');
+            await firstValueFrom(this.workouts.deleteWorkout(record.id));
+          }
+          this.message.success('Plan removed from your library.');
+          return true;
+        } catch {
+          this.message.error('Could not finish deleting the plan. Please try again.');
+          return false;
+        }
+      },
+    });
   }
   viewSavedPlan(id: string) {
     this.selectedProgram.set(null);
@@ -451,9 +449,6 @@ export class WorkoutLibraryComponent {
   }
   currentWeek() {
     return Math.min(3, Math.floor(this.selectedDay() / 7));
-  }
-  changePage(direction: number) {
-    this.page.update((p) => Math.max(0, p + direction));
   }
   changeMinePage(direction: number) {
     this.minePage.update((p) => Math.max(0, p + direction));

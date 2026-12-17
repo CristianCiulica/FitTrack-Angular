@@ -1,64 +1,36 @@
 # syntax=docker/dockerfile:1.4
-
-# -----------------
-# Stage 1: Build Frontend
-# -----------------
 FROM node:22-alpine AS build-frontend
 WORKDIR /app
-
-# Copy package files
-COPY package.json package-lock.json ./
-RUN npm ci
-
-# Copy frontend source
-COPY . .
-
-# Build Angular app
-ENV FIREBASE_API_KEY=dummy
-ENV FIREBASE_AUTH_DOMAIN=dummy
-ENV FIREBASE_PROJECT_ID=dummy
-ENV FIREBASE_STORAGE_BUCKET=dummy
-ENV FIREBASE_MESSAGING_SENDER_ID=dummy
-ENV FIREBASE_APP_ID=dummy
-
+COPY .npmrc package.json package-lock.json ./
+RUN PUPPETEER_SKIP_DOWNLOAD=true npm ci
+COPY angular.json ngsw-config.json tsconfig*.json ./
+COPY scripts/generate-runtime-config.mjs scripts/
+COPY src src
+COPY public public
+# Public browser configuration only. Admin credentials belong to the runtime.
+ARG FIREBASE_API_KEY
+ARG FIREBASE_AUTH_DOMAIN
+ARG FIREBASE_PROJECT_ID
+ARG FIREBASE_STORAGE_BUCKET
+ARG FIREBASE_MESSAGING_SENDER_ID
+ARG FIREBASE_APP_ID
+ARG FIREBASE_APPLE_SIGN_IN_ENABLED=false
+ARG API_BASE_URL=/api
 RUN npm run build
 
-# -----------------
-# Stage 2: Build Backend
-# -----------------
 FROM node:22-alpine AS build-backend
 WORKDIR /app/server
+COPY server/package*.json server/tsconfig.json ./
+RUN npm ci
+COPY server/src src
+RUN npm run build && npm prune --omit=dev
 
-# Copy server package files
-COPY server/package.json ./
-RUN npm install
-
-# Copy server source
-COPY server/ ./
-RUN npm run build
-
-# -----------------
-# Stage 3: Production Release
-# -----------------
 FROM node:22-alpine AS production
 WORKDIR /app
-
-# Set node env
 ENV NODE_ENV=production
-
-# Copy backend dependencies (only prod)
-COPY server/package.json ./server/
-WORKDIR /app/server
-RUN npm install --omit=dev
-
-WORKDIR /app
-# Copy built backend code
 COPY --from=build-backend /app/server/dist ./server/dist
-
-# Copy built frontend code
+COPY --from=build-backend /app/server/node_modules ./server/node_modules
 COPY --from=build-frontend /app/dist ./dist
-
+USER node
 EXPOSE 4000
-
-# Start the express server
 CMD ["node", "server/dist/index.js"]

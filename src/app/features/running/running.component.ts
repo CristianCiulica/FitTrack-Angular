@@ -131,6 +131,7 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
   private nativePoll: ReturnType<typeof setInterval> | null = null;
   private nativeReading = false;
   private nativeClientId = '';
+  private nativeRouteVersion?: string;
   get distanceUnit() { return distanceUnitLabel(this.profileService?.units() ?? 'metric'); }
   speedValue(kmh: number) { return displaySpeed(kmh, this.profileService?.units() ?? 'metric'); }
 
@@ -447,6 +448,7 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
     this.polyline?.setLatLngs([]);
     this.polylineCasing?.setLatLngs([]);
     this.routePoints = [];
+    this.nativeRouteVersion = undefined;
     this.marker?.remove();
     this.marker = undefined;
     if (clearStatus) {
@@ -689,6 +691,7 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
     const draft = this.runningSessionService.recoverRun();
     if (!draft) return;
     const session = draft.session;
+    this.nativeClientId = session.clientId ?? '';
     this.sessionStartedAt = Date.parse(session.startedAt);
     this.recoveredEndedAt = Date.parse(session.endedAt);
     this.elapsedSeconds = session.durationSeconds;
@@ -787,7 +790,9 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
 
   private startNativePolling(): void {
     if (this.nativePoll) clearInterval(this.nativePoll);
-    this.nativePoll = setInterval(() => void this.readNativeRun(), 1000);
+    this.nativePoll = setInterval(() => {
+      if (!document.hidden) void this.readNativeRun();
+    }, 1000);
   }
 
   private async readNativeRun(): Promise<void> {
@@ -796,17 +801,25 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
     const owner = this.authService.currentUserId;
     this.nativeReading = true;
     try {
-      const snapshot = await this.nativeRun.snapshot(owner);
+      const cursor = this.nativeRouteVersion ? {version: this.nativeRouteVersion, points: this.routePoints} : undefined;
+      const snapshot = await this.nativeRun.snapshot(owner, cursor);
       if (this.destroyed || generation !== this.trackingGeneration || snapshot.session?.userId !== owner) return;
       const update = () => this.applyNativeRun(snapshot);
       if (this.zone) this.zone.run(update); else update();
-    } catch { /* The native service continues collecting GPS during bridge errors. */ }
+    } catch {
+      // The service continues recording. Recover the complete route on the next poll.
+      if (generation === this.trackingGeneration) this.nativeRouteVersion = undefined;
+    }
     finally { this.nativeReading = false; }
   }
 
   private applyNativeRun(snapshot: NativeRunSnapshot): void {
     const session = snapshot.session;
     if (!session) return;
+    const previousCount = this.routePoints.length;
+    const appendedOne = !!snapshot.routeVersion && this.nativeRouteVersion === snapshot.routeVersion &&
+      session.route?.length === previousCount + 1;
+    this.nativeRouteVersion = snapshot.routeVersion;
     this.nativeClientId = session.clientId ?? this.nativeClientId;
     this.sessionStartedAt = Date.parse(session.startedAt); this.recoveredEndedAt = snapshot.active ? null : Date.parse(session.endedAt);
     this.startTime = Date.now() - session.durationSeconds * 1000;
@@ -829,7 +842,13 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
     if (last && routeChanged) {
       this.drawStartMarker();
       this.initialPosition = L.latLng(last[0], last[1]); this.updateMarker(this.initialPosition, true);
-      this.polyline?.setLatLngs(this.routePoints); this.polylineCasing?.setLatLngs(this.routePoints);
+      if (appendedOne && previousCount > 0) {
+        this.polyline?.addLatLng(last);
+        this.polylineCasing?.addLatLng(last);
+      } else {
+        this.polyline?.setLatLngs(this.routePoints);
+        this.polylineCasing?.setLatLngs(this.routePoints);
+      }
     }
     if (!snapshot.active && this.nativePoll) { clearInterval(this.nativePoll); this.nativePoll = null; }
   }

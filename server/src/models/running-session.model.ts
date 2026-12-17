@@ -14,12 +14,14 @@ const runningSessionSchema = new Schema(
     averageSpeedKmh: { type: Number, required: true, min: 0 },
     calories: { type: Number, required: true, min: 0 },
     // traseul GPS: perechi [lat, lng]
+    routePreview: { type: [[Number]], default: undefined },
+    routePointCount: {type: Number, default: undefined},
     route: { type: [[Number]], default: [] },
   },
   { timestamps: true },
 );
 
-runningSessionSchema.index({ userId: 1, startedAt: -1 });
+runningSessionSchema.index({ userId: 1, startedAt: -1, _id: -1 });
 runningSessionSchema.index(
   { userId: 1, clientId: 1 },
   { unique: true, partialFilterExpression: { clientId: { $type: 'string' } } },

@@ -1,3 +1,6 @@
+import { Auth } from '@angular/fire/auth';
+import { HttpErrorResponse } from '@angular/common/http';
+import { DiaryCache, mergeDiary } from './diary-cache';
 import { WeekCalendarComponent } from '../../shared/components/week-calendar/week-calendar.component';
 import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import {
@@ -42,7 +45,10 @@ import {
   summarize,
   weeklyNutrition,
 } from './nutrition-math';
-import { scanFood } from './food-scanner';
+import { Capacitor } from '@capacitor/core';
+import { openAndroidCameraSettings, scanAndroidFood, scanFood } from './food-scanner';
+
+import { commonFoods, commonPortion, searchCommonFoods } from './common-foods';
 
 const manualFood = (name = '', barcode?: string): Food => ({
   name,
@@ -52,6 +58,10 @@ const manualFood = (name = '', barcode?: string): Food => ({
   values: emptyNutrients(),
 });
 const fromApi = '/nutrition';
+function networkFailure(error: unknown) {
+  return (error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500)) ||
+    (error instanceof Error && error.name === 'TimeoutError');
+}
 
 @Component({
   selector: 'app-nutrition',
@@ -71,9 +81,38 @@ export class NutritionComponent {
   private readonly zone = inject(NgZone);
   private readonly api = inject(ApiService);
   private readonly profile = inject(ProfileService);
+  private readonly auth = inject(Auth);
+  private readonly owner = this.auth.currentUser?.uid ?? '';
+  private readonly cache = new DiaryCache(this.owner);
+  private windowRange: { from: string; to: string } | null = null;
+  readonly offline = signal(false);
+  readonly pending = signal(this.cache.pending());
+  private currentOwner() { return this.alive && !!this.owner && this.auth.currentUser?.uid === this.owner; }
+
+  private remember() {
+    if (this.windowRange && this.currentOwner()) {
+      this.cache.save({...this.windowRange, records: this.records()});
+    }
+  }
+
+  private async flushPending() {
+    const queue = this.cache.pending();
+    for (let offset = 0; offset < queue.length; offset += 100) {
+      if (!this.currentOwner()) return;
+      const batch = queue.slice(offset, offset + 100);
+      const response = await firstValueFrom(this.api.put<{records: NutritionRecord[]}>(fromApi, batch));
+      if (!this.currentOwner()) return;
+      const accepted = new Set(response.records.map(row => row.id));
+      for (const row of batch) if (accepted.has(row.id)) this.cache.acknowledge(row);
+      this.pending.set(this.cache.pending());
+    }
+  }
   private readonly weight = inject(WeightService);
   private readonly destroy = inject(DestroyRef);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('editor');
+  readonly quantity = viewChild.required<ElementRef<HTMLDialogElement>>('quantity');
+  readonly foodFilter = signal<'Common' | 'Recent' | 'Favorites' | 'Recipes' | 'Saved meals'>('Recent');
+  readonly foodFilters = ['Common', 'Recent', 'Favorites', 'Recipes', 'Saved meals'] as const;
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
   private readonly scannerFrame = viewChild.required<ElementRef<HTMLElement>>('scannerFrame');
   private scanner?: AbortController;
@@ -139,6 +178,7 @@ export class NutritionComponent {
 
   readonly pane = signal<'find' | 'portion' | 'library' | 'recipe' | 'copy' | 'save-meal'>('find');
   readonly activeMeal = signal<Meal>('breakfast');
+  readonly cameraDenied = signal(false);
   readonly scanning = signal(false);
   readonly detectedCode = signal('');
   readonly results = signal<Food[]>([]);
@@ -151,16 +191,39 @@ export class NutritionComponent {
       (row) => row.kind === 'food' || row.kind === 'recipe' || row.kind === 'meal',
     ),
   );
+  readonly filteredLibrary = computed(() => this.library().filter(row => row.kind ===
+    ({ Common: 'entry', Recent: 'entry', Favorites: 'food', Recipes: 'recipe', 'Saved meals': 'meal' } as const)[this.foodFilter()]));
+  selectFoodFilter(tab: (typeof this.foodFilters)[number]) {
+    this.invalidateCatalog();
+    this.foodFilter.set(tab);
+    this.results.set([]);
+    this.query = '';
+    this.missingCode = '';
+    this.catalogMessage.set('');
+    this.editorError.set('');
+  }
   readonly recent = computed(() => {
     const entries = this.records().filter((row) => row.kind === 'entry');
-    const foods = new Map<string, Food>();
+    const foods = new Map<string, FoodEntry>();
     for (const entry of [...entries].reverse().sort((a, b) => b.date.localeCompare(a.date))) {
       if (entry.food.values.kcal === null) continue;
       const key = entry.food.barcode ?? entry.food.name.toLocaleLowerCase();
-      if (!foods.has(key)) foods.set(key, entry.food);
+      if (!foods.has(key)) foods.set(key, entry);
     }
     return Array.from(foods.values()).slice(0, 8);
   });
+
+  readonly commonFoods = commonFoods;
+  readonly serving = computed(() => commonPortion(this.food()));
+  countPortions = false;
+  get quantityValue() {
+    const size = this.countPortions && this.serving()?.size;
+    return size && this.amount !== null ? Number((this.amount / size).toFixed(4)) : this.amount;
+  }
+  set quantityValue(value: number | null) {
+    const size = this.countPortions ? this.serving()?.size ?? 1 : 1;
+    this.amount = value === null ? null : Number((value * size).toFixed(4));
+  }
 
   food = signal<Food>(manualFood());
   amount: number | null = 1;
@@ -187,6 +250,9 @@ export class NutritionComponent {
       this.stopCamera();
       this.invalidateCatalog();
     });
+    fromEvent(window, 'online').pipe(takeUntilDestroyed()).subscribe(() => {
+      if (this.currentOwner() && (this.offline() || this.pending().length)) void this.load(this.date());
+    });
     void this.load(this.today);
   }
 
@@ -206,7 +272,9 @@ export class NutritionComponent {
   async load(date: string) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < '1900-01-01' || date > this.today) return;
     if (this.busy()) return;
+    if (!this.currentOwner()) return;
     const version = ++this.loadVersion;
+    this.offline.set(false);
     this.date.set(date);
     this.error.set('');
     this.loaded.set(false);
@@ -219,6 +287,12 @@ export class NutritionComponent {
       -Math.min(28, Math.round((Date.parse(date) - Date.parse('1900-01-01')) / 86_400_000)),
     );
     try {
+      if (navigator.onLine === false) throw new HttpErrorResponse({status: 0});
+      if (this.pending().length) {
+        this.busy.set(true);
+        try { await this.flushPending(); } finally { this.busy.set(false); }
+        if (!this.currentOwner() || version !== this.loadVersion) return;
+      }
       const { records } = await firstValueFrom(
         this.api
           .get<{
@@ -226,12 +300,25 @@ export class NutritionComponent {
           }>(fromApi, { params: { from, to }, timeout: 20_000 })
           .pipe(takeUntilDestroyed(this.destroy)),
       );
-      if (!this.alive || version !== this.loadVersion) return;
+      if (!this.currentOwner() || version !== this.loadVersion) return;
+      this.windowRange = {from, to};
       this.records.set(records);
+      this.remember();
       this.loaded.set(true);
-    } catch {
-      if (this.alive && version === this.loadVersion)
+    } catch (error) {
+      if (!this.currentOwner() || version !== this.loadVersion) return;
+      if (networkFailure(error)) {
+        const data = this.cache.read(date);
+        this.offline.set(true);
+        this.windowRange = data ? {from: data.from, to: data.to} : null;
+        const pending = this.cache.pending();
+        this.pending.set(pending);
+        this.records.set(mergeDiary(data?.records ?? [], pending.filter(row => row.date >= from && row.date <= to)));
+        this.loaded.set(true);
+      } else {
+        this.records.set([]);
         this.error.set('Your diary could not load. Try again.');
+      }
     }
   }
   macroShare(
@@ -246,11 +333,15 @@ export class NutritionComponent {
 
   openAdd(meal: Meal, camera = false) {
     this.open(meal, 'find');
-    if (camera) void this.startCamera();
+    if (camera && this.dialog().nativeElement.open) void this.startCamera();
   }
   openEdit(entry: FoodEntry) {
+    if (this.pending().some(row => row.id === entry.id)) {
+      this.error.set('Sync this entry before editing it.');
+      return;
+    }
     this.open(entry.meal, 'portion');
-    this.chooseFood(entry.food, entry.amount);
+    this.chooseFood(entry.food, entry.amount, true);
     this.editId = entry.id;
   }
   openLibrary() {
@@ -269,6 +360,7 @@ export class NutritionComponent {
   private open(meal: Meal, pane: ReturnType<typeof this.pane>) {
     if (!this.loaded() || this.busy()) return;
     this.activeMeal.set(meal);
+    this.foodFilter.set(this.recent().length ? 'Recent' : 'Common');
     this.pane.set(pane);
     this.editorError.set('');
     this.catalogMessage.set('');
@@ -286,6 +378,7 @@ export class NutritionComponent {
     if (this.busy()) return;
     this.stopCamera();
     this.invalidateCatalog();
+    this.quantity().nativeElement.close();
     this.dialog().nativeElement.close();
   }
   editorClosed() {
@@ -299,14 +392,14 @@ export class NutritionComponent {
   }
 
   quickAdd() {
-    this.chooseFood(manualFood('Quick add'));
+    this.chooseFood(manualFood('Quick add'), 1, true);
   }
 
   manual(code = '') {
-    this.chooseFood(manualFood('', barcodePattern.test(code) ? code : undefined));
+    this.chooseFood(manualFood('', barcodePattern.test(code) ? code : undefined), 1, true);
   }
 
-  chooseFood(food: Food, amount = food.basis === 'serving' ? 1 : 100) {
+  chooseFood(food: Food, amount = commonPortion(food)?.size ?? (food.basis === 'serving' ? 1 : 100), editDetails = false) {
     this.invalidateCatalog();
     this.stopCamera();
     if (this.ingredientIndex !== null) {
@@ -320,9 +413,16 @@ export class NutritionComponent {
     }
     this.food.set({ ...food, values: { ...food.values } });
     this.amount = amount;
+    this.countPortions = !!commonPortion(food);
     this.entryId = crypto.randomUUID();
     this.favoriteId = crypto.randomUUID();
     this.editorError.set('');
+    if (editDetails || food.values.kcal === null) this.pane.set('portion');
+    else this.quantity().nativeElement.showModal();
+  }
+
+  editFoodDetails() {
+    this.quantity().nativeElement.close();
     this.pane.set('portion');
   }
 
@@ -342,26 +442,45 @@ export class NutritionComponent {
     this.scanner = request;
     this.detectedCode.set('');
     this.scanning.set(true);
+    const onBarcode = (code: string) => {
+      this.zone.run(() => {
+        if (request.signal.aborted) return;
+        this.detectedCode.set(code);
+        void this.search(code, true);
+      });
+    };
     try {
-      await scanFood(
-        this.video().nativeElement,
-        this.scannerFrame().nativeElement,
-        request.signal,
-        (code) => {
-          this.zone.run(() => {
-            if (request.signal.aborted) return;
-            this.detectedCode.set(code);
-            void this.search(code, true);
-          });
-        },
-      );
-    } catch {
-      if (!request.signal.aborted) {
-        this.stopCamera();
-        this.editorError.set('Camera unavailable. Allow camera access or enter the barcode below.');
+      if (Capacitor.getPlatform() === 'android') {
+        const code = await scanAndroidFood();
+        if (code && barcodePattern.test(code)) onBarcode(code);
+      } else {
+        await this.zone.runOutsideAngular(() => scanFood(
+          this.video().nativeElement,
+          this.scannerFrame().nativeElement,
+          request.signal,
+          onBarcode,
+        ));
       }
+    } catch (error) {
+      if (!request.signal.aborted) {
+        const denied = error instanceof DOMException && error.name === 'NotAllowedError';
+        this.cameraDenied.set(denied && Capacitor.getPlatform() === 'android');
+        this.editorError.set(denied
+          ? 'Camera access was denied. Allow the camera in your app or browser settings, or enter the barcode below.'
+          : 'Camera unavailable. Try again or enter the barcode below.');
+      }
+    } finally {
+      if (this.scanner === request) this.stopCamera();
     }
   }
+  async openCameraSettings() {
+    try {
+      await openAndroidCameraSettings();
+    } catch {
+      this.editorError.set('Open Settings, choose FitTrack, then allow Camera under Permissions.');
+    }
+  }
+
   stopCamera() {
     this.scanner?.abort();
     this.scanner = undefined;
@@ -369,6 +488,7 @@ export class NutritionComponent {
   }
 
   private invalidateCatalog() {
+    this.cameraDenied.set(false);
     this.catalogVersion++;
     this.catalogRequest?.abort();
     this.searching.set(false);
@@ -400,6 +520,8 @@ export class NutritionComponent {
         row.food.values.kcal !== null &&
         row.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
     );
+    const localFoods = [...(code ? [] : searchCommonFoods(query)), ...local.map(row => row.food)];
+    this.results.set(localFoods);
     this.catalogMessage.set('');
     this.searching.set(true);
     const version = this.catalogVersion;
@@ -413,7 +535,7 @@ export class NutritionComponent {
         this.chooseFood(response.foods[0]);
         return;
       }
-      const choices = [...local.map((row) => row.food), ...response.foods];
+      const choices = [...localFoods, ...response.foods];
       this.results.set(choices);
       if (!choices.length) {
         if (scanned && this.ingredientIndex === null) {
@@ -430,7 +552,7 @@ export class NutritionComponent {
         );
         return;
       }
-      this.results.set(local.map((row) => row.food));
+      this.results.set(localFoods);
       this.catalogMessage.set(
         'Catalog unavailable. You can still use a saved food or add it from the label.',
       );
@@ -465,21 +587,28 @@ export class NutritionComponent {
     return amount !== null && Number.isFinite(amount) && amount > 0 && amount <= 100_000;
   }
   private async write(records: NutritionRecord[]) {
-    if (this.busy()) return false;
+    if (this.busy() || !this.currentOwner()) return false;
     this.busy.set(true);
     this.editorError.set('');
     try {
+      if (navigator.onLine === false) throw new HttpErrorResponse({status: 0});
       const response = await firstValueFrom(
         this.api.put<{ records: NutritionRecord[] }>(fromApi, records),
       );
-      if (!this.alive) return false;
-      this.records.update((current) => {
-        const rows = new Map(current.map((row) => [row.id, row]));
-        for (const row of response.records) rows.set(row.id, row);
-        return [...rows.values()];
-      });
+      if (!this.currentOwner()) return false;
+      this.records.update(rows => mergeDiary(rows, response.records));
+      this.remember();
       return true;
-    } catch {
+    } catch (error) {
+      const entry = records[0];
+      if (networkFailure(error) && this.currentOwner() && records.length === 1 &&
+          entry.kind === 'entry' && !this.records().some(row => row.id === entry.id) &&
+          this.cache.enqueue(entry)) {
+        this.pending.set(this.cache.pending());
+        this.records.update(rows => mergeDiary(rows, [entry]));
+        this.offline.set(true);
+        return true;
+      }
       if (this.alive) this.editorError.set('Could not save. Check your connection and try again.');
       return false;
     } finally {
@@ -531,13 +660,15 @@ export class NutritionComponent {
     if (saved) this.editorError.set('Saved to your foods.');
   }
   async remove(id: string) {
-    if (this.busy()) return;
+    if (this.busy() || !this.currentOwner() || this.pending().some(row => row.id === id)) return;
     this.busy.set(true);
     this.editorError.set('');
     let removed = false;
     try {
       await firstValueFrom(this.api.delete(`${fromApi}/${id}`));
-      if (this.alive) this.records.update((rows) => rows.filter((row) => row.id !== id));
+      if (!this.currentOwner()) return;
+      this.records.update((rows) => rows.filter((row) => row.id !== id));
+      this.remember();
       removed = true;
     } catch {
       this.editorError.set('Could not remove this item. Try again.');
@@ -767,6 +898,7 @@ export class NutritionComponent {
     this.suggestion.set(null);
   }
   async checkSuggestion() {
+    if (this.offline()) { this.error.set('Sync your diary before reviewing your target.'); return; }
     const profile = this.profile.profile(),
       target = this.target();
     if (!profile || !target || this.busy() || this.date() !== this.today) return;

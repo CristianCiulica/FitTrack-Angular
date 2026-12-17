@@ -5,9 +5,10 @@ import { IdlePreloadingService } from './core/services/idle-preloading.service';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { firebaseAuthInterceptor } from './core/interceptors/auth.interceptor';
+import { Capacitor } from '@capacitor/core';
 import { provideServiceWorker } from '@angular/service-worker';
-import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
-import { getAuth, provideAuth } from '@angular/fire/auth';
+import { getApp, initializeApp, provideFirebaseApp } from '@angular/fire/app';
+import { browserLocalPersistence, browserSessionPersistence, getAuth, indexedDBLocalPersistence, initializeAuth, provideAuth } from '@angular/fire/auth';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import {
   LineChartOutline,
@@ -69,12 +70,18 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([firebaseAuthInterceptor])),
     // PWA service worker
     provideServiceWorker('ngsw-worker.js', {
-      enabled: !isDevMode(),
+      enabled: !isDevMode() && !Capacitor.isNativePlatform(),
       registrationStrategy: 'registerWhenStable:30000',
     }),
     // Firebase/Auth
     provideFirebaseApp(() => initializeApp(getFirebaseConfig())),
-    provideAuth(() => getAuth()),
+    // A native cold start only needs the locally persisted user. Start the browser
+    // provider helper on demand when a user actually chooses a popup provider.
+    provideAuth(() => Capacitor.isNativePlatform()
+      ? initializeAuth(getApp(), {
+          persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+        })
+      : getAuth()),
 
     provideNzIcons([
       LineChartOutline,

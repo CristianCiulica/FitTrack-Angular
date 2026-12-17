@@ -24,6 +24,13 @@
     (selectedChange)="load($event)"
   />
 
+  @if (offline() || pending().length) {
+    <div class="status notice" role="status">
+      Offline diary · Totals may be incomplete.
+      @if (pending().length) { {{ pending().length }} waiting to sync. }
+      <button type="button" class="text-button" [disabled]="busy()" (click)="load(date())">Sync now</button>
+    </div>
+  }
   <section class="overview" aria-labelledby="daily-nutrition">
     <div class="daily-heading">
       <h2 id="daily-nutrition">Daily summary</h2>
@@ -330,12 +337,14 @@
 <dialog
   #editor
   class="nutrition-editor"
+  [class.food-browser]="pane() === 'find' && !scanning() && ingredientIndex === null"
   [class.scanner-open]="scanning()"
   [class.portion-sheet]="
     pane() === 'portion' || pane() === 'library' || (pane() === 'find' && !scanning())
   "
   [class.find-sheet]="pane() === 'library' || (pane() === 'find' && !scanning())"
-  aria-labelledby="editor-title"
+  [attr.aria-labelledby]="pane() === 'find' && ingredientIndex === null && !scanning() ? null : 'editor-title'"
+  [attr.aria-label]="pane() === 'find' ? 'Add food' : null"
   (close)="editorClosed()"
   (cancel)="busy() && $event.preventDefault()"
 >
@@ -348,7 +357,7 @@
               scanning()
                 ? 'Scan barcode'
                 : ingredientIndex === null
-                  ? 'Add food'
+                  ? ''
                   : 'Find ingredient'
             }}
           }
@@ -369,6 +378,11 @@
           }
         }
       </h2>
+      @if (pane() === 'find' && !scanning() && ingredientIndex === null) {
+        <select aria-label="Meal" id="food-meal" [ngModel]="activeMeal()" (ngModelChange)="setMeal($event)">
+          @for (meal of meals; track meal.id) { <option [value]="meal.id">{{ meal.name }}</option> }
+        </select>
+      }
       @if (pane() === 'portion') {
         <p>Log what you ate</p>
       } @else if (pane() === 'library') {
@@ -397,6 +411,9 @@
   <div class="dialog-body">
     @if (editorError()) {
       <p class="status notice" role="status">{{ editorError() }}</p>
+      @if (pane() === 'find' && cameraDenied()) {
+        <button type="button" class="text-button" (click)="openCameraSettings()">Open camera settings</button>
+      }
     }
     <div class="scanner-preview" [hidden]="!scanning()">
       <video #video autoplay muted playsinline aria-label="Barcode scanner"></video>
@@ -407,46 +424,40 @@
     @switch (pane()) {
       @case ('find') {
         <div class="find-panel" [hidden]="scanning()">
-          @if (ingredientIndex === null) {
-            <ng-container [ngTemplateOutlet]="mealPicker" />
-          }
           <form class="inline-fields find-search" (ngSubmit)="search()">
             <label class="field portion-field"
-              >Food name or barcode
+              >
               <span class="find-input">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="10.5" cy="10.5" r="5.5" />
                   <path d="m15 15 4 4" />
                 </svg>
                 <input
-                  name="query"
+                  aria-label="Food name or barcode" name="query"
                   [(ngModel)]="query"
                   maxlength="80"
                   autocomplete="off"
                   type="search"
-                  placeholder="e.g. iaurt or a barcode"
+                  placeholder="Search foods or enter a barcode"
                 />
               </span>
             </label>
             <button class="primary" type="submit">Find</button>
           </form>
-          <div class="find-tools" [class.single]="ingredientIndex !== null">
-            <button type="button" class="quiet" (click)="startCamera()">
-              <svg viewBox="0 0 24 24" class="barcode-icon" aria-hidden="true">
-                <path
-                  d="M5 7h3l2-3h4l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"
-                />
-                <circle cx="12" cy="13" r="3" />
-              </svg>
-              Open camera
-            </button>
+          <div class="food-shortcuts">
             @if (ingredientIndex === null) {
-              <button type="button" class="quiet" (click)="manual(missingCode)">
-                <ng-container [ngTemplateOutlet]="scanIcon" />
-                Enter from label
-              </button>
+              <button type="button" (click)="quickAdd()"><b aria-hidden="true">＋</b>Quick calories</button>
+              <button type="button" (click)="manual(missingCode)"><b aria-hidden="true">✎</b>Create food</button>
             }
+            <button type="button" (click)="startCamera()"><ng-container [ngTemplateOutlet]="scanIcon" />Scan barcode</button>
           </div>
+          @if (ingredientIndex === null) {
+            <div class="food-tabs" role="group" aria-label="Browse foods">
+              @for (tab of foodFilters; track tab) {
+                <button type="button" [attr.aria-pressed]="foodFilter() === tab" (click)="selectFoodFilter(tab)">{{ tab }}</button>
+              }
+            </div>
+          }
           @if (searching()) {
             <p class="status" role="status">
               {{
@@ -483,21 +494,30 @@
             </div>
           }
           @if (ingredientIndex === null) {
-            <div class="find-links">
-              <button type="button" (click)="quickAdd()">
-                Quick add calories <span aria-hidden="true">›</span>
-              </button>
-              <button type="button" (click)="stopCamera(); pane.set('library')">
-                My foods <span aria-hidden="true">›</span>
-              </button>
-            </div>
-            @if (!results().length && recent().length) {
-              <h3>Recent foods</h3>
-              @for (food of recent(); track $index) {
-                <button type="button" class="entry" (click)="chooseFood(food)">
-                  {{ food.name }}
-                </button>
-              }
+            @if (!results().length && !searching()) {
+              <section class="food-rows">
+                <h3>{{ foodFilter() === 'Recent' ? 'Recent foods' : foodFilter() }}</h3>
+                @if (foodFilter() === 'Common') {
+                  @for (item of commonFoods; track item.food.name) {
+                    <button class="food-row" (click)="chooseFood(item.food)">
+                      <span><strong>{{ item.food.name }}</strong><small>1 {{ item.label }} ≈ {{ item.size }} {{ item.food.basis }}</small></span><i aria-hidden="true">+</i>
+                    </button>
+                  }
+                } @else if (foodFilter() === 'Recent') {
+                  @for (entry of recent(); track entry.id) {
+                    <button class="food-row" (click)="chooseFood(entry.food, entry.amount)">
+                      <span><strong>{{ entry.food.name }}</strong><small>{{ amountText(entry) }} · {{ portionEnergy(entry) | number:'1.0-0' }} kcal</small></span><i aria-hidden="true">+</i>
+                    </button>
+                  } @empty { <p>Foods you log will appear here.</p> }
+                } @else {
+                  @for (row of filteredLibrary(); track row.id) {
+                    <button class="food-row" [disabled]="busy()" (click)="row.kind === 'food' ? chooseFood(row.food) : row.kind === 'recipe' ? logRecipe(row, !!row.cookedGrams) : addSavedMeal(row)">
+                      <strong>{{ row.name }}</strong><i aria-hidden="true">+</i>
+                    </button>
+                  } @empty { <p>No {{ foodFilter().toLowerCase() }} yet.</p> }
+                  @if (foodFilter() === 'Recipes') { <button class="text-button" (click)="openRecipe()">Create recipe</button> }
+                }
+              </section>
             }
           } @else {
             <button type="button" class="quiet" (click)="returnToRecipe()">Back to recipe</button>
@@ -662,11 +682,11 @@
         <div class="library-panel">
           <ng-container [ngTemplateOutlet]="mealPicker" />
           <div class="library-actions">
-            <button type="button" class="primary" (click)="openRecipe()" [disabled]="busy()">
+            <button type="button" class="text-button" (click)="openRecipe()" [disabled]="busy()">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg> New
               recipe
             </button>
-            <button type="button" class="quiet" (click)="pane.set('find')" [disabled]="busy()">
+            <button type="button" class="text-button" (click)="pane.set('find')" [disabled]="busy()">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="10.5" cy="10.5" r="5.5" />
                 <path d="m15 15 4 4" />
@@ -675,13 +695,7 @@
             </button>
           </div>
           @if (!library().length) {
-            <div class="library-empty">
-              <span aria-hidden="true"
-                ><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z" /></svg
-              ></span>
-              <h3>Nothing saved yet</h3>
-              <p>Saved foods, meals and recipes will appear here.</p>
-            </div>
+            <p class="library-empty" role="status">No saved foods, meals or recipes yet.</p>
           }
           @for (row of library(); track row.id) {
             <div class="saved-row">
@@ -920,4 +934,31 @@
       }
     }
   </div>
+</dialog>
+
+<dialog #quantity class="quantity-sheet portion-sheet" aria-labelledby="quantity-title" (cancel)="busy() && $event.preventDefault()">
+  <header><h2 id="quantity-title">{{ food().name }}</h2><button aria-label="Close portion" [disabled]="busy()" (click)="quantity.close()">×</button></header>
+  <div class="quantity-links">
+    <button (click)="editFoodDetails()" [disabled]="busy()">Food details</button>
+    @if (food().origin !== 'recipe') { <button (click)="favorite()" [disabled]="busy()">♡ Save food</button> }
+  </div>
+  <div class="quantity-input"><label for="food-quantity">Quantity</label>
+    <span><input id="food-quantity" type="number" step="any" min="0.0001" inputmode="decimal" [(ngModel)]="quantityValue">
+      @if (serving(); as unit) {
+        <select aria-label="Quantity unit" [ngModel]="countPortions" (ngModelChange)="countPortions = $event">
+          <option [ngValue]="true">{{ unit.label }}</option>
+          <option [ngValue]="false">{{ food().basis === 'g' ? 'Grams' : 'Millilitres' }}</option>
+        </select>
+      } @else { <b>{{ food().basis === 'g' ? 'Grams' : food().basis === 'ml' ? 'Millilitres' : 'Servings' }}</b> }
+    </span>
+    @if (serving(); as unit) { <small>1 {{ unit.label }} ≈ {{ unit.size }} {{ food().basis }}</small> }
+  </div>
+  <div class="quantity-values">
+    @for (fact of facts; track fact.key) {
+      @let value = amount !== null && amount > 0 ? portionNutrients({food: food(), amount})[fact.key] : null;
+      <div><small>{{ fact.key === 'kcal' ? 'Calories' : fact.label }}</small><strong>{{ value === null ? '—' : (value | number:'1.0-1') }} {{ fact.key === 'kcal' ? 'kcal' : 'g' }}</strong></div>
+    }
+  </div>
+  @if (editorError()) { <p role="status">{{ editorError() }}</p> }
+  <button class="primary" [disabled]="busy() || !amount || amount <= 0 || amount > 100000" (click)="saveEntry()">Add to diary</button>
 </dialog>

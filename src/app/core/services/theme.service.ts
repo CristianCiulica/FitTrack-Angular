@@ -1,5 +1,7 @@
+import { Capacitor } from '@capacitor/core';
+import { lightweightGlass } from '../utils/glass-support';
 import { DOCUMENT } from '@angular/common';
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { computed, DestroyRef, Injectable, inject, signal } from '@angular/core';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type EffectStyle = 'glass' | 'blur';
@@ -18,6 +20,10 @@ export class ThemeService {
   private readonly media = this.window?.matchMedia?.('(prefers-color-scheme: dark)');
   private readonly selected = signal<ThemePreference>(this.readPreference());
   private readonly effects = signal<EffectStyle>(this.readEffects());
+  private readonly reduced = this.window?.matchMedia?.('(prefers-reduced-transparency: reduce), (prefers-contrast: more)');
+  private readonly reduceTransparency = signal(this.reduced?.matches ?? false);
+  private readonly lightweight = lightweightGlass(this.window?.navigator.userAgent ?? '', Capacitor.getPlatform());
+  readonly useSimpleControls = computed(() => this.lightweight || this.reduceTransparency() || this.effects() === 'blur');
   readonly effectStyle = this.effects.asReadonly();
   private readonly resolved = signal<'light' | 'dark'>('light');
 
@@ -35,9 +41,15 @@ export class ThemeService {
       if (event.key !== EFFECTS_STORAGE_KEY) this.selected.set(this.readPreference());
       this.apply();
     };
+    const contrastChanged = () => {
+      this.reduceTransparency.set(this.reduced?.matches ?? false);
+      this.apply();
+    };
+    this.reduced?.addEventListener('change', contrastChanged);
     this.media?.addEventListener('change', systemChanged);
     this.window?.addEventListener('storage', storageChanged);
     inject(DestroyRef).onDestroy(() => {
+      this.reduced?.removeEventListener('change', contrastChanged);
       this.media?.removeEventListener('change', systemChanged);
       this.window?.removeEventListener('storage', storageChanged);
     });
@@ -78,6 +90,8 @@ export class ThemeService {
     this.resolved.set(theme);
     this.document.documentElement.dataset['theme'] = theme;
     this.document.documentElement.dataset['effects'] = this.effects();
+    this.document.documentElement.dataset['renderer'] = this.reduceTransparency()
+      ? 'solid' : this.lightweight && this.effects() === 'glass' ? 'lightweight' : 'default';
     this.document.documentElement.style.colorScheme = theme;
     this.document.documentElement.style.backgroundColor = theme === 'dark' ? '#0b0c0f' : '#ffffff';
     this.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0b0c0f' : '#ffffff');

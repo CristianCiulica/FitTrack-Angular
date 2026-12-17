@@ -1,0 +1,89 @@
+// Run with the isolated visual fixture only. Never send test requests off-device.
+import { mkdir } from 'node:fs/promises';
+import { strict as assert } from 'node:assert';
+import puppeteer from 'puppeteer';
+
+const origin = 'http://127.0.0.1:4220';
+const routes = [
+  'auth/login',
+  'auth/register',
+  'dashboard',
+  'workouts',
+  'start-workout',
+  'nutrition',
+  'progress',
+  'account',
+  'settings',
+  'weight',
+  'nutrition-goals',
+  'running',
+];
+const scenarios = [
+  [320, 568, 'light', 'glass'],
+  [320, 568, 'dark', 'blur'],
+  [393, 844, 'dark', 'glass', 'android'],
+  [844, 390, 'light', 'glass', 'android'],
+  [768, 1024, 'dark', 'glass'],
+  [1440, 900, 'light', 'blur'],
+];
+const browser = await puppeteer.launch({ headless: true });
+try {
+  for (const [width, height, theme, effect, platform] of scenarios) {
+    const page = await browser.newPage();
+    await page.setViewport({ width, height, deviceScaleFactor: 1 });
+    if (platform === 'android')
+      await page.setUserAgent(
+        'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/133.0 Mobile Safari/537.36',
+      );
+    await page.setRequestInterception(true);
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (url.origin === origin || ['data:', 'blob:'].includes(url.protocol)) void request.continue();
+      else void request.abort();
+    });
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(String(error)));
+    for (const path of routes) {
+      const label = [width, theme, effect, path.replaceAll('/', '-')].join('-');
+      try {
+        await page.goto(origin + '/' + path + '?theme=' + theme + '&effect=' + effect);
+        await page.waitForFunction(
+          () => document.querySelector('app-root .route-shell')?.innerText.trim().length > 30,
+          { timeout: 15000 },
+        );
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
+        const layout = await page.evaluate(() => {
+          const root = document.documentElement;
+          return {
+            path: location.pathname,
+            theme: root.dataset.theme,
+            effect: root.dataset.effects,
+            renderer: root.dataset.renderer,
+            overflow: root.scrollWidth - root.clientWidth,
+            lenses: document.querySelectorAll('app-liquid-glass filter').length,
+          };
+        });
+        assert.equal(layout.path, '/' + path);
+        assert.equal(layout.theme, theme);
+        assert.equal(layout.effect, effect);
+        assert.ok(layout.overflow <= 1, 'Horizontal overflow of ' + layout.overflow + 'px');
+        if (platform === 'android') {
+          assert.equal(layout.renderer, 'lightweight');
+          assert.equal(layout.lenses, 0);
+        }
+        assert.deepEqual(errors, []);
+      } catch (error) {
+        await mkdir('__screenshots__', { recursive: true });
+        await page.screenshot({ path: '__screenshots__/' + label + '.png' });
+        throw new Error(label, { cause: error });
+      }
+    }
+    await page.close();
+    console.log('Passed', width, height, theme, effect, platform || 'web');
+  }
+} finally {
+  await browser.close();
+}

@@ -47,6 +47,7 @@ describe('History separates actual strength and indoor cardio', () => {
     );
     const records = signal<Workout[]>([cardio, strength, marker]);
     const service = {
+      workouts: records,
       getWorkouts: () => of(records()),
       deleteWorkout: vi.fn((id: string) => {
         records.update((list) => list.filter((w) => w.id !== id));
@@ -58,7 +59,7 @@ describe('History separates actual strength and indoor cardio', () => {
       () =>
         new WorkoutsComponent(
           service as any,
-          { getSessions: () => of([]) } as any,
+          { sessions: signal([]), getSessions: () => of([]) } as any,
           {} as any,
           {} as any,
           { success: vi.fn() } as any,
@@ -69,7 +70,7 @@ describe('History separates actual strength and indoor cardio', () => {
     expect(component.filteredWorkouts().map((w) => w.id)).toEqual(['strength']);
     expect(component.runningSessions().map((s) => s.id)).toEqual(['indoor:cardio']);
     expect(component.runningSessions()[0].indoor?.calories).toBeNull();
-    component.workouts.update(items => [...items, { ...strength, id: 'older', date: '2025-12-31' }]);
+    records.update(items => [...items, { ...strength, id: 'older', date: '2025-12-31' }]);
     expect(component.months().map(group => group.month)).toEqual(['2026-10', '2025-12']);
     component.filter.set('Runs');
     expect(component.months().map(group => group.entries.length)).toEqual([1]);
@@ -82,6 +83,27 @@ describe('History separates actual strength and indoor cardio', () => {
     component.deleteRunningSession('indoor:cardio');
     expect(service.deleteWorkout).toHaveBeenCalledWith('cardio');
     expect(component.runningSessions()).toEqual([]);
-    expect(component.filteredWorkouts().length).toBe(1);
+    expect(component.filteredWorkouts().map(w => w.id)).toEqual(['strength', 'older']);
   });
+});
+
+it('sorts within each calendar month before slicing the first page', () => {
+  const records = signal<Workout[]>(Array.from({length: 35}, (_, index) => ({
+    id: 'w' + index, kind: 'session' as const, userId: 'test', exercises: [],
+    name: index < 31 ? 'Upper ' + (90 - index) : 'Arms',
+    date: index < 31 ? '2026-10-10' : '2026-09-10',
+  })));
+  const component = TestBed.runInInjectionContext(() => new WorkoutsComponent(
+    {workouts:records} as any, {sessions:signal([])} as any,
+    {} as any, {} as any, {} as any, {} as any,
+  ));
+  component.filter.set('Workouts');
+  component.sortWorkouts(2);
+  expect(component.months().map(group => group.month)).toEqual(['2026-10']);
+  expect(component.months()[0].entries[0].workout?.name).toBe('Upper 60');
+  component.visibleCount.set(60);
+  expect(component.months().map(group => group.entries.length)).toEqual([31,4]);
+  component.sortWorkouts(1);
+  expect(component.visibleCount()).toBe(30);
+  expect(component.months()[0].month).toBe('2026-09');
 });

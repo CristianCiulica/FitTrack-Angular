@@ -154,7 +154,7 @@ Two production problems that shaped the code rather than getting papered over:
 
 - **Render's free tier sleeps** after ~15 minutes idle and needs 20–50 s to wake, which broke the first request of
   the day. `ApiService` now retries GETs with backoff (2s → 5s → 12s → 20s), and a GitHub Actions cron pings
-  `/api/health` every 10 minutes to keep the instance warm.
+  `/api/ready` every 10 minutes to check database readiness.
 - **Firebase ID tokens outlive deleted accounts.** `GET /api/me` verifies the user still exists in Firebase Auth
   before upserting a profile — without that check, a request still in flight during account deletion silently
   recreated the profile that had just been removed.
@@ -171,21 +171,73 @@ Regenerate the icon set after changing the source logo:
 npm run icons:pwa
 ```
 
-## Android wrapper
+## Native builds
 
-Capacitor is wired up (`capacitor.config.ts`, `android/`) if you want a native shell:
+Use Node 22, install the locked dependencies in the root and in `server/`, and set the public Firebase
+client fields in `.env.local`. Keep the Firebase Admin credential on the API server.
+
+### Android
+
+Use Java 21 and Android SDK 36. Save the Firebase Android client configuration for `com.fittrack.app`
+in `android/app/google-services.json`. This file stays local. Use `npm run sync:android` after changing
+the web client. From `android/`, run `./gradlew :app:testDebugUnitTest :app:assembleDebug`.
+Run `./gradlew :app:connectedDebugAndroidTest` against a connected emulator or test phone.
+
+For a signed upload bundle use `npm run android:release`. Supply `FITTRACK_UPLOAD_KEYSTORE`
+(an absolute path), `FITTRACK_UPLOAD_STORE_PASSWORD`, `FITTRACK_UPLOAD_KEY_ALIAS` and
+`FITTRACK_UPLOAD_KEY_PASSWORD` through the build environment. This command rejects missing credentials.
+A direct Gradle bundle build without any signing variables produces an unsigned test artifact.
+
+Android uses the lightweight Glass renderer. To compare it with Blur, use the same release build,
+refresh rate, screen and scroll gesture. Record a trace on the device for each mode and compare
+frame deadlines, GPU work and input latency. Repeat during an active run with the screen locked
+and verify the recovered distance, route and split times.
+
+### iOS
+
+Run `npm run sync:ios` and open `ios/App/App.xcodeproj`. Configure the Apple development team and
+provisioning with Sign in with Apple enabled. Enable the Apple provider in Firebase and then set
+`FIREBASE_APPLE_SIGN_IN_ENABLED=true` before rebuilding. Verify sign-in, cancellation, GPS permission
+changes, background recording, recovery and account deletion on a test device.
+
+## Verification
+
+See the [release checklist](docs/release-checklist.md) for measured results, remaining checks and launch criteria.
+
+Run the following checks after installing dependencies.
 
 ```bash
-npm run build && npx cap sync android && npx cap open android
+npm test -- --watch=false
+npm run build
+npm --prefix server run build
+npm --prefix server test
 ```
 
-## Tests
+The manual **Device checks** workflow uses the existing Firebase web configuration secrets and
+`ANDROID_GOOGLE_SERVICES_JSON`. It builds Android and iOS, checks Android WebView startup,
+launches the iOS simulator app and tests layouts with synthetic accounts. For local browser checks,
+start `bash scripts/visual/serve.sh`, then run `node scripts/visual/check.mjs` in another terminal.
+Fixtures are isolated from the production entry point.
+
+### Local load test
+
+Use an isolated MongoDB instance bound to 127.0.0.1 on port 37148. The harness creates a temporary
+database, seeds 5,000 synthetic accounts and drops only that database when the test ends.
+Run the following from the server directory.
 
 ```bash
-ng test    # Vitest
+node --import tsx scripts/local-load.ts
+node --import tsx scripts/local-load.ts --connected
+node --import tsx scripts/local-load.ts --burst
+node --import tsx scripts/local-load.ts --burst --retry
 ```
+
+The default run spreads 25,000 operations over one minute. Connected mode opens sockets before timing.
+Burst mode opens 5,000 new connections together. Retry mode counts first-attempt connection errors
+separately. The harness exercises Express routes, account limits, pending-deletion checks and MongoDB.
+It substitutes synthetic identities and omits the public IP limiter. Verify real authentication,
+proxy limits, shared network traffic and sustained resource use separately on staging.
 
 ## License
 
-No licence file yet — add one if you plan to reuse this. The bodybuilder photos in `public/legends/` are
-illustrative and not mine to relicense.
+No licence file yet — add one if you plan to reuse this. The local reference photographs in `public/legends/` are excluded from Angular builds. The Legends collection uses CSS artwork.

@@ -1,5 +1,27 @@
 import type { DecodeHintType as HintType } from '@zxing/library';
+import { registerPlugin } from '@capacitor/core';
 import { barcodePattern } from './nutrition-math';
+
+const nativeFoodScanner = registerPlugin<{
+  openSettings(): Promise<void>;
+  scan(): Promise<{ code?: string; upce?: boolean }>;
+}>('FitTrackFoodScanner');
+
+export function openAndroidCameraSettings(): Promise<void> {
+  return nativeFoodScanner.openSettings();
+}
+
+export async function scanAndroidFood(): Promise<string | undefined> {
+  try {
+    const { code, upce } = await nativeFoodScanner.scan();
+    return code && upce ? expandUpce(code) : code;
+  } catch (error) {
+    if ((error as { code?: string })?.code === 'CAMERA_DENIED') {
+      throw new DOMException('Camera permission denied.', 'NotAllowedError');
+    }
+    throw error;
+  }
+}
 
 export function scannerCrop(video: HTMLVideoElement, frame: HTMLElement) {
   const preview = video.getBoundingClientRect();
@@ -24,15 +46,17 @@ export async function scanFood(
   signal: AbortSignal,
   onBarcode: (barcode: string) => void,
 ): Promise<void> {
-  const [
-    { BrowserMultiFormatReader },
-    { BarcodeFormat, DecodeHintType, NotFoundException, ChecksumException, FormatException },
-  ] = await Promise.all([import('@zxing/browser'), import('@zxing/library')]);
   if (signal.aborted) return;
   if (!navigator.mediaDevices) throw new Error('Camera access is unavailable.');
+  const android = /Android/i.test(navigator.userAgent);
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: false,
-    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+    video: {
+      facingMode: { ideal: 'environment' },
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      ...(android ? { frameRate: { ideal: 24, max: 30 } } : {}),
+    },
   });
   const stop = () => {
     stream.getTracks().forEach((track) => track.stop());
@@ -40,6 +64,24 @@ export async function scanFood(
   };
   signal.addEventListener('abort', stop, { once: true });
   try {
+    if (signal.aborted) return;
+
+    video.srcObject = stream;
+    await video.play();
+    if (android && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' &&
+        typeof createImageBitmap === 'function') {
+      const code = await scanInWorker(video, frame, signal).catch(() => undefined);
+      if (code) {
+        stop();
+        onBarcode(code);
+      }
+      if (code || signal.aborted) return;
+    }
+
+    const [
+      { BrowserMultiFormatReader },
+      { BarcodeFormat, DecodeHintType, NotFoundException, ChecksumException, FormatException },
+    ] = await Promise.all([import('@zxing/browser'), import('@zxing/library')]);
     if (signal.aborted) return;
 
     const formats = [
@@ -60,12 +102,10 @@ export async function scanFood(
     const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) throw new Error('Barcode scanning is unavailable.');
 
-    video.srcObject = stream;
-    await video.play();
     while (!signal.aborted) {
       const crop = scannerCrop(video, frame);
       if (crop && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-        const scale = Math.min(1, 960 / crop.width);
+        const scale = Math.min(1, (android ? 720 : 960) / crop.width);
         const width = Math.max(1, Math.round(crop.width * scale));
         const height = Math.max(1, Math.round(crop.height * scale));
         if (canvas.width !== width || canvas.height !== height) {
@@ -93,11 +133,65 @@ export async function scanFood(
             throw error;
         }
       }
-      await new Promise((resolve) => setTimeout(resolve, 160));
+      await new Promise((resolve) => setTimeout(resolve, android ? 240 : 160));
     }
   } finally {
     signal.removeEventListener('abort', stop);
     stop();
+  }
+}
+
+async function scanInWorker(video: HTMLVideoElement, frame: HTMLElement, signal: AbortSignal) {
+  const worker = new Worker(new URL('./food-scanner.worker', import.meta.url), { type: 'module' });
+  let cancelFrame: (() => void) | undefined;
+  let rejectFrame: ((error: ErrorEvent) => void) | undefined;
+  let workerError: ErrorEvent | undefined;
+  worker.onerror = (error) => {
+    workerError = error;
+    rejectFrame?.(error);
+  };
+  const cancel = () => {
+    worker.terminate();
+    cancelFrame?.();
+  };
+  signal.addEventListener('abort', cancel, { once: true });
+  try {
+    while (!signal.aborted) {
+      if (workerError) throw workerError;
+      const crop = scannerCrop(video, frame);
+      if (crop && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        const bitmap = await createImageBitmap(
+          video, Math.floor(crop.x), Math.floor(crop.y), Math.ceil(crop.width), Math.ceil(crop.height),
+        );
+        if (signal.aborted || workerError) {
+          bitmap.close();
+          if (workerError) throw workerError;
+          return;
+        }
+        const code = await new Promise<string | undefined>((resolve, reject) => {
+          cancelFrame = () => resolve(undefined);
+          rejectFrame = reject;
+          worker.onmessage = ({ data }) => {
+            if (data.failed) reject(new Error('Barcode decoding failed.'));
+            else resolve(data.upce ? expandUpce(data.text) : data.text);
+          };
+          try {
+            worker.postMessage(bitmap, [bitmap]);
+          } catch (error) {
+            bitmap.close();
+            reject(error);
+          }
+        });
+        cancelFrame = undefined;
+        rejectFrame = undefined;
+        if (code && barcodePattern.test(code)) return code;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 220));
+    }
+    return undefined;
+  } finally {
+    signal.removeEventListener('abort', cancel);
+    cancel();
   }
 }
 

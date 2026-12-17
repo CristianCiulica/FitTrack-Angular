@@ -28,9 +28,29 @@ describe('Theme preference', () => {
     localStorage.removeItem('fittrack_effects');
     document.documentElement.removeAttribute('data-theme');
     document.documentElement.removeAttribute('data-effects');
+    document.documentElement.removeAttribute('data-renderer');
     document.documentElement.style.removeProperty('color-scheme');
     document.documentElement.style.removeProperty('background-color');
     window.history.replaceState({}, '', originalUrl);
+  });
+  it('uses the lightweight renderer for Android without changing the saved Glass preference', () => {
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 15)');
+    const service = TestBed.inject(ThemeService);
+    expect(service.effectStyle()).toBe('glass');
+    expect(service.useSimpleControls()).toBe(true);
+    expect(document.documentElement.dataset['renderer']).toBe('lightweight');
+    service.setEffectStyle('blur');
+    expect(document.documentElement.dataset['renderer']).toBe('default');
+    expect(service.useSimpleControls()).toBe(true);
+  });
+  it('honours reduced transparency independently of theme', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q.includes('reduced-transparency'), addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }));
+    const service = TestBed.inject(ThemeService);
+    service.setPreference('dark');
+    expect(service.useSimpleControls()).toBe(true);
+    expect(document.documentElement.dataset['renderer']).toBe('solid');
   });
   it('restores a persisted preference and applies the native color scheme', () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'dark');

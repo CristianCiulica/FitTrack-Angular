@@ -1,17 +1,17 @@
 import { rateLimit } from 'express-rate-limit';
 
-export const apiLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000, // 1 minute
-  max: 100, // Limit each IP to 100 requests per `window`
+// Absorb bursts from shared Wi-Fi before Firebase verification. Authenticated
+// limits follow the account even when the device switches networks.
+const defaults = {
+  windowMs: 60_000,
+  standardHeaders: true,
+  legacyHeaders: false,
   message: { error: 'Too many requests, please try again later.' },
-  standardHeaders: true,
-  legacyHeaders: false,
+};
+export const apiLimiter = rateLimit({ ...defaults, limit: 600 });
+export const accountLimiter = rateLimit({
+  ...defaults, limit: 100, keyGenerator: req => req.user!.uid,
 });
-
 export const strictLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000, // 1 minute
-  max: 5,
-  message: { error: 'Too many requests for this endpoint, please try again later.' },
-  standardHeaders: true,
-  legacyHeaders: false,
+  ...defaults, limit: 5, keyGenerator: req => req.user!.uid + ':' + req.method + ':' + req.path,
 });

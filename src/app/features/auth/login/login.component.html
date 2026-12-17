@@ -1,76 +1,69 @@
-<div class="login-shell">
-<main class="access-page login-page">
-  <div class="track-photo" role="img" aria-label="FitTrack">
-    <span class="login-bars" aria-hidden="true">
-      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-    </span>
-    <svg class="login-rings" viewBox="0 0 108 108" fill="none" aria-hidden="true">
-      <g stroke-width="8" transform="rotate(-90 54 54)">
-        <circle cx="54" cy="54" r="47" stroke="#ff326b" opacity=".17"/><circle cx="54" cy="54" r="47" pathLength="100" stroke="#ff326b" stroke-dasharray="72 100" stroke-linecap="round"/>
-        <circle cx="54" cy="54" r="36" stroke="#b6ef28" opacity=".17"/><circle cx="54" cy="54" r="36" pathLength="100" stroke="#b6ef28" stroke-dasharray="64 100" stroke-linecap="round"/>
-        <circle cx="54" cy="54" r="25" stroke="#30baf5" opacity=".17"/><circle cx="54" cy="54" r="25" pathLength="100" stroke="#30baf5" stroke-dasharray="56 100" stroke-linecap="round"/>
-      </g>
-    </svg>
-    <span class="track-wordmark" aria-hidden="true">FitTrack<span>.</span></span>
-  </div>
-  <section class="access-panel" aria-labelledby="access-title">
-    <div class="access-form">
-      <header class="access-heading">
-        <h1 id="access-title">Welcome back</h1>
-        <p>Sign in to your training log.</p>
-      </header>
-      <form nz-form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
-        <div class="form-group">
-          <label for="login-email">Email</label>
-          <nz-form-item>
-            <nz-form-control [nzErrorTip]="emailError">
-              <input nz-input formControlName="email" id="login-email" autocomplete="email" placeholder="you@example.com" type="email" class="auth-input" />
-              <ng-template #emailError>Enter a valid email.</ng-template>
-            </nz-form-control>
-          </nz-form-item>
+<div class="login-shell ft-gradient-theme">
+
+  <main class="login-content">
+    <div class="login-center">
+      <div class="login-brand">
+        <span class="login-bars" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </span>
+        <span class="login-wordmark">FitTrack<span>.</span></span>
+      </div>
+
+      <div class="login-actions">
+        <app-auth-providers [stacked]="true" [continueLabel]="true" [disabled]="loading" (busyChange)="providerBusy = $event" />
+
+        <button type="button" class="login-email-btn" [attr.aria-expanded]="showEmailForm" (click)="showEmailForm = !showEmailForm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="19" height="19">
+            <rect x="2" y="4" width="20" height="16" rx="3" />
+            <path d="m2 7 10 7 10-7" />
+          </svg>
+          Continue with email
+        </button>
+
+        <div class="login-email-form" *ngIf="showEmailForm">
+          <form nz-form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+            <div class="form-group">
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="emailError">
+                  <input nz-input formControlName="email" id="login-email" aria-label="Email address" autocomplete="email" placeholder="Email address" type="email" class="auth-input" />
+                  <ng-template #emailError>Enter a valid email.</ng-template>
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+            <div class="form-group">
+              <nz-form-item>
+                <nz-form-control [nzErrorTip]="passError">
+                  <div class="input-wrapper">
+                    <input nz-input formControlName="password" id="login-password" aria-label="Password" autocomplete="current-password" placeholder="Password"
+                      [type]="passwordVisible ? 'text' : 'password'" class="auth-input" />
+                    <button type="button" class="eye-btn" [attr.aria-label]="passwordVisible ? 'Hide password' : 'Show password'" (click)="togglePasswordVisibility()">
+                      <span nz-icon [nzType]="passwordVisible ? 'eye-invisible' : 'eye'"></span>
+                    </button>
+                  </div>
+                  <ng-template #passError>Password is required.</ng-template>
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+            <div class="form-row-inline">
+              <label nz-checkbox formControlName="remember" class="remember-row">Remember me</label>
+              <button type="button" (click)="forgotPassword()" class="forgot-link">Forgot password?</button>
+            </div>
+            @if (emailErrorMessage) {
+              <p class="auth-error-message" role="alert">{{ emailErrorMessage }}</p>
+            }
+            <ft-action [busy]="loading" [disabled]="providerBusy" kind="submit" variant="filled" class="auth-primary">
+              {{ loading ? 'Signing in…' : 'Sign in' }}
+            </ft-action>
+          </form>
         </div>
 
-        <div class="form-group">
-          <div class="label-row">
-            <label for="login-password">Password</label>
-            <button type="button" (click)="forgotPassword()" class="forgot-link">Forgot password?</button>
-          </div>
-          <nz-form-item>
-            <nz-form-control [nzErrorTip]="passError">
-              <div class="input-wrapper">
-                <input nz-input formControlName="password" id="login-password" autocomplete="current-password" placeholder="••••••••"
-                  [type]="passwordVisible ? 'text' : 'password'" class="auth-input" />
-                <button
-                  type="button"
-                  class="eye-btn"
-                  [attr.aria-label]="passwordVisible ? 'Hide password' : 'Show password'"
-                  [attr.aria-pressed]="passwordVisible"
-                  (click)="togglePasswordVisibility()"
-                >
-                  <span nz-icon [nzType]="passwordVisible ? 'eye-invisible' : 'eye'"></span>
-                </button>
-              </div>
-              <ng-template #passError>Password is required.</ng-template>
-            </nz-form-control>
-          </nz-form-item>
-        </div>
-
-        <label nz-checkbox formControlName="remember" class="remember-row">
-          Remember me
-        </label>
-
-        <ft-action [busy]="loading" [disabled]="providerBusy" kind="submit" variant="filled" class="auth-primary">
-          {{ loading ? 'Signing in…' : 'Sign in' }}
-        </ft-action>
-
-        <div class="divider">
-          <span>or continue with</span>
-        </div>
-
-        <app-auth-providers [disabled]="loading" (busyChange)="providerBusy = $event" />
-      </form>
-      <p class="access-footer">New to FitTrack? <a routerLink="/auth/register">Create an account</a></p>
+        <p class="login-footer">
+          New to FitTrack? <a routerLink="/auth/register">Create an account</a>
+        </p>
+        <p class="login-legal">
+          <a href="privacy-policy.html">Privacy policy</a>
+        </p>
+      </div>
     </div>
-  </section>
-</main>
+  </main>
 </div>

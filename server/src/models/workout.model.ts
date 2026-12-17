@@ -45,7 +45,7 @@ const workoutSchema = new Schema(
   { timestamps: true },
 );
 
-workoutSchema.index({ userId: 1, date: -1 });
+workoutSchema.index({ userId: 1, date: -1, _id: -1 });
 workoutSchema.index(
   { userId: 1, clientId: 1 },
   { unique: true, partialFilterExpression: { clientId: { $type: 'string' } } },

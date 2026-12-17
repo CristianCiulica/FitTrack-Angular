@@ -50,7 +50,7 @@ export class App implements OnInit {
       const onboarded = this.profileService.isOnboarded();
       if (!loaded || !profile || onboarded) return;
       const url = this.router.url;
-      if (url.startsWith('/onboarding') || url.startsWith('/auth')) return;
+      if (url.startsWith('/settings') || url.startsWith('/onboarding') || url.startsWith('/auth')) return;
       this.router.navigate(['/onboarding']);
     });
   }

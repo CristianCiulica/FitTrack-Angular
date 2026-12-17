@@ -40,7 +40,7 @@
     margin-top: 4px;
     font-size: 15px;
     font-weight: 590;
-    color: var(--accent);
+    color: var(--accent-deep);
   }
 }
 
@@ -68,7 +68,7 @@
       font-size: 22px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: #1d1d1f;
+      color: var(--ink);
       font-variant-numeric: tabular-nums;
     }
 
@@ -104,11 +104,20 @@
 }
 
 .settings-card {
-  background: var(--surface-strong);
-  border-radius: 14px;
+  background: var(--ft-glass-surface, var(--surface-strong));
+  border-radius: 20px;
   padding: 0 16px;
-  border: 1px solid rgba(0, 0, 0, 0.04);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+  border: 1px solid var(--ft-glass-border, rgba(0, 0, 0, 0.04));
+  backdrop-filter: var(--ft-glass-blur, none);
+  -webkit-backdrop-filter: var(--ft-glass-blur, none);
+  box-shadow: var(--ft-glass-shadow, 0 4px 14px rgba(0, 0, 0, 0.03));
+}
+:host-context(html[data-theme='dark']) .settings-card {
+  background: var(--surface-strong);
+  border-color: var(--hairline);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
 }
 
 .divider {
@@ -126,7 +135,7 @@
 
   > span {
     font-size: 16px;
-    color: #1d1d1f;
+    color: var(--ink);
   }
 
   /* Inputs overrides */
@@ -186,9 +195,13 @@
 
 .goal-segmented-large {
   display: flex;
-  background: rgba(118, 118, 128, 0.12);
-  border-radius: 12px;
-  padding: 3px;
+  background: var(--ft-glass-surface, rgba(118, 118, 128, 0.12));
+  border: 1px solid var(--ft-glass-border, transparent);
+  backdrop-filter: var(--ft-glass-blur, none);
+  -webkit-backdrop-filter: var(--ft-glass-blur, none);
+  box-shadow: var(--ft-glass-shadow, none);
+  border-radius: 16px;
+  padding: 4px;
   margin-bottom: 0;
 
   .goal-segment {
@@ -197,7 +210,7 @@
     background: transparent;
     font-size: 14px;
     font-weight: 500;
-    color: #1d1d1f;
+    color: var(--ink);
     padding: 10px 4px;
     border-radius: 10px;
     cursor: pointer;

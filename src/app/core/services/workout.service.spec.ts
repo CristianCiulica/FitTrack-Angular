@@ -202,6 +202,33 @@ describe('Workout upload consistency', () => {
     });
     service = TestBed.inject(WorkoutService);
   });
+  it('uploads the active account’s queued sets once when connectivity returns', () => {
+    const clientId = 'w_offline_set';
+    const exercise = { exerciseName: 'Press', muscleGroup: 'Chest' as const, sets: 1, reps: 9, weight: 42.5, setReps: [9], setWeights: [42.5] };
+    const workout = { ...record, clientId, exercises: [exercise] };
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    try {
+      service.addWorkout(workout).subscribe();
+      expect(api.post).not.toHaveBeenCalled();
+      const upload = new Subject<any>();
+      api.post.mockReturnValue(upload);
+      const auth = TestBed.inject(Auth) as unknown as { currentUser: { uid: string } };
+      auth.currentUser = { uid: 'another-test-user' };
+      online.mockReturnValue(true);
+      window.dispatchEvent(new Event('online'));
+      expect(api.post).not.toHaveBeenCalled();
+      auth.currentUser = { uid: 'test' };
+      window.dispatchEvent(new Event('online'));
+      window.dispatchEvent(new Event('online'));
+      expect(api.post).toHaveBeenCalledTimes(1);
+      expect(api.post).toHaveBeenCalledWith('/workouts', expect.objectContaining({ clientId, exercises: [exercise] }));
+      upload.next({ workout: { ...workout, id: 'confirmed' } });
+      upload.complete();
+      expect(service.workouts()).toEqual([{ ...workout, id: 'confirmed' }]);
+    } finally {
+      online.mockRestore();
+    }
+  });
   it('saves an edit made while the original POST is pending', () => {
     const pending = new Subject<any>();
     api.post.mockReturnValue(pending);

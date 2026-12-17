@@ -18,10 +18,10 @@ import { validRoute } from '../../../core/utils/route';
     :host { display: block; position: relative; height: 220px; overflow: hidden; border-radius: 20px; background: var(--surface-strong); isolation: isolate; }
     .route-map { width: 100%; height: 100%; z-index: 0; }
     .route-empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-secondary); font-size: 13px; background: var(--surface-strong); }
-    .route-key { position: absolute; top: 12px; left: 12px; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 20px; color: var(--ink); background: var(--surface-strong); border: 1px solid var(--glass-border); font-size: 10px; font-weight: 600; pointer-events: none; }
+    .route-key { position: absolute; top: 12px; left: 12px; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 20px; color: var(--ink); background: var(--surface-strong); border: 1px solid var(--glass-border); font-size: .75rem; font-weight: 600; pointer-events: none; }
     i { width: 7px; height: 7px; border-radius: 50%; background: #158653; }
     i.finish { background: #3987ff; margin-left: 5px; }
-    :host ::ng-deep .leaflet-control-attribution { font-size: 9px; color: var(--ink-secondary); background: var(--surface-strong); }
+    :host ::ng-deep .leaflet-control-attribution { font-size: .6875rem; color: var(--ink-secondary); background: var(--surface-strong); }
   `,
 })
 export class RouteMapComponent implements AfterViewInit, OnChanges, OnDestroy {

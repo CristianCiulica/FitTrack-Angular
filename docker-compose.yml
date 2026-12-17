@@ -1,11 +1,9 @@
-version: '3.8'
-
 services:
   mongodb:
-    image: mongo:latest
+    image: mongo:8.0
     container_name: fittrack_mongo
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongo_data:/data/db
     restart: unless-stopped
@@ -16,13 +14,14 @@ services:
       dockerfile: Dockerfile
       args:
         # Preia cheile din mediul local cand faci build-ul
-        - FIREBASE_API_KEY=${FIREBASE_API_KEY:-dummy}
-        - FIREBASE_AUTH_DOMAIN=${FIREBASE_AUTH_DOMAIN:-dummy}
-        - FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID:-dummy}
-        - FIREBASE_STORAGE_BUCKET=${FIREBASE_STORAGE_BUCKET:-dummy}
-        - FIREBASE_MESSAGING_SENDER_ID=${FIREBASE_MESSAGING_SENDER_ID:-dummy}
-        - FIREBASE_APP_ID=${FIREBASE_APP_ID:-dummy}
-        - API_BASE_URL=${API_BASE_URL:-dummy}
+        - FIREBASE_API_KEY=${FIREBASE_API_KEY}
+        - FIREBASE_AUTH_DOMAIN=${FIREBASE_AUTH_DOMAIN}
+        - FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID}
+        - FIREBASE_STORAGE_BUCKET=${FIREBASE_STORAGE_BUCKET}
+        - FIREBASE_MESSAGING_SENDER_ID=${FIREBASE_MESSAGING_SENDER_ID}
+        - FIREBASE_APP_ID=${FIREBASE_APP_ID}
+        - FIREBASE_APPLE_SIGN_IN_ENABLED=${FIREBASE_APPLE_SIGN_IN_ENABLED:-false}
+        - API_BASE_URL=${PUBLIC_API_BASE_URL:-/api}
     container_name: fittrack_app
     ports:
       - "4000:4000"
@@ -30,6 +29,7 @@ services:
       - .env.local
     environment:
       # Suprascriem MONGO_URI din .env.local ca sa se conecteze la baza de date locala din docker
+      - PUBLIC_API_BASE_URL=${PUBLIC_API_BASE_URL:-/api}
       - MONGO_URI=mongodb://mongodb:27017/fittrack
     depends_on:
       - mongodb

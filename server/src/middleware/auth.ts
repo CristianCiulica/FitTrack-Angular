@@ -24,6 +24,16 @@ export function makeRequireAuth(
     deletionExists: (uid: string) => AccountDeletion.exists({ uid }),
   },
 ) {
+  // Share only work still in flight. Every later request rechecks revocation.
+  type Claims = Awaited<ReturnType<ReturnType<typeof getAuth>['verifyIdToken']>>;
+  const pending = new Map<string, Promise<Claims>>();
+  function verify(token: string) {
+    const existing = pending.get(token);
+    if (existing) return existing;
+    const job = dependencies.auth().verifyIdToken(token, true).finally(() => pending.delete(token));
+    pending.set(token, job);
+    return job;
+  }
   return async function requireAuth(
     req: Request,
     res: Response,
@@ -37,7 +47,7 @@ export function makeRequireAuth(
         return;
       }
 
-      const decoded = await dependencies.auth().verifyIdToken(match[1], true);
+      const decoded = await verify(match[1]);
       const user: AuthenticatedUser = {
         uid: decoded.uid,
         email: decoded.email ?? '',
@@ -62,7 +72,11 @@ export function makeRequireAuth(
 
       next();
     } catch (error) {
-      console.warn('[auth] token verification failed', (error as Error).message);
+      const code = (error as { code?: string }).code;
+      if (code && ['auth/internal-error', 'app/network-error', 'app/network-timeout', 'auth/too-many-requests'].includes(code)) {
+        res.status(503).json({ error: 'Authentication temporarily unavailable' });
+        return;
+      }
       res.status(401).json({ error: 'Invalid or expired token' });
     }
   };
