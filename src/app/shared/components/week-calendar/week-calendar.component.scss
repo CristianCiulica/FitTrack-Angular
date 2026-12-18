@@ -165,8 +165,9 @@ button:disabled {
 
 :host(.dashboard-week) {
   .calendar-card {
-    padding: 0;
-    border: 0;
+    margin: 10px 0 12px;
+    padding: 6px clamp(6px, 2vw, 16px) 8px;
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
     background: transparent;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;

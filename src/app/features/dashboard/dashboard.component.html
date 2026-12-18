@@ -20,8 +20,10 @@
         <a routerLink="/start-workout" [queryParams]="{ view: 'sessions', date: toKey(selectedDate()) }" class="start-cta">
           <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1v14l12-7Z" /></svg> Start workout
         </a>
-        <app-training-planner />
-        <ft-action #assistantTrigger dialogId="nutrition-assistant-screen" [expanded]="isChatOpen()" (activated)="toggleChat()">Nutrition Assistant</ft-action>
+        <div class="assistant-pair" role="group" aria-label="Assistants">
+          <app-training-planner />
+          <ft-action #assistantTrigger dialogId="nutrition-assistant-screen" [expanded]="isChatOpen()" (activated)="toggleChat()">Nutrition Assistant</ft-action>
+        </div>
       </div>
 
       @if (recoveredRunAvailable()) {
