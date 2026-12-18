@@ -4,6 +4,7 @@
     <nz-content role="main" class="app-content mobile-menu-content">
       <div class="profile-page">
         <header class="page-heading"><app-menu /><h1>Profile</h1></header>
+        <div class="profile-overview">
         <header class="profile-identity">
           <div class="avatar-wrap">
             <div class="profile-avatar">
@@ -47,9 +48,58 @@
             }
           </div>
         </header>
+        <section class="weight-journey" aria-labelledby="weight-journey-title">
+          <div class="journey-heading">
+            <h2 id="weight-journey-title">Weight progress</h2>
+            <a routerLink="/weight">History ›</a>
+          </div>
+          <div class="journey-values">
+            <div>
+              <span>Starting</span
+              ><strong
+                >{{ journey().start == null ? '—' : (journey().start | number: '1.1-1')
+                }}<small>{{ weightUnit() }}</small></strong
+              >
+            </div>
+            <div>
+              <span>Current</span
+              ><strong
+                >{{ journey().current == null ? '—' : (journey().current | number: '1.1-1')
+                }}<small>{{ weightUnit() }}</small></strong
+              >
+            </div>
+            @let first = journey().start;
+            @let now = journey().current;
+            <div>
+              <span>Change</span>
+              <strong>@if (first != null && now != null) {
+                {{ now > first ? '+' : '' }}{{ now - first | number:'1.1-1' }}<small>{{ weightUnit() }}</small>
+              } @else { — }</strong>
+            </div>
+          </div>
+          <div class="journey-time" aria-live="polite">
+            @if (weightHistoryLoading()) {
+              <span>Loading your history…</span>
+            } @else if (weightHistoryError()) {
+              <span>Your starting weight couldn’t load.</span
+              ><button type="button" (click)="loadWeightHistory()">Try again</button>
+            } @else if (journey().startedOn) {
+              <span>{{
+                journey().elapsedDays === 0
+                  ? 'Started today'
+                  : journey().elapsedDays +
+                    (journey().elapsedDays === 1 ? ' day' : ' days') +
+                    ' since you started'
+              }}</span
+              ><span>{{ journey().startedOn | date: 'd MMM y' }}</span>
+            } @else {
+              <a routerLink="/weight">Log your first weigh-in to start tracking.</a>
+            }
+          </div>
+        </section>
         <details class="profile-badges" aria-labelledby="profile-badges-title">
           <summary class="badge-heading">
-            <h2 id="profile-badges-title">Your badges</h2>
+            <h2 id="profile-badges-title">Featured badges</h2>
             <span
               >{{ achievements.featured().length }} / 3
               <span class="badge-manage">Manage <span nz-icon nzType="down"></span></span
@@ -112,52 +162,13 @@
             achievements.saving() ? 'Saving badges…' : ''
           }}</span>
         </details>
-        <section class="weight-journey" aria-labelledby="weight-journey-title">
-          <div class="journey-heading">
-            <h2 id="weight-journey-title">Weight progress</h2>
-            <a routerLink="/weight">View history</a>
-          </div>
-          <div class="journey-values">
-            <div>
-              <span>Starting weight</span
-              ><strong
-                >{{ journey().start == null ? '—' : (journey().start | number: '1.1-1')
-                }}<small>{{ weightUnit() }}</small></strong
-              >
-            </div>
-            <div>
-              <span>Current weight</span
-              ><strong
-                >{{ journey().current == null ? '—' : (journey().current | number: '1.1-1')
-                }}<small>{{ weightUnit() }}</small></strong
-              >
-            </div>
-          </div>
-          <div class="journey-time" aria-live="polite">
-            @if (weightHistoryLoading()) {
-              <span>Loading your history…</span>
-            } @else if (weightHistoryError()) {
-              <span>Your starting weight couldn’t load.</span
-              ><button type="button" (click)="loadWeightHistory()">Try again</button>
-            } @else if (journey().startedOn) {
-              <span>{{
-                journey().elapsedDays === 0
-                  ? 'Started today'
-                  : journey().elapsedDays +
-                    (journey().elapsedDays === 1 ? ' day' : ' days') +
-                    ' since you started'
-              }}</span
-              ><span>{{ journey().startedOn | date: 'd MMM y' }}</span>
-            } @else {
-              <a routerLink="/weight">Log your first weigh-in to start tracking.</a>
-            }
-          </div>
-        </section>
+        </div>
         <section class="profile-form-card" aria-labelledby="profile-form-title">
           <div class="form-heading">
             <div>
               <h2 id="profile-form-title">Personal details</h2>
             </div>
+            <a routerLink="/settings">Settings ›</a>
           </div>
 
           @if (error()) {

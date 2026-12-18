@@ -916,6 +916,13 @@ html[data-effects='blur'] .liquid-panel::before {
 }
 .ft-blur-tabs .lg-tab-icon { display: flex; }
 .ft-blur-tabs .lg-tab-icon svg { width: 22px; height: 22px; }
+html:has(ft-navigation.ft-gradient-theme), body:has(ft-navigation.ft-gradient-theme) {
+  background-color: light-dark(#dae6f7, var(--bg));
+}
+html:has(.session-summary), body:has(.session-summary) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
 .ft-gradient-theme {
   isolation: isolate;
   --sky: #bdcff1;
@@ -930,6 +937,7 @@ html[data-theme='dark'] .ft-gradient-theme {
 }
 html[data-theme='dark'] .ft-gradient-theme::before { content: none; }
 .ft-gradient-theme::before {
+  min-height: 100lvh;
   content: '';
   position: fixed;
   inset: 0;

@@ -1,9 +1,12 @@
 <section class="calendar-card" [attr.aria-label]="label()">
   <div class="calendar-header">
-    <h2 [class.date-picker]="datePicker()">
+    <h2>
       <span class="desktop-month">{{ selectedDate() | date: 'MMMM y' }}</span>
       <span class="mobile-week">{{ weekLabel() }}</span>
-      @if (datePicker()) {
+    </h2>
+    @if (datePicker()) {
+      <label class="jump date-picker">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1"/></svg>
         <input
           type="date"
           aria-label="Choose diary date"
@@ -13,13 +16,8 @@
           [disabled]="disabled()"
           (change)="select($any($event.target).value)"
         />
-      }
-    </h2>
-    @if (minutes()) {
-      <span class="streak" [attr.aria-label]="streak() + ' active days in a row'" role="img" title="Consecutive active days">
-        <svg width="16" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1C13 7 3 9 4 16a8 8 0 1 0 16-2c-.3-3-2-5-3-6 0 2-1 3-2 3C16 6 14 3 12 1Zm0 11c0 3 3 3 3 6a3 3 0 1 1-6 0c0-2 2-4 3-6Z"/></svg>
-        {{ streak() }}
-      </span>
+      </label>
+    } @else if (dayValues()) {
       <a class="jump" routerLink="/progress" [queryParams]="{ date: selected() }" aria-label="Open training calendar in Progress">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1"/></svg>
       </a>
@@ -51,7 +49,7 @@
         "
         (click)="select(day.key)"
       >
-        @if (minutes()) {
+        @if (dayValues()) {
           <small>{{ day.date | date: 'EEE' }}</small>
           <span class="day-ring">
             <svg viewBox="0 0 44 44" aria-hidden="true">

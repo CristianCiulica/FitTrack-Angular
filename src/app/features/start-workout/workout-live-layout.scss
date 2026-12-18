@@ -63,7 +63,7 @@
 
 .workout-live { background: var(--bg); }
 .live-top { padding-bottom: 8px; }
-.live-routine h2 { display: inline-block; margin: 0; background: var(--surface); padding: 5px 9px; border: 1px solid var(--hairline); border-radius: 6px; font-size: 12px; }
+
 .live-body .live-exercise-head h1 { font-size: clamp(22px,3.2dvh,32px); margin: 0 0 8px; }
 .live-weight .live-stats { justify-content: space-between; margin: 0 0 15px; padding-bottom: 10px; border-bottom: 1px solid var(--hairline); }
 .live-weight .live-stat { display: flex; align-items: baseline; gap: 6px; }
@@ -74,9 +74,6 @@
 .live-weight .stepper-btn { border: 1px solid var(--hairline); border-radius: 10px; background: var(--surface); }
 .live-actions .live-primary { --lg-fill: #2563eb; }
 :host ::ng-deep .live-actions .lg-button { border-radius: 14px; }
-:host ::ng-deep .live-actions .live-stop.holding .lg-button { position: relative; overflow: hidden; }
-:host ::ng-deep .live-actions .live-stop.holding .lg-button::after { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: inherit; background: #ff453a30; content: ''; transform: scaleX(0); transform-origin: left; animation: stop-workout-hold 800ms linear forwards; pointer-events: none; }
-@keyframes stop-workout-hold { to { transform: scaleX(1); } }
 :host { display: block; }
 
 @media (min-width: 340px) {
@@ -136,7 +133,7 @@
 
 .workout-live:has(.review) {
   padding-top: max(24px, env(safe-area-inset-top));
-  .live-routine h2 { padding: 0; border: 0; background: transparent; color: var(--ink-secondary); font-size: 15px; font-weight: 500; }
+
   .review h1 { margin: 0 0 12px; font-size: clamp(30px, 9vw, 38px); font-weight: 750; }
 }
 
@@ -151,7 +148,7 @@
   .live-body, .live-body.timed-exercise { justify-content: flex-start; }
   .live-top { gap: 6px; }
   .live-progress-track { margin-top: 4px; }
-  .live-routine h2 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
 }
 
 .repeat-set, .session-log {
@@ -170,3 +167,37 @@
   strong { text-align: right; }
 }
 .session-summary .session-log { margin: 16px 0; }
+
+.workout-live .live-top {
+  display: grid; grid-template-columns: 1fr; text-align: center; gap: 2px;
+  .live-routine h2 { margin: 0; font-size: clamp(18px, 5vw, 24px); font-weight: 700; line-height: 1.16; letter-spacing: -.025em; overflow-wrap: anywhere; }
+  .live-progress-ring { justify-content: center; font-size: 13px; }
+  .live-progress-ring strong { font-size: 15px; }
+}
+.session-summary {
+  position: fixed; inset: 0; z-index: 100; width: 100%; max-width: none; height: 100dvh;
+  display: flex; flex-direction: column; box-sizing: border-box;
+  padding: max(14px,env(safe-area-inset-top)) max(16px,calc((100vw - 600px)/2)) max(12px,env(safe-area-inset-bottom));
+  h1 { font-size: clamp(22px,4dvh,34px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+  .saved-date { margin: 0 0 4px; color: var(--accent); }
+  .summary-metrics { margin: 2dvh 0; }
+  .summary-metrics > div { padding-block: 1.4dvh; }
+  .summary-comparison { padding: 8px 12px; font-size: 13px; flex-flow: row wrap; justify-content: space-between; }
+  .sets-heading, nav { display: flex; align-items: center; padding: 0; min-height: 44px; }
+  .sets-heading button, dialog button { color: var(--accent); background: transparent; border: 0; height: 44px; font-weight: 600; }
+  nav button { width: 34px; font-size: 22px; &:disabled {opacity:.35} }
+  .summary-exercises { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .summary-exercises > div { flex: 1; min-height: 0; max-height: 68px; padding: 0; font-size: 14px; }
+  .summary-exercises strong { font-size: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .summary-actions { margin-top: 10px; flex-direction: row; }
+  .summary-actions > * { flex: 1; padding: 12px 4px; border-radius: 14px; font-size: 14px; }
+  dialog { width: min(94vw,540px); max-height: 84dvh; background: var(--bg); color: var(--ink); border: none; border-radius: 22px; overflow-wrap: anywhere; }
+  dialog::backdrop { background: #0008; }
+  dialog button { float: right; }
+  @media(max-height:520px) {
+    .summary-metrics {grid-template-columns: repeat(4,1fr); margin: 4px 0;}
+    .summary-metrics strong {font-size: 15px;}
+    .summary-metrics span {font-size: 9px;}
+    .summary-comparison {padding: 2px 6px;}
+  }
+}

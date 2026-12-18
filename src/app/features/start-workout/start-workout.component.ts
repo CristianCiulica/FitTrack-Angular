@@ -15,7 +15,7 @@ import { displayWeight, toCanonicalWeight, weightUnitLabel } from '../../core/ut
 import { previousExercises, PreviousExercise, exerciseKey, workoutVolume, durationLabel } from '../../core/utils/workout-history';
 import { createWorkoutSummaryImage } from '../../core/utils/workout-share';
 import { localDateKey } from '../../core/utils/weight-progress';
-import { Component, ViewChild, HostListener, OnInit, OnDestroy, signal, computed } from '@angular/core';
+import { Component, ElementRef, ViewChild, HostListener, OnInit, OnDestroy, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
@@ -547,9 +547,6 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
   readonly holdProgress = computed(() => Math.min(100, this.holdElapsedMs() / (this.holdTargetSeconds() * 10)));
   private loggedWeights: (number | null)[][] = [];
   readonly activeDrop = signal(false);
-  readonly holdingStopWorkout = signal(false);
-  private stopWorkoutHoldTimer?: ReturnType<typeof setTimeout>;
-  private readonly stopWorkoutHoldDuration = 800;
   private loggedDrops: DropSetLog[][] = [];
   readonly supportsDropSet = computed(() => {
     const ex = this.currentExercise();
@@ -616,6 +613,21 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
   finishedDelta = signal<number | null>(null);
   finishedDuration = signal(0);
   finishedPrevious = signal<Workout | null>(null);
+  readonly summaryPage = signal(0);
+  readonly pageSize = signal(5);
+  readonly summaryPages = computed(() => Math.ceil(this.finishedExercises().length / this.pageSize()));
+  private summaryObserver?: ResizeObserver;
+  @ViewChild('exerciseRows')
+  set exerciseRows(rows: ElementRef<HTMLElement> | undefined) {
+    this.summaryObserver?.disconnect();
+    if (!rows || typeof ResizeObserver === 'undefined') return;
+    this.summaryObserver = new ResizeObserver(([entry]) => {
+      const size = Math.max(1, Math.floor(entry.contentRect.height / 44));
+      this.pageSize.set(size);
+      this.summaryPage.update(page => Math.max(0, Math.min(page, this.summaryPages() - 1)));
+    });
+    this.summaryObserver.observe(rows.nativeElement);
+  }
   finishedExercises = signal<{name:string;sets:number;volume:number;seconds?:number;loadChanges:{set:number;delta:number;date:string}[]}[]>([]);
   private readonly pendingSavedId = signal<string | null>(null);
   readonly savedLocally = computed(() => {
@@ -625,7 +637,6 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
   exporting = signal(false);
   summaryImage = signal<string | null>(null);
   readonly durationLabel = durationLabel;
-  readonly setBars = [1, 2, 3, 4, 5, 6, 7, 8];
   readonly finishedClock = computed(() => {
     const seconds = this.finishedDuration();
     return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
@@ -759,47 +770,14 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.summaryObserver?.disconnect();
     this.componentDestroyed = true;
-    this.cancelStopWorkoutHold();
     this.checkpointWorkout();
     if (this.draftInterval) clearInterval(this.draftInterval);
     this.unlockPageScroll();
     this.reads.unsubscribe();
     this.stopTimer();
     this.sessionGeneration++;
-  }
-
-  startStopWorkoutHold(event: PointerEvent | KeyboardEvent): void {
-    if (this.holdingStopWorkout() || this.saving()) return;
-    if (event.type === 'pointerdown') (event.target as HTMLElement).setPointerCapture?.((event as PointerEvent).pointerId);
-    this.holdingStopWorkout.set(true);
-    this.stopWorkoutHoldTimer = setTimeout(() => {
-      this.cancelStopWorkoutHold();
-      vibrate('hold');
-      this.confirmStopWorkout();
-    }, this.stopWorkoutHoldDuration);
-  }
-
-  cancelStopWorkoutHold(): void {
-    clearTimeout(this.stopWorkoutHoldTimer);
-    this.stopWorkoutHoldTimer = undefined;
-    this.holdingStopWorkout.set(false);
-  }
-
-  checkStopWorkoutHoldBounds(event: PointerEvent): void {
-    if (!this.holdingStopWorkout()) return;
-    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) this.cancelStopWorkoutHold();
-  }
-
-  stopWorkoutHoldKey(event: KeyboardEvent): void {
-    if (event.key !== ' ' && event.key !== 'Enter') return;
-    event.preventDefault();
-    if (event.type === 'keyup') {
-      if (this.holdingStopWorkout()) this.cancelStopWorkoutHold();
-      return;
-    }
-    if (!event.repeat) this.startStopWorkoutHold(event);
   }
 
   logout() {
@@ -1369,6 +1347,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
     this.finishedPrevious.set(previous ?? null);
     this.sessionEndedAt ??= Date.now();
     this.finishedDuration.set(this.cardioOnly() ? this.treadmillLogs().reduce((sum, t) => sum + t.seconds, 0) : Math.min(604800, Math.max(0, Math.floor((this.sessionEndedAt - this.sessionStartedAt) / 1000))));
+    this.summaryPage.set(0);
     this.finishedExercises.set(this.currentRoutine().exercises.map((ex,i) => ({name:ex.name, loadChanges: this.completedLoadChanges(i), ...(isTreadmillExercise(ex) ? {seconds: this.loggedReps[i]?.[0] ?? 0} : {}), sets:this.loggedWeights[i].filter(v => v !== null).length, volume:Math.round(this.loggedDrops[i].reduce((sum,d) => sum + d.weight*d.reps,0) + this.loggedWeights[i].reduce<number>((sum,w,j) => sum + (w ?? 0) * (this.loggedReps[i][j] ?? 0),0))})).filter(ex => ex.sets > 0));
     this.finishedDelta.set(previous ? Math.round(volume - workoutVolume(previous)) : null);
 

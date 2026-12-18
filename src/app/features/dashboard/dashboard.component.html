@@ -13,7 +13,7 @@
         </a>
       </header>
 
-      <ft-week-calendar class="dashboard-week" [minutes]="exerciseByDay()" [goal]="exerciseGoal()" [streak]="streak()" [selected]="selectedDateKey()" [markedDates]="activityDates()"
+      <ft-week-calendar class="dashboard-week" [dayValues]="exerciseByDay()" [goal]="exerciseGoal()" [selected]="selectedDateKey()" [markedDates]="activityDates()"
         (selectedChange)="selectCalendarDate($event)" />
 
       <div class="planner-actions">

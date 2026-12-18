@@ -30,6 +30,16 @@ describe('Workout session recovery', () => {
   });
   afterEach(() => { component.ngOnDestroy(); vi.useRealTimers(); });
 
+  it('keeps the session active until discard is confirmed, then unlocks the page', () => {
+    const confirm = vi.mocked(component['modalService'].confirm);
+    component.confirmStopWorkout();
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(component.state()).toBe('active');
+    confirm.mock.calls[0][0].nzOnOk?.();
+    expect(component.state()).toBe('setup');
+    expect(document.body.style.overflow).not.toBe('hidden');
+  });
+
   it('vibrates once when rest expires, including added time, and stays silent on skip', () => {
     const vibrate = vi.fn();
     vi.stubGlobal('navigator', { vibrate });

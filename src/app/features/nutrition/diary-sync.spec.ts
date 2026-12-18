@@ -90,3 +90,31 @@ it('reuses a manual barcode offline even when a scanner adds a leading zero', as
   expect(choose).toHaveBeenCalledWith(expect.objectContaining({name:'Cereal',barcode:'123456789012'}));
   connection.mockRestore();
 });
+
+it.each([null, 0])('asks for kcal and grams when scanned calories are %s', async kcal => {
+  const { diary, api } = await fixture();
+  const barcode = '5901234123457';
+  Object.assign(api, { getOnce: () => of({foods: kcal === null ? [] : [{ ...food, values: {...food.values, kcal} }]}) });
+  await diary.search(barcode);
+  expect(diary.labelOnly()).toBe(true);
+  expect(diary.pane()).toBe('portion');
+  expect(diary.amount).toBeNull();
+  expect(diary.food().barcode).toBe(barcode);
+  diary.setNutrient('kcal', 240);
+  diary.amount = 75;
+  expect(diary.portionEnergy({food:diary.food(),amount:diary.amount})).toBe(180);
+  await diary.saveEntry();
+  expect(api.put).toHaveBeenCalled();
+});
+
+it('switches the camera torch and clears its state on close', async () => {
+  const { diary } = await fixture();
+  const applyConstraints = vi.fn().mockResolvedValue(undefined);
+  diary.torchTrack.set({applyConstraints} as unknown as MediaStreamTrack);
+  await diary.toggleTorch();
+  expect(applyConstraints).toHaveBeenCalledWith({advanced:[{torch:true}]});
+  expect(diary.torchOn()).toBe(true);
+  diary.stopCamera();
+  expect(diary.torchOn()).toBe(false);
+  expect(diary.torchTrack()).toBeNull();
+});

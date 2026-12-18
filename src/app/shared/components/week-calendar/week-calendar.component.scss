@@ -169,7 +169,6 @@ button:disabled {
   .calendar-card { margin: 6px 0 14px; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .calendar-header { gap: 3px; }
   h2 { font-size: clamp(16px, 4.7vw, 21px); margin-right: auto; }
-  .streak { display: flex; align-items: center; gap: 4px; padding: 1px 9px; border: 1px solid currentColor; border-radius: 20px; font-size: 15px; color: light-dark(#a04405,#ff943d); font-weight: 650; }
   .jump { width: 44px; height: 44px; display: grid; place-items: center; color: light-dark(#006779,#74dce8); }
   .week-controls { gap: 0; button { width: 32px; background: transparent; } }
   .calendar-days { margin-top: 3px; gap: 5px; }

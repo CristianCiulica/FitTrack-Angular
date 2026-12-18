@@ -45,6 +45,7 @@ export async function scanFood(
   frame: HTMLElement,
   signal: AbortSignal,
   onBarcode: (barcode: string) => void,
+  onTorch?: (track: MediaStreamTrack) => void,
 ): Promise<void> {
   if (signal.aborted) return;
   if (!navigator.mediaDevices) throw new Error('Camera access is unavailable.');
@@ -68,6 +69,10 @@ export async function scanFood(
 
     video.srcObject = stream;
     await video.play();
+    if (signal.aborted) return;
+    const track = stream.getVideoTracks()[0];
+    const capabilities = track?.getCapabilities?.() as (MediaTrackCapabilities & { torch?: boolean }) | undefined;
+    if (capabilities?.torch) onTorch?.(track);
     if (android && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' &&
         typeof createImageBitmap === 'function') {
       const code = await scanInWorker(video, frame, signal).catch(() => undefined);

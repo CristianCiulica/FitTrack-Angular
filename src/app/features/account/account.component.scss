@@ -527,3 +527,45 @@ fieldset {
     grid-template-columns: minmax(0, 1fr) minmax(140px, 1.5fr);
   }
 }
+
+.profile-page {
+  display: grid; gap: 16px; max-width: 700px;
+  .page-heading { margin-bottom: 0; }
+  .profile-overview, .profile-form-card {
+    min-width: 0; border-radius: 24px; padding: clamp(16px,4vw,25px);
+    border: 1px solid var(--hairline); background: var(--surface-strong);
+    box-shadow: 0 6px 24px #14162d08;
+  }
+  .profile-identity { gap: 18px; margin: 0; padding: 4px 0 22px; }
+  .profile-avatar {
+    width: 68px; height: 68px; border-radius: 50%;
+    color: light-dark(#075c63,#96efe1); background: light-dark(#ddf6f1,#113734);
+    outline: 2px solid light-dark(#238277,#64d7c7); outline-offset: 3px;
+  }
+  .avatar-edit { width: 32px; height: 32px; background: var(--ink); color: var(--bg); border: 2px solid var(--surface-strong); }
+  .avatar-edit:focus-within { outline: 2px solid var(--accent); }
+  .profile-identity h2 { font-size: clamp(22px,6vw,29px); font-weight: 720; }
+  .profile-identity p { margin: 4px 0 0; font-size: 13px; }
+  .weight-journey {
+    background: light-dark(#f1f5f8,#202125); border: 0; border-radius: 17px;
+    box-shadow: none; padding: 14px; margin: 0; backdrop-filter: none;
+  }
+  .journey-heading h2, .badge-heading h2 { font-size: 16px; font-weight: 650; }
+  .journey-values { grid-template-columns: repeat(3,minmax(0,1fr)); margin: 16px 0; }
+  .journey-values > div { gap: 6px; padding: 0; align-items: center; }
+  .journey-values strong { font-size: clamp(18px,5.6vw,27px); text-align: center; overflow-wrap: anywhere; max-width: 100%; }
+  .journey-values small { display: block; margin: 4px 0 0; font-size: 12px; }
+  .journey-time { padding-top: 12px; font-size: 12px; }
+  .profile-badges { margin: 12px 0 -6px; }
+  .badge-heading { min-height: 44px; flex-wrap: wrap; gap: 4px; }
+  .badge-heading > span, .badge-manage { font-size: 13px; }
+  .form-heading a, .journey-heading a { color: var(--accent); font-size: 14px; font-weight: 550; }
+  .profile-form { margin-top: 16px; }
+  .profile-field { gap: 6px; }
+  .profile-field > span { font-size: 13px; }
+  .profile-field input, .profile-field select { font-size: 16px; border-radius: 13px; background: light-dark(#f6f8fa,#202125); }
+}
+@media(min-width: 980px) {
+  .profile-page { max-width: 1040px; grid-template-columns: 2fr 3fr; align-items: start; gap: 24px; }
+  .page-heading { grid-column: 1/-1; }
+}

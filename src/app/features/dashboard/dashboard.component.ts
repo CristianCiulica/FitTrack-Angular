@@ -175,18 +175,6 @@ export class DashboardComponent implements OnInit {
     return totals;
   });
   readonly exerciseMinutes = computed(() => Math.round(this.exerciseByDay().get(this.selectedDateKey()) ?? 0));
-  readonly streak = computed(() => {
-    const dates = this.activityDates();
-    const day = new Date(this.todayKey + 'T12:00:00');
-    if (!dates.has(this.todayKey)) day.setDate(day.getDate() - 1);
-    let count = 0;
-    while (dates.has(this.toKey(day))) {
-      count++;
-      day.setDate(day.getDate() - 1);
-    }
-    return count;
-  });
-
   readonly activityWeekWorkouts = computed(() => {
     const start = new Date(this.selectedDate());
     start.setHours(0, 0, 0, 0);

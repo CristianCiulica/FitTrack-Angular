@@ -36,13 +36,40 @@
             @if (finishedPrevious(); as previous) {
               <div class="summary-comparison"><span>Compared with {{ previous.date | date:'MMM d' }}</span><strong>{{ finishedDelta()! > 0 ? '+' : '' }}{{ displayLoad(finishedDelta()!) | number:'1.0-0' }} {{ weightUnit() }} <small>volume</small></strong>@if (previous.durationSeconds != null) { <small>Previous duration · {{ durationLabel(previous.durationSeconds) }}</small> }</div>
             }
-            <header class="sets-heading"><strong>Exercises</strong><span>Sets per exercise</span></header>
-            <div class="summary-exercises">@for (exercise of finishedExercises(); track $index) { <div><small>{{ ($index + 1).toString().padStart(2, '0') }}</small><strong>{{ exercise.name }}</strong><span class="set-bars" [attr.aria-label]="exercise.sets + ' sets'">@for (bar of setBars.slice(0, exercise.sets); track bar) { <i [style.height.px]="6 + bar * 3"></i> }@if (exercise.sets > setBars.length) { {{ exercise.sets }} }</span><span class="sr-only">{{ exercise.seconds != null ? durationLabel(exercise.seconds) + ' · treadmill' : exercise.sets + (exercise.sets === 1 ? ' set' : ' sets') + ' · ' + displayLoad(exercise.volume) + ' ' + weightUnit() }}</span>
-              @for (change of exercise.loadChanges; track change.set) {
-                <small class="load-change" [class.load-up]="change.delta > 0" [class.load-down]="change.delta < 0">Set {{ change.set }} · {{ change.delta > 0 ? '+' : '' }}{{ change.delta | number:'1.0-1' }} {{ weightUnit() }} <span>vs {{ change.date | date:'MMM d' }}</span></small>
+            <header class="sets-heading">
+              <strong>Exercises</strong>
+              @if (summaryPages() > 1) {
+                <nav aria-label="Exercise pages">
+                  <button aria-label="Previous exercises" [disabled]="!summaryPage()" (click)="summaryPage.set(summaryPage()-1)">‹</button>
+                  <span aria-live="polite">{{ summaryPage()+1 }} / {{ summaryPages() }}</span>
+                  <button aria-label="Next exercises" [disabled]="summaryPage()+1 >= summaryPages()" (click)="summaryPage.set(summaryPage()+1)">›</button>
+                </nav>
               }
-            </div> }</div>
-            <ng-container [ngTemplateOutlet]="sessionDetails" />
+              <button (click)="details.showModal()">Set details</button>
+            </header>
+            <div class="summary-exercises" #exerciseRows>
+              @let start = summaryPage() * pageSize();
+              @for (exercise of finishedExercises().slice(start,start+pageSize()); track $index) {
+                <div>
+                  <small>{{ start + $index + 1 }}</small>
+                  <strong>{{ exercise.name }}</strong>
+                  <span>{{ exercise.seconds != null ? durationLabel(exercise.seconds) : exercise.sets + (exercise.sets === 1 ? ' set' : ' sets') }}</span>
+                </div>
+              }
+            </div>
+            <dialog #details aria-label="Workout details">
+              <button (click)="details.close()">Close</button>
+              <h2>{{ currentRoutine().name }}</h2>
+              <ng-container [ngTemplateOutlet]="sessionDetails" />
+              @for (exercise of finishedExercises(); track $index) {
+                @if (exercise.loadChanges.length) {
+                  <strong>{{ exercise.name }}</strong>
+                  @for (change of exercise.loadChanges; track change.set) {
+                    <p>Set {{ change.set }} · {{ change.delta > 0 ? '+' : '' }}{{ change.delta | number:'1.0-1' }} {{ weightUnit() }} vs {{ change.date | date:'MMM d' }}</p>
+                  }
+                }
+              }
+            </dialog>
             <p *ngIf="savedLocally()" class="summary-saved" role="status">Saved on this device. Syncs when you reconnect.</p>
             <div class="summary-actions"><button type="button" (click)="exportSummary()" [disabled]="exporting()">{{ exporting() ? 'Preparing image…' : 'Save as image' }}</button><a routerLink="/dashboard" class="summary-primary" (click)="reset()">Back to Home</a></div>
           </section>
@@ -345,12 +372,8 @@
   </div>
   <!-- Actiuni, fixate jos -->
   <div class="live-actions">
-    <ft-action [destructive]="true" class="live-stop" label="Hold to stop workout" title="Hold to stop workout" [disabled]="saving()" [class.holding]="holdingStopWorkout()"
-      (pointerdown)="$event.button === 0 && $event.isPrimary && startStopWorkoutHold($event)"
-      (pointerup)="cancelStopWorkoutHold()" (pointercancel)="cancelStopWorkoutHold()" (lostpointercapture)="cancelStopWorkoutHold()"
-      (pointerleave)="checkStopWorkoutHoldBounds($event)" (blur)="cancelStopWorkoutHold()"
-      (keydown)="stopWorkoutHoldKey($event)" (keyup)="stopWorkoutHoldKey($event)"
-      [attr.aria-label]="holdingStopWorkout() ? 'Keep holding to stop workout' : 'Hold to stop workout'">
+    <ft-action [destructive]="true" class="live-stop" label="Stop workout" title="Stop workout"
+      [disabled]="saving()" (activated)="confirmStopWorkout()">
       <span nz-icon nzType="close" aria-hidden="true"></span>
     </ft-action>
     <ft-action *ngIf="state() === 'active' && (currentExercise()?.repUnit === 'seconds' || treadmillActive())" class="live-primary" variant="filled" [disabled]="treadmillActive() && !treadmillInputValid()" (activated)="toggleHoldTimer()">
@@ -385,7 +408,7 @@
 </nz-modal>
 
 <ng-template #sessionDetails>
-  <details class="session-log">
+  <details class="session-log" [open]="state() === 'finished'">
     <summary>Set details · {{ totalSets() - completedSets() }} skipped</summary>
     @for (exercise of sessionLog(); track $index) {
       <section>

@@ -11,7 +11,7 @@
   </button>
 </header>
 <main class="nutrition-shell">
-  <ft-week-calendar
+  <ft-week-calendar class="dashboard-week" [dayValues]="dayCalories()" [goal]="target() ?? 0"
     label="Diary calendar"
     markerLabel="food logged"
     [selected]="date()"
@@ -154,7 +154,7 @@
           }
         </div>
         <p class="status">Each average uses days with known values for that metric.</p>
-        @if (date() === today && target() !== null) {
+        @if (hasReviewHistory() && date() === today && target() !== null) {
           <div class="suggestion">
             <button type="button" class="quiet" [disabled]="busy()" (click)="checkSuggestion()">
               Review calorie target
@@ -286,16 +286,6 @@
         </section>
       }
     </section>
-    @if (complete() || entriesFor(date()).length) {
-      <button
-        type="button"
-        class="quiet complete-day"
-        [disabled]="busy()"
-        (click)="toggleComplete()"
-      >
-        {{ complete() ? 'Day complete · Reopen' : 'Mark day complete' }}
-      </button>
-    }
   }
 </main>
 
@@ -399,6 +389,11 @@
       <video #video autoplay muted playsinline aria-label="Barcode scanner"></video>
       <div #scannerFrame class="scanner-frame" aria-hidden="true"></div>
       <p>Center a barcode, GS1 QR or Data Matrix code in the frame</p>
+      @if (torchTrack()) {
+        <button type="button" class="quiet flash" [disabled]="torchPending()" [attr.aria-pressed]="torchOn()" (click)="toggleTorch()">
+          {{ torchOn() ? 'Turn flash off' : 'Turn flash on' }}
+        </button>
+      }
       <button type="button" class="quiet" (click)="stopCamera()">Enter code instead</button>
     </div>
     @switch (pane()) {
@@ -516,6 +511,17 @@
       }
       @case ('portion') {
         <div class="portion-form">
+          @if (labelOnly()) {
+            <strong>{{ food().name }}</strong>
+            <p>Check the calories on the package label.</p>
+            <label class="field portion-field">Calories per 100 g
+              <input type="number" min="0" step="any" inputmode="decimal" required
+                [ngModel]="food().values.kcal" (ngModelChange)="setNutrient('kcal', $event)" />
+            </label>
+            <label class="field portion-field">Grams eaten
+              <input type="number" min="0.01" step="any" inputmode="decimal" required [(ngModel)]="amount" />
+            </label>
+          } @else {
           <ng-container [ngTemplateOutlet]="mealPicker" />
           <div class="portion-food">
             <label class="field portion-field"
@@ -630,6 +636,7 @@
               }
             </div>
           }
+          }
           @if (amount !== null && amount > 0) {
             @let kcal = portionEnergy({ food: food(), amount });
             @if (kcal !== null) {
@@ -640,7 +647,7 @@
             <button type="button" class="primary" [disabled]="busy()" (click)="saveEntry()">
               {{ editId ? 'Save changes' : 'Add to diary' }}
             </button>
-            @if (food().origin !== 'recipe') {
+            @if (!labelOnly() && food().origin !== 'recipe') {
               <button type="button" class="text-button" [disabled]="busy()" (click)="favorite()">
                 Save to My foods
               </button>

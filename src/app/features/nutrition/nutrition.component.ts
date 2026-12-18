@@ -157,7 +157,14 @@ export class NutritionComponent {
     return this.loaded() && target ? Math.min(100, (this.totals().values.kcal / target) * 100) : 0;
   });
   readonly remaining = computed(() => (this.target() ?? 0) - this.totals().values.kcal);
-  readonly complete = computed(() => this.records().some((row) => row.id === `day-${this.date()}`));
+  readonly dayCalories = computed(() => {
+    const totals = new Map<string, number>();
+    for (const row of this.records()) {
+      if (row.kind === 'entry') totals.set(row.date, (totals.get(row.date) ?? 0) + (this.portionEnergy(row) ?? 0));
+    }
+    return totals;
+  });
+  readonly hasReviewHistory = computed(() => this.records().filter(row => row.kind === 'complete').length >= 21);
   readonly week = computed(() => weeklyNutrition(this.records(), this.date()));
   readonly loggedDays = computed(() => this.week().filter((day) => day.count > 0).length);
   readonly average = computed(() =>
@@ -415,8 +422,11 @@ export class NutritionComponent {
       this.returnToRecipe();
       return;
     }
+    const missing = !editDetails && !!food.barcode && !food.values.kcal;
+    this.labelOnly.set(missing);
+    if (missing) food = manualFood(food.name.trim() || 'Product ' + food.barcode, food.barcode);
     this.food.set({ ...food, values: { ...food.values } });
-    this.amount = amount;
+    this.amount = missing ? null : amount;
     this.countPortions = !!commonPortion(food);
     this.entryId = crypto.randomUUID();
     this.favoriteId = crypto.randomUUID();
@@ -439,6 +449,26 @@ export class NutritionComponent {
   }
   setNutrient(key: keyof Food['values'], value: number | null) {
     this.food.update((food) => ({ ...food, values: { ...food.values, [key]: value } }));
+  }
+
+  readonly torchTrack = signal<MediaStreamTrack | null>(null);
+  readonly torchOn = signal(false);
+  readonly torchPending = signal(false);
+  readonly labelOnly = signal(false);
+
+  async toggleTorch() {
+    const track = this.torchTrack();
+    if (!track || this.torchPending()) return;
+    this.torchPending.set(true);
+    const torch = !this.torchOn();
+    try {
+      await track.applyConstraints({advanced: [{torch} as MediaTrackConstraintSet]});
+      if (this.torchTrack() === track) this.torchOn.set(torch);
+    } catch {
+      if (this.torchTrack() === track) this.editorError.set('Flash unavailable. Try more light.');
+    } finally {
+      if (this.torchTrack() === track) this.torchPending.set(false);
+    }
   }
 
   async startCamera() {
@@ -467,6 +497,9 @@ export class NutritionComponent {
           this.scannerFrame().nativeElement,
           request.signal,
           onBarcode,
+          track => this.zone.run(() => {
+            if (!request.signal.aborted) this.torchTrack.set(track);
+          }),
         ));
       }
     } catch (error) {
@@ -490,6 +523,9 @@ export class NutritionComponent {
   }
 
   stopCamera() {
+    this.torchTrack.set(null);
+    this.torchPending.set(false);
+    this.torchOn.set(false);
     this.scanner?.abort();
     this.scanner = undefined;
     this.scanning.set(false);
@@ -555,24 +591,20 @@ export class NutritionComponent {
       const response = await this.getCatalog(code, query, cancel.signal);
       if (version !== this.catalogVersion) return;
       if (code && response.foods.length === 1) {
-        this.chooseFood(response.foods[0]);
+        this.chooseFood({ ...response.foods[0], barcode: query });
         return;
       }
       const choices = [...localFoods, ...response.foods];
       this.results.set(choices);
       if (!choices.length) {
         if (code && this.ingredientIndex === null) {
-          this.manual(query);
-          this.editorError.set('Barcode detected. Add the product name and values from the label.');
+          this.chooseFood(manualFood('', query));
         } else this.catalogMessage.set('Food not found. You can add it from the label.');
       }
     } catch {
       if (version !== this.catalogVersion) return;
       if (code && this.ingredientIndex === null) {
-        this.manual(query);
-        this.editorError.set(
-          'Barcode detected. The catalog did not respond. You can enter the label here.',
-        );
+        this.chooseFood(manualFood('', query));
         return;
       }
       this.results.set(localFoods);
@@ -640,6 +672,10 @@ export class NutritionComponent {
   }
   async saveEntry() {
     const food = this.food();
+    if (this.labelOnly() && (food.values.kcal == null || !this.validAmount(this.amount))) {
+      this.editorError.set('Enter calories per 100 g and grams eaten.');
+      return;
+    }
     if (!this.validFood(food) || food.values.kcal === null || !this.validAmount(this.amount)) {
       this.editorError.set('Enter the food name, portion and calories from the label.');
       return;
@@ -913,13 +949,6 @@ export class NutritionComponent {
     this.chooseFood(recipeFood(recipe, byWeight));
   }
 
-  async toggleComplete() {
-    const id = `day-${this.date()}`;
-    if (this.complete()) await this.remove(id);
-    else await this.write([{ id, date: this.date(), kind: 'complete' }]);
-    this.error.set(this.editorError());
-    this.suggestion.set(null);
-  }
   async checkSuggestion() {
     if (this.offline()) { this.error.set('Sync your diary before reviewing your target.'); return; }
     const profile = this.profile.profile(),
