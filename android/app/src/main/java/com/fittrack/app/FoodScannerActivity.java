@@ -50,11 +50,13 @@ public class FoodScannerActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.scanner_controls), (view, insets) -> {
             var safe = insets.getInsetsIgnoringVisibility(
                 WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            float dp = getResources().getDisplayMetrics().density;
+            int edge = Math.round(14 * dp);
+            int top = Math.round(view.getRootView().getHeight() * .096f - 24 * dp);
+            view.setPadding(safe.left + edge, Math.max(safe.top, top), safe.right + edge, 0);
             return insets;
         });
         findViewById(R.id.scanner_close).setOnClickListener(view -> finish());
-        findViewById(R.id.scanner_manual).setOnClickListener(view -> finish());
 
         scanner = BarcodeScanning.getClient(new BarcodeScannerOptions.Builder()
             .setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8,
@@ -79,11 +81,16 @@ public class FoodScannerActivity extends AppCompatActivity {
                 analysis.setAnalyzer(analyzerExecutor, this::readBarcode);
                 var camera = cameraProvider.get().bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis);
                 if (camera.getCameraInfo().hasFlashUnit()) {
-                    android.widget.Button torch = findViewById(R.id.scanner_torch);
+                    android.widget.ImageButton torch = findViewById(R.id.scanner_torch);
                     torch.setVisibility(android.view.View.VISIBLE);
                     var state = camera.getCameraInfo().getTorchState();
-                    state.observe(this, value -> torch.setText(value != null && value == androidx.camera.core.TorchState.ON
-                        ? R.string.scanner_torch_off : R.string.scanner_torch_on));
+                    state.observe(this, value -> {
+                        boolean enabled = Integer.valueOf(androidx.camera.core.TorchState.ON).equals(value);
+                        torch.setActivated(enabled);
+                        torch.setColorFilter(enabled ? 0xFF087FF5 : 0xFFFFFFFF);
+                        torch.setContentDescription(getString(enabled
+                            ? R.string.scanner_torch_off : R.string.scanner_torch_on));
+                    });
                     torch.setOnClickListener(v -> camera.getCameraControl().enableTorch(
                         !Integer.valueOf(androidx.camera.core.TorchState.ON).equals(state.getValue())));
                 }

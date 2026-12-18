@@ -5,9 +5,8 @@
     <string name="package_name">com.fittrack.app</string>
     <string name="custom_url_scheme">com.fittrack.app</string>
     <string name="scanner_instruction">Center the barcode in the frame</string>
-    <string name="scanner_enter_code">Enter code instead</string>
-    <string name="scanner_torch_on">Light on</string>
-    <string name="scanner_torch_off">Light off</string>
+    <string name="scanner_title">Scan barcode</string>
+    <string name="scanner_torch_on">Turn flash on</string>
+    <string name="scanner_torch_off">Turn flash off</string>
     <string name="scanner_close">Close scanner</string>
-    <string name="scanner_close_glyph" translatable="false">×</string>
 </resources>

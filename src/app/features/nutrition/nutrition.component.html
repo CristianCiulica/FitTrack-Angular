@@ -367,15 +367,24 @@
         <p>Search by name or barcode</p>
       }
     </div>
-    <button
-      type="button"
-      class="icon-button"
-      aria-label="Close"
-      [disabled]="busy()"
-      (click)="close()"
-    >
-      ×
-    </button>
+    @if (scanning()) {
+      <button type="button" class="scan-control scan-close" aria-label="Close scanner" (click)="stopCamera()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      @if (torchTrack()) {
+        <button type="button" class="scan-control flash" [disabled]="torchPending()"
+          [attr.aria-label]="torchOn() ? 'Turn flash off' : 'Turn flash on'"
+          [attr.aria-pressed]="torchOn()" (click)="toggleTorch()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14.5 2 5 14h6l-1.5 8L19 10h-6z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      }
+    } @else {
+      <button type="button" class="icon-button" aria-label="Close" [disabled]="busy()" (click)="close()">×</button>
+    }
   </div>
 
   <div class="dialog-body">
@@ -387,14 +396,13 @@
     }
     <div class="scanner-preview" [hidden]="!scanning()">
       <video #video autoplay muted playsinline aria-label="Barcode scanner"></video>
-      <div #scannerFrame class="scanner-frame" aria-hidden="true"></div>
-      <p>Center a barcode, GS1 QR or Data Matrix code in the frame</p>
-      @if (torchTrack()) {
-        <button type="button" class="quiet flash" [disabled]="torchPending()" [attr.aria-pressed]="torchOn()" (click)="toggleTorch()">
-          {{ torchOn() ? 'Turn flash off' : 'Turn flash on' }}
-        </button>
-      }
-      <button type="button" class="quiet" (click)="stopCamera()">Enter code instead</button>
+      <div #scannerFrame class="scanner-frame">
+        <svg viewBox="0 0 526 333" aria-hidden="true">
+          <path d="M66 0H30A30 30 0 0 0 0 30V66 M460 0H496A30 30 0 0 1 526 30V66
+                   M0 267V303A30 30 0 0 0 30 333H66 M460 333H496A30 30 0 0 0 526 303V267"/>
+        </svg>
+        <p>Center the barcode in the frame</p>
+      </div>
     </div>
     @switch (pane()) {
       @case ('find') {
