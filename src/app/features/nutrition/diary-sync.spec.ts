@@ -147,3 +147,15 @@ it('opens a local diary during a stalled API request and syncs a scanned portion
     expect(diary.pending()).toHaveLength(0);
   } finally { vi.useRealTimers(); }
 });
+
+it('keeps accepted portions visible if the following diary request fails', async () => {
+  const { diary, api } = await fixture();
+  const entry = diary.pending()[0];
+  api.get.mockReturnValueOnce(throwError(() => new HttpErrorResponse({status: 503})));
+  await diary.load(diary.today);
+  expect(diary.offline()).toBe(true);
+  expect(diary.records()).toContainEqual(entry);
+  expect(diary.pending()).toHaveLength(0);
+  await diary.load(diary.today);
+  expect(api.put).toHaveBeenCalledOnce();
+});

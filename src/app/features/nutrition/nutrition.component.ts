@@ -287,6 +287,8 @@ export class NutritionComponent {
     if (this.busy()) return;
     if (!this.currentOwner()) return;
     const version = ++this.loadVersion;
+    // Keep acknowledged portions visible if the subsequent diary read fails.
+    const queuedAtStart = this.cache.pending();
     this.offline.set(false);
     this.date.set(date);
     this.error.set('');
@@ -326,7 +328,8 @@ export class NutritionComponent {
         this.windowRange = data ? {from: data.from, to: data.to} : null;
         const pending = this.cache.pending();
         this.pending.set(pending);
-        this.records.set(mergeDiary(data?.records ?? [], pending.filter(row => row.date >= from && row.date <= to)));
+        const local = [...queuedAtStart, ...pending].filter(row => row.date >= from && row.date <= to);
+        this.records.set(mergeDiary(data?.records ?? [], local));
         this.loaded.set(true);
       } else {
         this.records.set([]);
@@ -584,6 +587,10 @@ export class NutritionComponent {
     const localFoods = [...(code ? [] : searchCommonFoods(query)), ...local.map(row => row.food)];
     this.results.set(localFoods);
     this.catalogMessage.set('');
+    if (this.offline() && !code) {
+      this.catalogMessage.set('Offline · Showing foods available on this device.');
+      return;
+    }
     this.searching.set(true);
     const version = this.catalogVersion;
     // Use HttpClient through ApiService and cancel stale subscriptions, including retry timers.
