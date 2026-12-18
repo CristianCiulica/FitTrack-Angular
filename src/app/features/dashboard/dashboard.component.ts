@@ -165,10 +165,28 @@ export class DashboardComponent implements OnInit {
   // Activity goals are distinct from the nutritional calorie target.
   readonly moveGoal = this.profileService.moveGoal;
   readonly exerciseGoal = this.profileService.exerciseGoal;
-  readonly exerciseMinutes = computed(() => Math.round(
-    this.sessionsForDay().reduce((sum, session) => sum + session.durationSeconds / 60, 0)
-    + this.workoutsForDay().reduce((sum, workout) => sum + workoutActivityMinutes(workout), 0),
-  ));
+  readonly exerciseByDay = computed(() => {
+    const totals = new Map<string, number>();
+    const add = (day: string, minutes: number) => totals.set(day, (totals.get(day) ?? 0) + minutes);
+    for (const w of this.workouts()) {
+      if (isWorkoutSession(w)) add((w.date ?? '').slice(0, 10), workoutActivityMinutes(w));
+    }
+    for (const run of this.runningSessions()) add(this.toKey(new Date(run.startedAt)), run.durationSeconds / 60);
+    return totals;
+  });
+  readonly exerciseMinutes = computed(() => Math.round(this.exerciseByDay().get(this.selectedDateKey()) ?? 0));
+  readonly streak = computed(() => {
+    const dates = this.activityDates();
+    const day = new Date(this.todayKey + 'T12:00:00');
+    if (!dates.has(this.todayKey)) day.setDate(day.getDate() - 1);
+    let count = 0;
+    while (dates.has(this.toKey(day))) {
+      count++;
+      day.setDate(day.getDate() - 1);
+    }
+    return count;
+  });
+
   readonly activityWeekWorkouts = computed(() => {
     const start = new Date(this.selectedDate());
     start.setHours(0, 0, 0, 0);
