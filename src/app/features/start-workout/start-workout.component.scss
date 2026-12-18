@@ -1,10 +1,5 @@
 :host { display: block; --ink: #1d1d1f; --muted: #6e6e73; --blue: #0071e3; }
 .container { max-width: 1120px; margin: 0 auto; }
-.workout-top-menu { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-.workout-top-menu h1 { margin: 0; color: var(--ft-text-primary); font-size: clamp(24px, 4vw, 36px); font-weight: 750; letter-spacing: -.045em; }
-@media (max-width: 900px) {
-  .workout-top-menu h1 { font-size: 24px; }
-}
 button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button:focus-visible { outline: 3px solid #0071e3; outline-offset: 4px; }
 button:disabled { cursor: default; opacity: .45; }

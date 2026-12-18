@@ -15,7 +15,7 @@ import org.junit.runner.RunWith;
 
 @RunWith(AndroidJUnit4.class)
 public class StartupTest {
-    @Test public void opensTheInstalledWebViewWithoutTheExpensiveGlassRenderer() throws Exception {
+    @Test public void opensWithTheSelectedControlsAndLightweightPanels() throws Exception {
         Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
         assertEquals("com.fittrack.app", app.getPackageName());
         assertEquals(0, app.getApplicationInfo().flags & ApplicationInfo.FLAG_ALLOW_BACKUP);
@@ -26,7 +26,10 @@ public class StartupTest {
                 scenario.onActivity(activity -> activity.getBridge().getWebView().evaluateJavascript(
                     "(() => { const root = document.documentElement;" +
                     "const form = document.querySelector('.login-email-btn');" +
-                    "const nav = document.querySelector('ft-tab-bar nav');" +
+                    "const glass = root.dataset.renderer === 'lightweight';" +
+                    "const nav = Array.from(document.querySelectorAll('ft-tab-bar .lg-tab-bar'))" +
+                    ".find(el => el.getBoundingClientRect().width > 0);" +
+                    "if (nav && glass && !nav.querySelector('.lg-tab-bar-glass')) return false;" +
                     "const content = form || nav || document.querySelector('.onboarding-body');" +
                     "return !!content && content.getBoundingClientRect().width > 0 && " +
                     "root.scrollWidth <= root.clientWidth + 1 && " +

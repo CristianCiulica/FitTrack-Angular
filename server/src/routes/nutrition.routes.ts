@@ -30,7 +30,9 @@ router.get('/', async (req, res, next) => {
     }
     const rows = await NutritionRecord.find({
       userId: req.user!.uid,
-      $or: [{ date: null }, { date: { $gte: from, $lte: to } }],
+      ...(req.query.scope === 'entries'
+        ? { date: { $gte: from, $lte: to }, 'data.kind': 'entry' }
+        : { $or: [{ date: null }, { date: { $gte: from, $lte: to } }] }),
     })
       .sort({ _id: 1 })
       .select('data -_id')

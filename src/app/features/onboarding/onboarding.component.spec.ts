@@ -51,6 +51,22 @@ describe('New account onboarding', () => {
     document.documentElement.style.removeProperty('background-color');
   });
 
+  it('reviews a single correction, validates it and can discard another edit', () => {
+    reachPlan();
+    component.back();
+    component.edit('name');
+    component.name.set('');
+    component.next();
+    expect(component.step()).toBe('name');
+    component.back();
+    expect(component.name()).toBe('Alex');
+    component.edit('training');
+    component.weeklyWorkoutGoal.set(3);
+    component.next();
+    expect(component.step()).toBe('result');
+    expect(component.weeklyWorkoutGoal()).toBe(3);
+  });
+
   function reachPlan() {
     component.name.set('Alex');
     for (let i = 0; i < 7; i++) component.next();

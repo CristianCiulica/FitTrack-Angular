@@ -22,8 +22,8 @@ export class ThemeService {
   private readonly effects = signal<EffectStyle>(this.readEffects());
   private readonly reduced = this.window?.matchMedia?.('(prefers-reduced-transparency: reduce), (prefers-contrast: more)');
   private readonly reduceTransparency = signal(this.reduced?.matches ?? false);
-  private readonly lightweight = lightweightGlass(this.window?.navigator.userAgent ?? '', Capacitor.getPlatform());
-  readonly useSimpleControls = computed(() => this.lightweight || this.reduceTransparency() || this.effects() === 'blur');
+  readonly lightweight = lightweightGlass(this.window?.navigator.userAgent ?? '', Capacitor.getPlatform());
+  readonly useSimpleControls = computed(() => this.reduceTransparency() || this.effects() === 'blur');
   readonly effectStyle = this.effects.asReadonly();
   private readonly resolved = signal<'light' | 'dark'>('light');
 

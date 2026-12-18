@@ -73,3 +73,20 @@ it('keeps new entries on a failed sync and never uploads to a different account'
   expect(api.put).toHaveBeenCalledOnce();
   expect(new DiaryCache(uid).pending()).toHaveLength(1);
 });
+
+it('reuses a manual barcode offline even when a scanner adds a leading zero', async () => {
+  const { diary } = await fixture();
+  diary.manual('1234 5678 9012');
+  expect(diary.amount).toBe(100);
+  diary.setFood({basis:'serving'});
+  expect(diary.amount).toBe(1);
+  diary.setFood({name:'Cereal',basis:'g'});
+  diary.setNutrient('kcal', 345);
+  const connection = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+  await diary.saveEntry();
+  expect(diary.pending()).toHaveLength(2);
+  const choose = vi.spyOn(diary,'chooseFood').mockImplementation(() => {});
+  await diary.search('0123456789012');
+  expect(choose).toHaveBeenCalledWith(expect.objectContaining({name:'Cereal',barcode:'123456789012'}));
+  connection.mockRestore();
+});

@@ -120,7 +120,7 @@
 :host-context(html[data-theme='dark']) :is(.record-steps, .recent-see-all) {
   background: var(--surface-strong);
 }
-.recent-section { margin-top: 35px; }
+.nutrition-card, .recent-section { margin-top: 18px; }
 .recent-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .recent-eyebrow { color: var(--ink-secondary); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-weight: 650; }
 .recent-heading h3 { font-size: 23px; letter-spacing: -.035em; font-weight: 680; }
@@ -148,7 +148,7 @@
   .dashboard-hero p { margin: 8px 0 21px; font-size: 16px; }
   .planner-actions { gap: 10px 8px; }
   .start-cta { width: 100%; min-height: 54px; font-size: 17px; box-shadow: none; }
-  .activity-panel, .recent-section { padding: 19px; }
+  .activity-panel, .nutrition-card, .recent-section { padding: 19px; }
   .activity-pair { grid-template-columns: minmax(94px, 37%) minmax(0,1fr); gap: 16px; margin: 11px 0 4px; }
   .activity-values { gap: 8px; }
   .ring-measure > div { font-size: 23px; }

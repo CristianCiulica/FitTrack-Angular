@@ -1,18 +1,9 @@
 <nz-layout class="app-layout">
 
   <nz-layout class="main-layout">
-    <nz-header class="app-header">
-      <div class="header-left">
-        <app-menu></app-menu>
-        <h2>
-          <span class="desktop-page-title">Profile</span>
-          <span class="mobile-header-brand">Profile</span>
-        </h2>
-      </div>
-    </nz-header>
-
-    <nz-content role="main" class="app-content">
+    <nz-content role="main" class="app-content mobile-menu-content">
       <div class="profile-page">
+        <header class="page-heading"><app-menu /><h1>Profile</h1></header>
         <header class="profile-identity">
           <div class="avatar-wrap">
             <div class="profile-avatar">
@@ -33,7 +24,7 @@
             /></label>
           </div>
           <div>
-            <h1>{{ displayName() || 'Your profile' }}</h1>
+            <h2>{{ displayName() || 'Your profile' }}</h2>
             <p>{{ email() }}</p>
             @if (achievements.featured().length) {
               <div class="featured-badges" aria-label="Featured achievements">

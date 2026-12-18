@@ -631,6 +631,32 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
     return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
   });
 
+  // The log arrays are updated in place. Rebuild the view only when the session
+  // changes, never on a clock tick. Keep skipped indices for drop-set parents.
+  private readonly logVersion = signal(0);
+  readonly sessionLog = computed(() => {
+    this.logVersion();
+    return this.currentRoutine().exercises.map((ex, index) => {
+      const sets = (this.loggedWeights[index] ?? []).map((weight, set) => ({
+        number: set + 1,
+        weight,
+        reps: this.loggedReps[index]?.[set] ?? null,
+        drop: this.loggedDrops[index]?.find(d => d.setIndex === set),
+      }));
+      return {
+        name: ex.name, timed: ex.repUnit === 'seconds' || isTreadmillExercise(ex),
+        sets, count: sets.filter(set => set.weight !== null).length,
+      };
+    });
+  });
+  readonly lastWorkingSet = computed(() => {
+    if (this.activeDrop() || this.treadmillActive() || this.currentExercise()?.repUnit === 'seconds') return null;
+    const sets = this.sessionLog()[this.currentExerciseIndex()]?.sets;
+    const last = sets?.slice(0, this.currentSetIndex() - 1).reverse().find(set => set.weight != null);
+    return last?.weight != null && last.reps != null
+      ? {number:last.number, weight:last.weight, reps:last.reps} : null;
+  });
+
   loggedExerciseCount(): number {
     return this.loggedWeights.filter(sets => sets.some(weight => weight != null)).length;
   }
@@ -1011,6 +1037,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
     this.loggedDrops = this.currentRoutine().exercises.map(() => []);
     this.loggedWeights = this.currentRoutine().exercises.map(ex => Array(ex.sets).fill(null));
     this.loggedReps = this.currentRoutine().exercises.map(ex => Array(ex.sets).fill(null));
+    this.logVersion.update(version => version + 1);
     this.sessionStartedAt = Date.now();
     this.sessionClientId = 'w_' + crypto.randomUUID();
     this.sessionEndedAt = null;
@@ -1062,6 +1089,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
   }
 
   usePreviousValues(weight: number, reps: number): void {
+    this.inputsTouched = true;
     this.currentWeight.set(this.bodyweightActive() ? 0 : weight); this.currentReps.set(reps);
     this.weightInputValid.set(true); this.repsInputValid.set(true);
     this.checkpointWorkout();
@@ -1301,6 +1329,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
   }
 
   private updateCompletedSets() {
+    this.logVersion.update(version => version + 1);
     this.completedSets.set(this.loggedWeights.reduce((total, sets) => total + sets.filter(value => value !== null).length, 0));
   }
 
@@ -1336,7 +1365,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
     this.finishedVolume.set(Math.round(volume));
     const name = this.currentRoutine().name.trim().toLowerCase();
     const exerciseNames = this.currentRoutine().exercises.map(ex => exerciseKey(ex.name)).sort().join('|');
-    const previous = this.historyWorkouts.find(w => w.name.trim().toLowerCase() === name && w.exercises.map(ex => exerciseKey(ex.exerciseName)).sort().join('|') === exerciseNames);
+    const previous = this.historyWorkouts.find(w => w.date <= this.targetDate() && w.name.trim().toLowerCase() === name && w.exercises.map(ex => exerciseKey(ex.exerciseName)).sort().join('|') === exerciseNames);
     this.finishedPrevious.set(previous ?? null);
     this.sessionEndedAt ??= Date.now();
     this.finishedDuration.set(this.cardioOnly() ? this.treadmillLogs().reduce((sum, t) => sum + t.seconds, 0) : Math.min(604800, Math.max(0, Math.floor((this.sessionEndedAt - this.sessionStartedAt) / 1000))));

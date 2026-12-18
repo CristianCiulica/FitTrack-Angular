@@ -37,7 +37,7 @@ describe('Theme preference', () => {
     vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 15)');
     const service = TestBed.inject(ThemeService);
     expect(service.effectStyle()).toBe('glass');
-    expect(service.useSimpleControls()).toBe(true);
+    expect(service.useSimpleControls()).toBe(false);
     expect(document.documentElement.dataset['renderer']).toBe('lightweight');
     service.setEffectStyle('blur');
     expect(document.documentElement.dataset['renderer']).toBe('default');

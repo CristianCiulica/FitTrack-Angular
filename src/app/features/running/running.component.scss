@@ -2,7 +2,6 @@
 .run-layout { height: 100dvh; overflow: hidden; }
 .run-layout .main-layout { height: 100%; min-height: 0; padding-bottom: 0 !important; }
 .run-layout .app-content { position: relative; flex: 1; min-height: 0; width: 100%; max-width: none; padding: 0 !important; overflow: hidden; }
-.run-layout .app-header { flex-shrink: 0; }
 
 .run-dashboard {
   --dock-clearance: 24px;

@@ -6,7 +6,7 @@
 
         <!-- SETUP STATE -->
         <ng-container *ngIf="state() === 'setup'">
-          <header class="workout-top-menu">
+          <header class="page-heading">
             <app-menu />
             <h1>Workout</h1>
           </header>
@@ -25,10 +25,11 @@
         <!-- FINISHED STATE -->
         <ng-container *ngIf="state() === 'finished'">
           <section class="session-summary" aria-labelledby="summary-title">
-            <h1 id="summary-title">{{ currentRoutine().name }}<span *ngIf="!currentRoutine().name.toLowerCase().includes('workout')">Workout</span></h1>
+            <p class="saved-date">Workout saved · {{ targetDate() | date:'d MMM y' }}</p>
+            <h1 id="summary-title">{{ currentRoutine().name }}</h1>
             <div class="summary-metrics">
-              <div><span>Duration</span><strong>{{ finishedClock() }} <small>min</small></strong></div>
-              <div><span>Energy</span><strong>{{ finishedCalories() }} <small>kcal</small></strong></div>
+              <div><span>Duration</span><strong>{{ durationLabel(finishedDuration()) }}</strong></div>
+              <div><span>Est. energy</span><strong>{{ finishedCalories() }} <small>kcal</small></strong></div>
               <div *ngIf="!cardioOnly()"><span>Volume</span><strong>{{ finishedVolume() ? (displayLoad(finishedVolume()) | number:'1.0-0') : '—' }} <small>{{ weightUnit() }}</small></strong></div>
               <div><span>Exercises</span><strong>{{ finishedExercises().length }}</strong></div>
             </div>
@@ -41,6 +42,7 @@
                 <small class="load-change" [class.load-up]="change.delta > 0" [class.load-down]="change.delta < 0">Set {{ change.set }} · {{ change.delta > 0 ? '+' : '' }}{{ change.delta | number:'1.0-1' }} {{ weightUnit() }} <span>vs {{ change.date | date:'MMM d' }}</span></small>
               }
             </div> }</div>
+            <ng-container [ngTemplateOutlet]="sessionDetails" />
             <p *ngIf="savedLocally()" class="summary-saved" role="status">Saved on this device. Syncs when you reconnect.</p>
             <div class="summary-actions"><button type="button" (click)="exportSummary()" [disabled]="exporting()">{{ exporting() ? 'Preparing image…' : 'Save as image' }}</button><a routerLink="/dashboard" class="summary-primary" (click)="reset()">Back to Home</a></div>
           </section>
@@ -280,6 +282,12 @@
       </div>
     </div>
 
+    @if (lastWorkingSet(); as last) {
+      <button type="button" class="repeat-set" (click)="usePreviousValues(last.weight, last.reps)">
+        Use set {{ last.number }} · {{ last.reps }} reps
+        @if (last.weight > 0) { × {{ displayLoad(last.weight) }} {{ weightUnit() }} }
+      </button>
+    }
     @if (supportsDropSet()) {
       <div class="drop-set-controls">
         @if (activeDrop()) {
@@ -326,6 +334,7 @@
       <div><strong>{{ completedSets() }} <small>/ {{ totalSets() }}</small></strong><span>{{ hasTreadmill() ? 'steps' : 'sets' }} completed</span></div>
       <div><strong>{{ loggedExerciseCount() }} <small>/ {{ currentRoutine().exercises.length }}</small></strong><span>exercises</span></div>
     </div>
+    <ng-container [ngTemplateOutlet]="sessionDetails" />
     @if (!completedSets()) { <p>Go back and complete an exercise to save this workout.</p> }
   </div>
 
@@ -374,3 +383,27 @@
     <a class="summary-download" [href]="summaryImage()" [attr.download]="'fittrack-workout-' + targetDate() + '.png'">Download image</a>
   </ng-container>
 </nz-modal>
+
+<ng-template #sessionDetails>
+  <details class="session-log">
+    <summary>Set details · {{ totalSets() - completedSets() }} skipped</summary>
+    @for (exercise of sessionLog(); track $index) {
+      <section>
+        <h3>{{ exercise.name }} <small>{{ exercise.count }} / {{ exercise.sets.length }}</small></h3>
+        @for (set of exercise.sets; track set.number) {
+          <div class="logged-set">
+            <span>Set {{ set.number }}</span>
+            @if (set.weight === null || set.reps === null) { <span>Skipped</span> }
+            @else if (exercise.timed) { <strong>{{ durationLabel(set.reps) }}</strong> }
+            @else {
+              <strong>{{ set.reps }} reps @if (set.weight > 0) { × {{ displayLoad(set.weight) }} {{ weightUnit() }} }</strong>
+            }
+          </div>
+          @if (set.drop; as drop) {
+            <div class="logged-set"><span>Drop</span><strong>{{ drop.reps }} reps × {{ displayLoad(drop.weight) }} {{ weightUnit() }}</strong></div>
+          }
+        }
+      </section>
+    }
+  </details>
+</ng-template>

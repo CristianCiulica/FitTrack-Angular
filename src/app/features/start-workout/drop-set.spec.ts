@@ -27,6 +27,16 @@ describe('Drop sets', () => {
     expect(component.currentWeight()).toBe(30); expect(component.state()).toBe('active');
     expect(component.completedSets()).toBe(1); expect(component.totalSets()).toBe(2);
   });
+  it('repeats the last working set rather than the lighter drop', () => {
+    start();
+    component.startDropSet();
+    component.onRepsInput('7');
+    component.finishSet();
+    component.skipRest();
+    expect(component.lastWorkingSet()).toEqual({number: 1, weight: 40, reps: 12});
+    component.previousSet();
+    expect(component.lastWorkingSet()).toBeNull();
+  });
   it('does not enable drops on other exercises', () => {
     start('Bench Press'); component.startDropSet(); expect(component.activeDrop()).toBe(false);
   });
@@ -45,6 +55,9 @@ describe('Drop sets', () => {
     expect(readWorkoutDraft('drops-test')?.activeDrop).toBe(true);
     component = create(); component.ngOnInit(); expect(component.activeDrop()).toBe(true); expect(component.currentWeight()).toBe(30);
     component.finishSet(); component.skipRest(); component.skipSet(); component.finishWorkout();
+    expect(component.sessionLog()[0].sets).toMatchObject([
+      {number: 1, drop: {weight: 30, reps: 9}}, {number: 2, weight: null},
+    ]);
     expect(save.mock.calls[0][0].exercises[0]).toMatchObject({sets: 1, dropSets: [{setIndex: 0, weight: 30, reps: 9}]});
   });
   it('retains an unfinished drop draft even while a user types an invalid load', () => {

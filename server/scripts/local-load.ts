@@ -71,15 +71,41 @@ async function main() {
         ),
       );
       await RunningSession.collection.insertMany(
-        group.map((userId) => ({ userId, route, startedAt: day + 'T09:00:00Z', durationSeconds: 500 })),
-      );
-      await NutritionRecord.collection.insertMany(
         group.map((userId) => ({
           userId,
-          recordId: 'item',
-          date: day,
-          data: { id: 'item', date: day },
+          route,
+          startedAt: day + 'T09:00:00Z',
+          durationSeconds: 500,
         })),
+      );
+      await NutritionRecord.collection.insertMany(
+        group.flatMap((userId) => [
+          {
+            userId,
+            recordId: 'item',
+            date: day,
+            data: {
+              id: 'item-' + userId,
+              date: day,
+              kind: 'entry',
+              meal: 'lunch',
+              amount: 150,
+              food: {
+                name: 'Rice',
+                basis: 'g',
+                origin: 'manual',
+                values: { kcal: 130, protein: 3, fat: 0, carbs: 28 },
+              },
+            },
+          },
+          { userId, recordId: 'saved', date: null, data: { id: 'saved-' + userId, kind: 'food' } },
+          {
+            userId,
+            recordId: 'complete',
+            date: day,
+            data: { id: 'complete-' + userId, date: day, kind: 'complete' },
+          },
+        ]),
       );
     }
     // The generator must never block the server's event loop when opening sockets.
@@ -90,7 +116,12 @@ async function main() {
     console.log({ writes });
     if (
       exitCode !== 0 ||
-      writes !== (options.includes('--burst') || options.includes('--connected') ? 1000 : 5000)
+      writes !==
+        (options.includes('--diary')
+          ? 0
+          : options.includes('--burst') || options.includes('--connected')
+            ? 1000
+            : 5000)
     )
       process.exitCode = 1;
   } finally {

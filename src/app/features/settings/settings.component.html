@@ -1,24 +1,10 @@
 <nz-layout class="app-layout">
 
   <nz-layout class="main-layout">
-    <nz-header class="app-header">
-      <div class="header-left">
-        <app-menu></app-menu>
-        <h2>
-          <span class="desktop-page-title">Settings</span>
-          <span class="mobile-header-brand">Settings</span>
-        </h2>
-      </div>
-    </nz-header>
-
-    <nz-content role="main" class="app-content">
+    <nz-content role="main" class="app-content mobile-menu-content">
       <div class="settings-wrap">
+        <header class="page-heading"><app-menu /><h1>Settings</h1></header>
         <nz-card class="settings-card">
-          <div class="settings-heading">
-            <span>Preferences</span>
-            <h1>Settings</h1>
-          </div>
-
           <section class="appearance-section" aria-labelledby="appearance-title">
             <div class="setting-copy">
               <strong id="appearance-title">Appearance</strong>

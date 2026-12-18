@@ -91,6 +91,8 @@ export async function scanFood(
       BarcodeFormat.UPC_E,
       BarcodeFormat.ITF,
       BarcodeFormat.CODE_128,
+      BarcodeFormat.QR_CODE,
+      BarcodeFormat.DATA_MATRIX,
     ];
     const reader = new BrowserMultiFormatReader(
       new Map<HintType, unknown>([
@@ -116,8 +118,8 @@ export async function scanFood(
         try {
           const result = reader.decodeFromCanvas(canvas);
           const text = result.getText();
-          const code = result.getBarcodeFormat() === BarcodeFormat.UPC_E ? expandUpce(text) : text;
-          if (barcodePattern.test(code)) {
+          const code = result.getBarcodeFormat() === BarcodeFormat.UPC_E ? expandUpce(text) : extractFoodCode(text);
+          if (code && barcodePattern.test(code)) {
             stop();
             onBarcode(code);
             return;
@@ -173,7 +175,7 @@ async function scanInWorker(video: HTMLVideoElement, frame: HTMLElement, signal:
           rejectFrame = reject;
           worker.onmessage = ({ data }) => {
             if (data.failed) reject(new Error('Barcode decoding failed.'));
-            else resolve(data.upce ? expandUpce(data.text) : data.text);
+            else resolve(data.upce ? expandUpce(data.text) : extractFoodCode(data.text));
           };
           try {
             worker.postMessage(bitmap, [bitmap]);
@@ -202,4 +204,16 @@ export function expandUpce(code: string): string {
   if (type === '3') return `${system}${first}${second}${third}00000${fourth}${fifth}${check}`;
   if (type === '4') return `${system}${first}${second}${third}${fourth}00000${fifth}${check}`;
   return `${system}${first}${second}${third}${fourth}${fifth}0000${type}${check}`;
+}
+
+// Accept the GTIN only, never follow a link or forward batch and serial data.
+export function extractFoodCode(text?: string): string | undefined {
+  if (!text || text.length > 2048) return;
+  if (barcodePattern.test(text)) return text;
+  const link = /^https?:\/\/[^/?#\s]+(?:\/[^/?#\s]+)*\/01\/(\d{14})(?=[/?#]|$)/i;
+  const element = /^(?:\](?:C1|d2|Q3)|\x1d)?(?:01|\(01\))(\d{14})/;
+  const gtin = (link.exec(text) ?? element.exec(text))?.[1];
+  if (!gtin) return;
+  const sum = Array.from(gtin).reduce((n, digit, i) => n + Number(digit) * (i % 2 ? 1 : 3), 0);
+  return sum % 10 === 0 ? gtin : undefined;
 }

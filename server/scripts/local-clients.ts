@@ -11,13 +11,16 @@ async function main() {
   const clients: Socket[] = [];
   const day = '2025-01-15';
   try {
-    const paths = [
-      '/me',
-      '/workouts?limit=100',
-      '/running-sessions?limit=100',
-      '/nutrition?from=2025-01-01&to=' + day,
-      '/me/weight-entries/' + day,
-    ];
+    const diaryOnly = process.argv.includes('--diary');
+    const paths = diaryOnly
+      ? ['/nutrition?scope=entries&from=' + day + '&to=' + day]
+      : [
+          '/me',
+          '/workouts?limit=100',
+          '/running-sessions?limit=100',
+          '/nutrition?from=2025-01-01&to=' + day,
+          '/me/weight-entries/' + day,
+        ];
     const latencies = paths.map(() => [] as number[]);
     let errors = 0,
       active = 0,
@@ -77,6 +80,10 @@ async function main() {
         const data = (await response.json()) as any;
         if (
           !response.ok ||
+          (diaryOnly && (data.records.length !== 1 || data.records[0].id !== 'item-' + uid)) ||
+          (index === 3 &&
+            (data.records.length !== 3 ||
+              data.records.some((r: any) => !r.id.endsWith('-' + uid)))) ||
           (index === 1 &&
             (data.workouts.length !== 12 || data.workouts.some((w: any) => w.userId !== uid))) ||
           (index === 2 && (data.sessions[0].userId !== uid || data.sessions[0].route))
@@ -90,7 +97,7 @@ async function main() {
         active--;
       }
     }
-    const burst = warm || process.argv.includes('--burst');
+    const burst = diaryOnly || warm || process.argv.includes('--burst');
     if (burst) {
       console.log('5,000 concurrent requests from separate accounts');
       await Promise.all(users.map((uid, i) => request(uid, i % paths.length)));

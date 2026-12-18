@@ -1,3 +1,4 @@
+import { MacroSummaryComponent } from './macro-summary.component';
 import { Auth } from '@angular/fire/auth';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DiaryCache, mergeDiary } from './diary-cache';
@@ -15,7 +16,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom, fromEvent, takeUntil } from 'rxjs';
 import {
   Food,
@@ -36,7 +37,7 @@ import { profileCalorieTarget } from '../../core/utils/nutrition-target';
 import { localDateKey } from '../../core/utils/weight-progress';
 import { AppMenuComponent } from '../../shared/components/app-menu/app-menu.component';
 import {
-  barcodePattern,
+  barcodePattern, barcodeKey, normalizeSearch, macroShare,
   emptyNutrients,
   moveDate,
   portionNutrients,
@@ -54,7 +55,7 @@ const manualFood = (name = '', barcode?: string): Food => ({
   name,
   barcode,
   origin: 'manual',
-  basis: 'serving',
+  basis: barcode ? 'g' : 'serving',
   values: emptyNutrients(),
 });
 const fromApi = '/nutrition';
@@ -67,6 +68,7 @@ function networkFailure(error: unknown) {
   selector: 'app-nutrition',
   imports: [
     AppMenuComponent,
+    MacroSummaryComponent,
     WeekCalendarComponent,
     DatePipe,
     DecimalPipe,
@@ -198,7 +200,6 @@ export class NutritionComponent {
     this.foodFilter.set(tab);
     this.results.set([]);
     this.query = '';
-    this.missingCode = '';
     this.catalogMessage.set('');
     this.editorError.set('');
   }
@@ -207,7 +208,7 @@ export class NutritionComponent {
     const foods = new Map<string, FoodEntry>();
     for (const entry of [...entries].reverse().sort((a, b) => b.date.localeCompare(a.date))) {
       if (entry.food.values.kcal === null) continue;
-      const key = entry.food.barcode ?? entry.food.name.toLocaleLowerCase();
+      const key = barcodeKey(entry.food.barcode) || entry.food.name.toLocaleLowerCase();
       if (!foods.has(key)) foods.set(key, entry);
     }
     return Array.from(foods.values()).slice(0, 8);
@@ -233,7 +234,6 @@ export class NutritionComponent {
   private favoriteId = '';
   name = '';
   query = '';
-  missingCode = '';
   copiedDate = moveDate(this.today, -1);
   copiedMeal: Meal = 'breakfast';
   recipe = signal<Recipe>(this.emptyRecipe());
@@ -253,7 +253,11 @@ export class NutritionComponent {
     fromEvent(window, 'online').pipe(takeUntilDestroyed()).subscribe(() => {
       if (this.currentOwner() && (this.offline() || this.pending().length)) void this.load(this.date());
     });
-    void this.load(this.today);
+    const requested = inject(ActivatedRoute, { optional: true })?.snapshot.queryParamMap.get('date');
+    const valid = requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) &&
+      requested >= '1900-01-01' && requested <= this.today &&
+      localDateKey(new Date(requested + 'T12:00:00')) === requested;
+    void this.load(valid ? requested : this.today);
   }
 
   amountText(portion: Portion) {
@@ -321,15 +325,15 @@ export class NutritionComponent {
       }
     }
   }
-  macroShare(
-    values: { protein: number; carbs: number; fat: number },
-    key: 'protein' | 'carbs' | 'fat',
-  ) {
-    const energy = values.protein * 4 + values.carbs * 4 + values.fat * 9;
-    return energy ? ((values[key] * (key === 'fat' ? 9 : 4)) / energy) * 100 : 0;
-  }
+  readonly macroShare = macroShare;
   readonly summarize = summarize;
   readonly portionNutrients = portionNutrients;
+
+  suggestedMeal(): Meal {
+    const hour = new Date().getHours();
+    if (hour < 5 || hour >= 22 || (hour >= 15 && hour < 18)) return 'snack';
+    return hour < 11 ? 'breakfast' : hour < 15 ? 'lunch' : 'dinner';
+  }
 
   openAdd(meal: Meal, camera = false) {
     this.open(meal, 'find');
@@ -366,7 +370,6 @@ export class NutritionComponent {
     this.catalogMessage.set('');
     this.query = '';
     this.results.set([]);
-    this.missingCode = '';
     this.detectedCode.set('');
     this.editId = null;
     this.ingredientIndex = null;
@@ -395,8 +398,9 @@ export class NutritionComponent {
     this.chooseFood(manualFood('Quick add'), 1, true);
   }
 
-  manual(code = '') {
-    this.chooseFood(manualFood('', barcodePattern.test(code) ? code : undefined), 1, true);
+  manual(value = '') {
+    const code = normalizeSearch(value);
+    this.chooseFood(manualFood('', barcodePattern.test(code) ? code : undefined), undefined, true);
   }
 
   chooseFood(food: Food, amount = commonPortion(food)?.size ?? (food.basis === 'serving' ? 1 : 100), editDetails = false) {
@@ -427,6 +431,10 @@ export class NutritionComponent {
   }
 
   setFood(patch: Partial<Food>) {
+    if (patch.basis && patch.basis !== this.food().basis) {
+      if (patch.basis === 'serving') this.amount = 1;
+      else if (this.food().basis === 'serving') this.amount = 100;
+    }
     this.food.update((food) => ({ ...food, ...patch }));
   }
   setNutrient(key: keyof Food['values'], value: number | null) {
@@ -446,7 +454,7 @@ export class NutritionComponent {
       this.zone.run(() => {
         if (request.signal.aborted) return;
         this.detectedCode.set(code);
-        void this.search(code, true);
+        void this.search(code);
       });
     };
     try {
@@ -494,27 +502,42 @@ export class NutritionComponent {
     this.searching.set(false);
   }
 
-  async search(value = this.query, scanned = false) {
+  updateQuery(value: string) {
+    this.invalidateCatalog();
+    this.query = value;
+    this.catalogMessage.set('');
+    this.editorError.set('');
+    this.detectedCode.set('');
+    this.results.set([]);
+  }
+
+  async search(value = this.query) {
     this.stopCamera();
     this.invalidateCatalog();
-    const query = value.trim();
+    const query = normalizeSearch(value);
     this.query = query;
     const code = barcodePattern.test(query);
     this.results.set([]);
     this.editorError.set('');
-    this.missingCode = code ? query : '';
     if (query.length < 2 || (/^\d+$/.test(query) && !code)) {
       this.catalogMessage.set('Enter a food name or an 8, 12, 13 or 14 digit barcode.');
       return;
     }
-    const saved = this.library().find(
-      (row): row is SavedFood => row.kind === 'food' && code && row.food.barcode === query,
-    );
-    if (saved) {
-      this.chooseFood(saved.food);
-      return;
+    if (code) {
+      const key = barcodeKey(query);
+      const saved = this.library().find(
+        (row): row is SavedFood => row.kind === 'food' && barcodeKey(row.food.barcode) === key,
+      );
+      const previous = saved ?? this.records().reduce<FoodEntry | undefined>((latest, row) => {
+        if (row.kind !== 'entry' || barcodeKey(row.food.barcode) !== key) return latest;
+        return !latest || row.date >= latest.date ? row : latest;
+      }, undefined);
+      if (previous) {
+        this.chooseFood(previous.food);
+        return;
+      }
     }
-    const local = this.library().filter(
+    const local = code ? [] : this.library().filter(
       (row): row is SavedFood =>
         row.kind === 'food' &&
         row.food.values.kcal !== null &&
@@ -538,14 +561,14 @@ export class NutritionComponent {
       const choices = [...localFoods, ...response.foods];
       this.results.set(choices);
       if (!choices.length) {
-        if (scanned && this.ingredientIndex === null) {
+        if (code && this.ingredientIndex === null) {
           this.manual(query);
           this.editorError.set('Barcode detected. Add the product name and values from the label.');
         } else this.catalogMessage.set('Food not found. You can add it from the label.');
       }
     } catch {
       if (version !== this.catalogVersion) return;
-      if (scanned && this.ingredientIndex === null) {
+      if (code && this.ingredientIndex === null) {
         this.manual(query);
         this.editorError.set(
           'Barcode detected. The catalog did not respond. You can enter the label here.',
@@ -623,7 +646,7 @@ export class NutritionComponent {
     }
     const existing = this.library().find(
       (row): row is SavedFood =>
-        row.kind === 'food' && !!food.barcode && row.food.barcode === food.barcode,
+        row.kind === 'food' && !!food.barcode && barcodeKey(row.food.barcode) === barcodeKey(food.barcode),
     );
     const entry: FoodEntry = {
       kind: 'entry',
@@ -634,7 +657,7 @@ export class NutritionComponent {
       amount: this.amount,
     };
     const rows: NutritionRecord[] = [entry];
-    if (food.barcode && food.origin === 'manual')
+    if (food.barcode && food.origin === 'manual' && navigator.onLine !== false)
       rows.push({
         kind: 'food',
         id: existing?.id ?? this.favoriteId,
@@ -652,7 +675,7 @@ export class NutritionComponent {
     const existing = this.library().find(
       (row) =>
         row.kind === 'food' &&
-        (food.barcode ? row.food.barcode === food.barcode : row.name === food.name),
+        (food.barcode ? barcodeKey(row.food.barcode) === barcodeKey(food.barcode) : row.name === food.name),
     );
     const saved = await this.write([
       { kind: 'food', id: existing?.id ?? this.favoriteId, name: food.name, food },

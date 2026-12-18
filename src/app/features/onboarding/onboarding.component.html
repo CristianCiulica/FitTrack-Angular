@@ -2,11 +2,12 @@
   <div class="onboarding-card">
     <header class="onboarding-head">
       <div class="head-row">
-        <button type="button" class="back-button" [class.hidden]="stepIndex() === 0" [disabled]="saving() || stepIndex() === 0" aria-label="Back" (click)="back()">
+        <button type="button" class="back-button" [class.hidden]="(stepIndex() === 0 && !editing())" [disabled]="saving() || (stepIndex() === 0 && !editing())" [attr.aria-label]="editing() ? 'Cancel changes' : 'Back'" (click)="back()">
           <span nz-icon nzType="arrow-left" aria-hidden="true"></span>
         </button>
         <span class="brand">FitTrack<span>.</span></span>
-        <span class="step-count">{{ stepIndex() + 1 }} <span>/ {{ totalSteps }}</span></span>
+        <span class="step-count" *ngIf="editing()">Editing</span>
+        <span class="step-count" *ngIf="!editing()">{{ stepIndex() + 1 }} <span>/ {{ totalSteps }}</span></span>
       </div>
       <div class="progress-track" role="progressbar" aria-label="Profile setup" [attr.aria-valuenow]="progress()" aria-valuemin="0" aria-valuemax="100">
         <span [style.width.%]="progress()"></span>
@@ -41,7 +42,15 @@
                 </button>
               }
             </div>
-            <p class="selection-note">{{ appearance.preference() === 'system' ? 'Auto follows your device appearance.' : appearance.preference() === 'dark' ? 'Soft contrast. A quieter dark canvas.' : 'A bright canvas for your daily progress.' }}</p>
+            <span class="field-label sex-label">Visual effects</span>
+            <div class="segmented" role="group" aria-label="Visual effects">
+              @for (style of ['glass', 'blur']; track style) {
+                <button type="button" [class.selected]="appearance.effectStyle() === style"
+                  [attr.aria-pressed]="appearance.effectStyle() === style"
+                  (click)="appearance.setEffectStyle(style === 'glass' ? 'glass' : 'blur')">{{ style | titlecase }}</button>
+              }
+            </div>
+            <p class="selection-note">{{ appearance.effectStyle() === 'blur' ? 'Blur uses simpler controls for smoother scrolling.' : appearance.useSimpleControls() ? 'Your device is reducing transparency.' : 'Glass adds interactive highlights to buttons and navigation.' }}</p>
           </section>
         }
         @case ('age') {
@@ -110,7 +119,13 @@
               <div><span class="bmi-label">Body mass index</span><strong>{{ bmiLabel() }}</strong></div>
               <span class="bmi-category">{{ bmiCategory().text }}</span>
             </div>
-            <div class="profile-summary"><span>{{ heightCm() }} cm</span><span>{{ weightKg() | number: '1.0-1' }} kg</span><span>{{ weeklyWorkoutGoal() }} / week</span></div>
+            <div class="profile-summary" role="group" aria-label="Edit profile details">
+              <button type="button" (click)="edit('name')"><small>Name</small>{{ name() }}</button>
+              <button type="button" (click)="edit('age')"><small>Age</small>{{ age() }} years</button>
+              <button type="button" (click)="edit('body')"><small>Measurements</small>{{ heightCm() }} cm · {{ weightKg() | number:'1.0-1' }} kg</button>
+              <button type="button" (click)="edit('goal')"><small>Goal</small>{{ goal() | titlecase }} weight</button>
+              <button type="button" (click)="edit('training')"><small>Training</small>{{ weeklyWorkoutGoal() }} / week</button>
+            </div>
             <div class="starting-projection">
               <p class="projection-headline">{{ projectionHeadline() }}</p>
               <div class="projection-grid">
@@ -138,7 +153,7 @@
 
     <footer class="onboarding-foot">
       @if (step() !== 'plan') {
-        <ft-action class="next-btn" [disabled]="!canAdvance()" (activated)="next()">{{ step() === 'result' ? 'Find your first workout' : 'Continue' }}<span nz-icon nzType="arrow-right" aria-hidden="true"></span></ft-action>
+        <ft-action class="next-btn" [disabled]="!canAdvance()" (activated)="next()">{{ editing() ? 'Review changes' : step() === 'result' ? 'Find your first workout' : 'Continue' }}<span nz-icon nzType="arrow-right" aria-hidden="true"></span></ft-action>
       } @else {
         <ft-action class="next-btn" [busy]="saving()" (activated)="finish(true)">Explore the plan<span nz-icon nzType="arrow-right" aria-hidden="true"></span></ft-action>
         <button type="button" class="later-button" [disabled]="saving()" (click)="finish(false)">Later</button>

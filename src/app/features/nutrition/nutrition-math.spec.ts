@@ -1,8 +1,8 @@
 import { Food, NutritionRecord, Recipe } from '../../core/models/nutrition.model';
 import { UserProfile } from '../../core/models/user-profile.model';
 import { WeightEntry } from '../../core/models/weight-entry.model';
-import { moveDate, portionNutrients, recipeFood, suggestTarget, summarize } from './nutrition-math';
-import { expandUpce, scannerCrop } from './food-scanner';
+import { barcodeKey, normalizeSearch, moveDate, portionNutrients, recipeFood, suggestTarget, summarize } from './nutrition-math';
+import { extractFoodCode, expandUpce, scannerCrop } from './food-scanner';
 
 const yogurt: Food = {
   name: 'Yogurt',
@@ -86,4 +86,20 @@ describe('scanner preview', () => {
     } as HTMLElement;
     expect(scannerCrop(video, guide)).toEqual({ x: 472, y: 292, width: 336, height: 150 });
   });
+});
+
+it('extracts GS1 identifiers without opening links and rejects invalid check digits', () => {
+  expect(extractFoodCode('https://id.gs1.org/01/09506000134352/10/LOT?21=123')).toBe('09506000134352');
+  expect(extractFoodCode(']d2010950600013435217270501')).toBe('09506000134352');
+  expect(extractFoodCode('(01)09506000134352(17)270501')).toBe('09506000134352');
+  expect(extractFoodCode('https://example.com/?path=/01/09506000134352')).toBeUndefined();
+  expect(extractFoodCode('0109506000134353')).toBeUndefined();
+  expect(extractFoodCode('12345678')).toBe('12345678');
+});
+
+it('matches padded UPC but keeps packaging and short retail codes distinct', () => {
+  expect(barcodeKey(normalizeSearch('123 456-789 012'))).toBe(barcodeKey('0123456789012'));
+  expect(barcodeKey('11234567890123')).not.toBe(barcodeKey('1234567890123'));
+  expect(barcodeKey('12345678')).not.toBe(barcodeKey('000012345678'));
+  expect(normalizeSearch('low-fat milk')).toBe('low-fat milk');
 });

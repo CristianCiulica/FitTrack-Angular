@@ -1,4 +1,4 @@
-<header class="nutrition-header">
+<header class="page-heading nutrition-header">
   <app-menu />
   <h1>Nutrition</h1>
   <button
@@ -33,7 +33,10 @@
   }
   <section class="overview" aria-labelledby="daily-nutrition">
     <div class="daily-heading">
-      <h2 id="daily-nutrition">Daily summary</h2>
+      <div>
+        <small>{{ date() === today ? 'Today' : (date() | date:'EEEE') }} · {{ date() | date:'d MMM' }}</small>
+        <h2 id="daily-nutrition">Daily summary</h2>
+      </div>
       <button
         type="button"
         class="text-button"
@@ -48,7 +51,7 @@
     <div class="daily-summary">
       <dl class="daily-numbers">
         <div>
-          <dt>Calorie goal</dt>
+          <dt>Daily goal</dt>
           <dd>
             <a routerLink="/nutrition-goals">{{
               target() === null ? 'Set goal' : (target() | number: '1.0-0') + ' kcal'
@@ -56,7 +59,7 @@
           </dd>
         </div>
         <div>
-          <dt>Calories eaten</dt>
+          <dt>Logged</dt>
           <dd class="energy">
             <strong>{{ loaded() ? (totals().values.kcal | number: '1.0-1') : '—' }}</strong> kcal
           </dd>
@@ -64,7 +67,7 @@
       </dl>
       <div
         class="calorie-ring"
-        [class.over-goal]="remaining() < 0"
+        [class.over-goal]="loaded() && !totals().incomplete.kcal && remaining() < 0"
         [style.--progress]="calorieProgress() + '%'"
       >
         <div>
@@ -80,30 +83,14 @@
     @if (loaded() && totals().incomplete.kcal) {
       <p class="status">Add calories to older entries to complete this total.</p>
     }
-    <div class="macro-row">
-      @for (macro of macros; track macro.key) {
-        <div [attr.data-macro]="macro.key">
-          <span>{{ macro.label }}</span>
-          <span class="macro-track" aria-hidden="true"
-            ><i [style.width.%]="loaded() ? macroShare(totals().values, macro.key) : 0"></i
-          ></span>
-          <strong
-            >{{ loaded() ? (totals().values[macro.key] | number: '1.0-1') : '—' }}
-            @if (loaded() && totals().incomplete[macro.key]) {
-              <sup aria-label="partial total">+</sup>
-            }
-            <small>g</small></strong
-          >
-        </div>
-      }
-    </div>
+    <ft-macro-summary [total]="loaded() ? totals() : null" />
   </section>
   <div class="main-actions">
     <button
       type="button"
       class="primary"
       [disabled]="!loaded() || busy()"
-      (click)="openAdd('breakfast')"
+      (click)="openAdd(suggestedMeal())"
     >
       Add food
     </button>
@@ -111,7 +98,7 @@
       type="button"
       class="quiet scan-button"
       [disabled]="!loaded() || busy()"
-      (click)="openAdd('breakfast', true)"
+      (click)="openAdd(suggestedMeal(), true)"
     >
       <ng-container [ngTemplateOutlet]="scanIcon" /> Scan barcode
     </button>
@@ -343,8 +330,7 @@
     pane() === 'portion' || pane() === 'library' || (pane() === 'find' && !scanning())
   "
   [class.find-sheet]="pane() === 'library' || (pane() === 'find' && !scanning())"
-  [attr.aria-labelledby]="pane() === 'find' && ingredientIndex === null && !scanning() ? null : 'editor-title'"
-  [attr.aria-label]="pane() === 'find' ? 'Add food' : null"
+  aria-labelledby="editor-title"
   (close)="editorClosed()"
   (cancel)="busy() && $event.preventDefault()"
 >
@@ -357,7 +343,7 @@
               scanning()
                 ? 'Scan barcode'
                 : ingredientIndex === null
-                  ? ''
+                  ? 'Add food'
                   : 'Find ingredient'
             }}
           }
@@ -387,14 +373,8 @@
         <p>Log what you ate</p>
       } @else if (pane() === 'library') {
         <p>Your saved foods and recipes</p>
-      } @else if (pane() === 'find' && !scanning()) {
-        <p>
-          {{
-            ingredientIndex === null
-              ? 'Search, scan or enter manually'
-              : 'Search by name or barcode'
-          }}
-        </p>
+      } @else if (pane() === 'find' && !scanning() && ingredientIndex !== null) {
+        <p>Search by name or barcode</p>
       }
     </div>
     <button
@@ -418,7 +398,7 @@
     <div class="scanner-preview" [hidden]="!scanning()">
       <video #video autoplay muted playsinline aria-label="Barcode scanner"></video>
       <div #scannerFrame class="scanner-frame" aria-hidden="true"></div>
-      <p>Center the barcode in the frame</p>
+      <p>Center a barcode, GS1 QR or Data Matrix code in the frame</p>
       <button type="button" class="quiet" (click)="stopCamera()">Enter code instead</button>
     </div>
     @switch (pane()) {
@@ -434,11 +414,11 @@
                 </svg>
                 <input
                   aria-label="Food name or barcode" name="query"
-                  [(ngModel)]="query"
+                  [ngModel]="query" (ngModelChange)="updateQuery($event)"
                   maxlength="80"
                   autocomplete="off"
                   type="search"
-                  placeholder="Search foods or enter a barcode"
+                  placeholder="Food or barcode"
                 />
               </span>
             </label>
@@ -447,7 +427,7 @@
           <div class="food-shortcuts">
             @if (ingredientIndex === null) {
               <button type="button" (click)="quickAdd()"><b aria-hidden="true">＋</b>Quick calories</button>
-              <button type="button" (click)="manual(missingCode)"><b aria-hidden="true">✎</b>Create food</button>
+              <button type="button" (click)="manual(query)"><b aria-hidden="true">✎</b>Create food</button>
             }
             <button type="button" (click)="startCamera()"><ng-container [ngTemplateOutlet]="scanIcon" />Scan barcode</button>
           </div>

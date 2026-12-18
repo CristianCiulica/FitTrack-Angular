@@ -28,11 +28,9 @@ import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.common.InputImage;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.regex.Pattern;
 
 public class FoodScannerActivity extends AppCompatActivity {
     static final int RESULT_CAMERA_UNAVAILABLE = RESULT_FIRST_USER;
-    private static final Pattern FOOD_CODE = Pattern.compile("[0-9]{8}|[0-9]{12,14}");
     private final ExecutorService analyzerExecutor = Executors.newSingleThreadExecutor();
     private BarcodeScanner scanner;
     private ImageAnalysis analysis;
@@ -60,7 +58,8 @@ public class FoodScannerActivity extends AppCompatActivity {
 
         scanner = BarcodeScanning.getClient(new BarcodeScannerOptions.Builder()
             .setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8,
-                Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E, Barcode.FORMAT_ITF, Barcode.FORMAT_CODE_128)
+                Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E, Barcode.FORMAT_ITF, Barcode.FORMAT_CODE_128,
+                Barcode.FORMAT_QR_CODE, Barcode.FORMAT_DATA_MATRIX)
             .build());
         PreviewView view = findViewById(R.id.scanner_preview);
         view.setImplementationMode(PreviewView.ImplementationMode.PERFORMANCE);
@@ -109,8 +108,8 @@ public class FoodScannerActivity extends AppCompatActivity {
                     try {
                         if (!task.isSuccessful()) return;
                         for (Barcode barcode : task.getResult()) {
-                            String code = barcode.getRawValue();
-                            if (code == null || !FOOD_CODE.matcher(code).matches()) continue;
+                            String code = FoodCode.extract(barcode.getRawValue());
+                            if (code == null) continue;
                             Intent data = new Intent().putExtra("code", code)
                                 .putExtra("upce", barcode.getFormat() == Barcode.FORMAT_UPC_E);
                             runOnUiThread(() -> {

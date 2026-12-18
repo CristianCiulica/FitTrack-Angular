@@ -61,6 +61,9 @@
           </section>
         </section>
 
+      @if (selectedDateKey() >= '1900-01-01' && selectedDateKey() <= todayKey) {
+        <app-diary-summary class="dash-card nutrition-card" [date]="selectedDateKey()" />
+      }
       <section class="recent-section dash-card" aria-labelledby="recent-workouts-title">
         <div class="recent-heading">
           <div>

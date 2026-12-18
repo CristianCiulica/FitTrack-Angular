@@ -188,7 +188,7 @@ For a signed upload bundle use `npm run android:release`. Supply `FITTRACK_UPLOA
 `FITTRACK_UPLOAD_KEY_PASSWORD` through the build environment. This command rejects missing credentials.
 A direct Gradle bundle build without any signing variables produces an unsigned test artifact.
 
-Android uses the lightweight Glass renderer. To compare it with Blur, use the same release build,
+Android uses Glisse for interactive Glass controls and lightweight panels for scrolling content. To compare it with Blur, use the same release build,
 refresh rate, screen and scroll gesture. Record a trace on the device for each mode and compare
 frame deadlines, GPU work and input latency. Repeat during an active run with the screen locked
 and verify the recovered distance, route and split times.
@@ -228,11 +228,13 @@ Run the following from the server directory.
 ```bash
 node --import tsx scripts/local-load.ts
 node --import tsx scripts/local-load.ts --connected
+node --import tsx scripts/local-load.ts --connected --diary
 node --import tsx scripts/local-load.ts --burst
 node --import tsx scripts/local-load.ts --burst --retry
 ```
 
 The default run spreads 25,000 operations over one minute. Connected mode opens sockets before timing.
+Diary mode tests only the Dashboard nutrition query and checks account isolation and record filtering.
 Burst mode opens 5,000 new connections together. Retry mode counts first-attempt connection errors
 separately. The harness exercises Express routes, account limits, pending-deletion checks and MongoDB.
 It substitutes synthetic identities and omits the public IP limiter. Verify real authentication,

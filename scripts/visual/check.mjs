@@ -70,9 +70,34 @@ try {
         assert.equal(layout.theme, theme);
         assert.equal(layout.effect, effect);
         assert.ok(layout.overflow <= 1, 'Horizontal overflow of ' + layout.overflow + 'px');
+        if (!path.startsWith('auth/') && path !== 'running' && (path !== 'dashboard' || width <= 900)) {
+          const result = await page.evaluate(async () => {
+            const heading = document.querySelector('.page-heading, .dashboard-mobile-header');
+            const title = heading.querySelector('h1, .dashboard-brand');
+            const menu = heading.querySelector('app-menu');
+            const bar = document.querySelector('ft-navigation > aside');
+            const tracked = [title, menu].filter(el => el.getClientRects().length);
+            const y = el => el.getBoundingClientRect().top;
+            const initial = tracked.map(y);
+            const navY = y(bar);
+            const start = scrollY;
+            window.scrollBy({ top: 220, behavior: 'instant' });
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            const distance = scrollY - start;
+            const errors = tracked.map((el, i) => Math.abs(initial[i] - y(el) - distance));
+            const navShift = Math.abs(y(bar) - navY);
+            window.scrollTo({ top: start, behavior: 'instant' });
+            return { errors, navShift, clipped: title.scrollWidth > title.clientWidth + 1 };
+          });
+          assert.equal(result.errors.length, width <= 900 ? 2 : 1);
+          assert.ok(result.errors.every(delta => delta < 2), 'Page title or menu stayed pinned');
+          assert.ok(result.navShift < 2, 'Main navigation moved with the page');
+          assert.ok(!result.clipped, 'Clipped page title');
+        }
         if (platform === 'android') {
           assert.equal(layout.renderer, 'lightweight');
           assert.equal(layout.lenses, 0);
+          if (path === 'dashboard') await page.waitForSelector('ft-tab-bar .lg-tab-bar-glass');
         }
         assert.deepEqual(errors, []);
       } catch (error) {

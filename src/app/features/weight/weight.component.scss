@@ -1,7 +1,5 @@
 :host { color: var(--ink); }
-.weight-page { max-width: 820px; margin: 0 auto; padding: 10px 0 32px; }
-.weight-heading { margin-bottom: 26px; }
-h1 { margin: 8px 0; font-size: clamp(28px,5vw,40px); letter-spacing: -.055em; font-weight: 700; color: var(--ink); }
+.weight-page { max-width: 820px; margin: 0 auto; padding: 0 0 32px; }
 .weight-card {
   padding: 24px;
   border-radius: 24px;
@@ -49,18 +47,15 @@ button:disabled { opacity: .5; cursor: default; }
 .weight-entry-list { max-height: 420px; overflow-y: auto; }
 @media (max-width: 480px) { .weight-card { padding: 20px 16px; border-radius: 22px; }.current-weight { font-size: 36px; }.weight-form { gap: 12px; }.weight-change strong { font-size: 16px; } }
 
-.weight-heading { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; }
 .empty-trend { width: 78%; max-width: 260px; color: color-mix(in srgb, var(--accent) 35%, transparent); margin: 4px 0 14px; }
 .weight-empty strong { color: var(--ink); font-size: 17px; }
 .weight-empty p { max-width: none; font-size: 14px; }
 .weight-primary { background: #2563EB; min-height: 50px; font-size: 16px; border-radius: 16px; box-shadow: none; }
 @media (max-width: 900px) {
   .weight-page { max-width: none; padding-top: 0; }
-  .weight-heading h1 { margin: 0; }
 }
 @media (max-width: 600px) {
   .weight-page { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
-  .weight-heading h1 { font-size: 28px; }
   .weight-card { padding: 22px 19px; margin-bottom: 12px; }
   .weight-ranges button { min-height: 36px; font-size: 14px; }
   .weight-empty { padding: 0; }

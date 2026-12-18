@@ -1,0 +1,187 @@
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Auth } from '@angular/fire/auth';
+import { RouterLink } from '@angular/router';
+import { retry, timer } from 'rxjs';
+import { FoodEntry, NutritionRecord } from '../../core/models/nutrition.model';
+import { ApiService } from '../../core/services/api.service';
+import { ProfileService } from '../../core/services/profile.service';
+import { profileCalorieTarget } from '../../core/utils/nutrition-target';
+import { DiaryCache, mergeDiary } from '../nutrition/diary-cache';
+import { MacroSummaryComponent } from '../nutrition/macro-summary.component';
+import { summarize } from '../nutrition/nutrition-math';
+
+@Component({
+  selector: 'app-diary-summary',
+  imports: [DatePipe, DecimalPipe, RouterLink, MacroSummaryComponent],
+  template: `
+    <div class="line">
+      <h2>Nutrition</h2>
+      <a routerLink="/nutrition" [queryParams]="{ date: date() }"
+        >{{ entries()?.length ? 'View diary' : 'Add food' }} ›</a
+      >
+    </div>
+    <div role="status">
+      <span>{{ date() | date: 'EEE, d MMM' }}</span>
+      @if (entries(); as items) {
+        @if (items.length) {
+          · {{ items.length }} {{ items.length === 1 ? 'entry' : 'entries' }}
+          <div class="line energy">
+            <div>
+              <strong
+                >{{ total().values.kcal | number: '1.0-1'
+                }}{{ total().incomplete.kcal ? '+' : '' }}</strong
+              >
+              kcal
+            </div>
+            @if (total().incomplete.kcal) {
+              <span>Partial calories</span>
+            } @else if (balance(); as delta) {
+              <span
+                >{{ delta.amount | number: '1.0-0' }} kcal {{ delta.over ? 'over' : 'left' }}</span
+              >
+            }
+          </div>
+          <ft-macro-summary [total]="total()" />
+        } @else {
+          · No meals logged yet
+        }
+      } @else if (!unavailable()) {
+        · Loading diary…
+      }
+      @if (pending()) {
+        · Waiting to sync
+      }
+      @if (unavailable()) {
+        <div class="line">
+          {{ entries() ? 'Saved on this device · Totals may be incomplete' : 'Diary unavailable' }}
+          <button type="button" (click)="retry()">Retry</button>
+        </div>
+      }
+    </div>
+  `,
+  styles: `
+    :host {
+      display: block;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+    }
+    h2 {
+      margin: 0;
+      color: inherit;
+      font-size: 19px;
+      font-weight: 690;
+      letter-spacing: -0.028em;
+    }
+    a,
+    button {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--accent-deep);
+      background: none;
+      border: 0;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    [role='status'] {
+      color: var(--ink-secondary);
+    }
+    .energy {
+      margin: 8px 0 14px;
+      align-items: baseline;
+    }
+    strong {
+      color: var(--dash-text);
+      font-size: 1.85rem;
+      line-height: 1.2;
+      letter-spacing: -0.04em;
+    }
+    ft-macro-summary {
+      color: var(--dash-text);
+    }
+  `,
+})
+export class DiarySummaryComponent {
+  private readonly auth = inject(Auth);
+  private readonly api = inject(ApiService);
+  private readonly profile = inject(ProfileService);
+  private readonly attempt = signal(0);
+  readonly date = input.required<string>();
+  readonly entries = signal<FoodEntry[] | null>(null);
+  readonly unavailable = signal(false);
+  readonly pending = signal(false);
+  readonly total = computed(() => summarize(this.entries() ?? []));
+  readonly balance = computed(() => {
+    const profile = this.profile.profile();
+    if (!profile) return null;
+    const delta = profileCalorieTarget(profile) - this.total().values.kcal;
+    return { amount: Math.abs(delta), over: delta < 0 };
+  });
+
+  retry() {
+    this.attempt.update((n) => n + 1);
+  }
+
+  constructor() {
+    effect((onCleanup) => {
+      this.attempt();
+      const day = this.date();
+      const owner = this.auth.currentUser?.uid;
+      this.entries.set(null);
+      this.unavailable.set(false);
+      this.pending.set(false);
+      if (!owner) return;
+      const cache = new DiaryCache(owner);
+      const show = (rows: NutritionRecord[] | undefined) => {
+        if (this.auth.currentUser?.uid !== owner) return;
+        const queued = cache.pending().filter((row) => row.date === day);
+        this.pending.set(queued.length > 0);
+        if (rows || queued.length) {
+          this.entries.set(
+            mergeDiary(rows ?? [], queued).filter(
+              (row): row is FoodEntry => row.kind === 'entry' && row.date === day,
+            ),
+          );
+        }
+      };
+      const request = this.api
+        .getOnce<{ records: NutritionRecord[] }>('/nutrition', {
+          params: { from: day, to: day, scope: 'entries' },
+          timeout: 8000,
+        })
+        .pipe(
+          retry({
+            count: 1,
+            delay: (error) => {
+              if (
+                error.status !== 0 ||
+                navigator.onLine === false ||
+                this.auth.currentUser?.uid !== owner
+              )
+                throw error;
+              return timer(500 + Math.floor(Math.random() * 1500));
+            },
+          }),
+        )
+        .subscribe({
+          next: (result) => show(result.records),
+          error: (err) => {
+            if (this.auth.currentUser?.uid !== owner) return;
+            this.unavailable.set(true);
+            if (err.status === 0 || err.status >= 500) show(cache.read(day)?.records);
+          },
+        });
+      onCleanup(() => request.unsubscribe());
+    });
+  }
+}

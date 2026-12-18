@@ -1,7 +1,7 @@
 <nz-layout class="app-layout">
   <nz-layout class="main-layout">
     <nz-content role="main" class="history-content mobile-menu-content">
-      <header class="history-heading"><app-menu /><h1>Activity History</h1></header>
+      <header class="page-heading"><app-menu /><h1>Activity History</h1></header>
       <div class="history-filters" role="group" aria-label="Activity type">
         @for (option of filters; track option) {
           <button type="button" [attr.aria-pressed]="filter() === option" (click)="filter.set(option)">{{ option }}</button>

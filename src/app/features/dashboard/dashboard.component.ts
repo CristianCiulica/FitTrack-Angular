@@ -1,3 +1,4 @@
+import { DiarySummaryComponent } from './diary-summary.component';
 import { WeekCalendarComponent } from '../../shared/components/week-calendar/week-calendar.component';
 import { CircularDialogMotion } from '../../shared/components/circular-dialog-motion';
 import { FitAction } from '../../shared/glisse/controls';
@@ -31,6 +32,7 @@ import {
   selector: 'app-dashboard',
   standalone: true,
   imports: [
+    DiarySummaryComponent,
     FitAction,
     CommonModule,
     TrainingPlannerComponent,
@@ -105,6 +107,7 @@ export class DashboardComponent implements OnInit {
     return `${date.getFullYear()}-${m}-${d}`;
   }
 
+  readonly todayKey = this.toKey(new Date());
   readonly selectedDateKey = computed(() => this.toKey(this.selectedDate()));
   readonly activityDates = computed(() => new Set([
     ...this.workouts().map(workout => (workout.date ?? '').slice(0, 10)),

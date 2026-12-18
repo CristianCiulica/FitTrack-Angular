@@ -108,3 +108,21 @@ export function suggestTarget(
     ? target
     : null;
 }
+
+export function barcodeKey(value = '') {
+  return value.length >= 12 && barcodePattern.test(value) ? value.padStart(14, '0') : value;
+}
+
+export function normalizeSearch(value: string) {
+  const clean = value.trim();
+  const digits = clean.replace(/[\s-]/g, '');
+  return barcodePattern.test(digits) ? digits : clean;
+}
+
+export function macroShare(
+  values: { protein: number; carbs: number; fat: number },
+  key: 'protein' | 'carbs' | 'fat',
+) {
+  const energy = values.protein * 4 + values.carbs * 4 + values.fat * 9;
+  return energy ? ((values[key] * (key === 'fat' ? 9 : 4)) / energy) * 100 : 0;
+}

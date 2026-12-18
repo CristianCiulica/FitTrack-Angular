@@ -16,6 +16,7 @@
   --dash-shadow: none;
 }
 
+.nutrition-header { padding-top: 32px; }
 .nutrition-header,
 .nutrition-shell {
   position: relative;
@@ -24,25 +25,12 @@
   margin-inline: auto;
 }
 
-.nutrition-header {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 18px 0 14px;
-}
-
-h1,
 h2,
 h3,
 p,
 dl {
   margin: 0;
   color: inherit;
-}
-h1 {
-  font-size: clamp(1.65rem, 4vw, 2.1rem);
-  font-weight: 760;
-  letter-spacing: -0.055em;
 }
 h2 {
   font-size: 1.18rem;
@@ -83,22 +71,18 @@ h3 {
 .overview {
   padding: 16px clamp(16px, 4vw, 28px) 18px;
 }
-.macro-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+ft-macro-summary {
   border-top: 1px solid var(--hairline);
-  padding-top: 12px;
+  padding-top: 16px;
 }
-.macro-row div {
-  display: grid;
-}
-.macro-row strong {
-  font-size: 1.2rem;
-  font-weight: 740;
+.energy strong {
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -.04em;
   overflow-wrap: anywhere;
 }
-.macro-row span,
+.daily-numbers { min-width: 0; font-variant-numeric: tabular-nums; }
+.daily-heading { margin-bottom: 10px; }
 small,
 .status {
   color: var(--nutrition-muted, var(--ink-tertiary));
@@ -177,7 +161,7 @@ a:focus-visible {
   line-height: 1;
 }
 .scan-button {
-  white-space: nowrap;
+  white-space: normal;
   padding-inline: 8px;
   display: flex;
   align-items: center;
@@ -305,8 +289,7 @@ dialog::backdrop {
   background: rgb(0 0 0 / 50%);
 }
 .dialog-head {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 1;
   display: flex;
   justify-content: space-between;
@@ -381,7 +364,7 @@ legend {
 @media (max-width: 900px) {
   .nutrition-header {
     width: 100%;
-    padding: var(--mobile-header-top) var(--mobile-header-end) 14px var(--mobile-header-start);
+    padding: var(--mobile-header-top) var(--mobile-header-end) 0 var(--mobile-header-start);
   }
 }
 :host {
@@ -505,9 +488,6 @@ legend {
 .calorie-ring small {
   font-size: 0.72rem;
 }
-.macro-row div {
-  gap: 3px;
-}
 [data-macro='protein'] {
   --macro-color: var(--protein-color);
 }
@@ -516,18 +496,6 @@ legend {
 }
 [data-macro='fat'] {
   --macro-color: var(--fat-color);
-}
-.macro-track {
-  height: 4px;
-  background: var(--hairline);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.macro-track i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--macro-color);
 }
 .meal-summary {
   display: grid;
@@ -1106,17 +1074,40 @@ dialog.scanner-open {
   border-color: var(--sheet-line);
 }
 
-.food-browser .dialog-head { align-items:center; justify-content:center; padding:16px 52px; min-height:64px; }
-.food-browser .dialog-head::before,.food-browser .editor-heading p {display:none}
-.food-browser .dialog-head .icon-button {position:absolute;left:14px;top:14px;border:0}
-#food-meal {font:inherit;font-weight:700;font-size:1.2rem;background:var(--sheet-surface);color:var(--sheet-text);border:0}
-.food-browser .dialog-body {padding:8px 16px 24px}
-.food-shortcuts,.food-tabs {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.food-browser .dialog-head {
+  align-items: center;
+  padding: 14px 16px 6px;
+}
+.food-browser .dialog-head::before { display: none; }
+.food-browser .editor-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.food-browser h2 { font-size: 1.16rem; }
+.food-browser .icon-button { flex: none; }
+#food-meal {
+  min-height: 44px;
+  max-width: 100%;
+  font: inherit;
+  font-weight: 650;
+  font-size: 1rem;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: var(--sheet-active);
+  color: var(--sheet-accent);
+  border: 0;
+}
+.food-browser .dialog-body { padding: 8px 16px max(24px, env(safe-area-inset-bottom)); }
+.food-shortcuts {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .food-shortcuts button {display:grid;align-content:center;justify-items:center;gap:8px;min-height:84px;padding:8px 4px;background:var(--sheet-active);color:var(--sheet-text);border:0;border-radius:12px;font-weight:600;line-height:1.2}
 .food-shortcuts svg,.food-shortcuts b {width:22px;height:22px;color:var(--sheet-accent);font-size:21px}
-.food-tabs {gap:0;border-bottom:1px solid var(--sheet-line)}
-.food-tabs button {padding:10px 3px;background:none;border:0;border-bottom:2px solid transparent;color:var(--sheet-secondary);font:inherit;font-size:.86rem}
-.food-tabs button[aria-pressed=true] {border-color:var(--sheet-accent);color:var(--sheet-text);font-weight:700}
+.food-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.food-tabs button {
+  flex: 1 0 auto; padding: 8px 10px; min-height: 44px;
+  border-radius: 14px; background: var(--sheet-fact); border: 1px solid transparent;
+  color: var(--sheet-secondary); font: inherit; font-size: .875rem;
+}
+.food-tabs button[aria-pressed=true] {
+  border-color: var(--sheet-accent); background: var(--sheet-active);
+  color: var(--sheet-accent); font-weight: 650;
+}
 .food-rows h3 {margin:8px 0;color:var(--sheet-secondary);font-size:1rem}
 .food-row {display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 0;background:none;color:var(--sheet-text);border:0;border-bottom:1px solid var(--sheet-line);text-align:left}
 .food-row strong,.food-row small {display:block;overflow-wrap:anywhere}

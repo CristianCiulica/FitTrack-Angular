@@ -168,3 +168,65 @@ test('Romanian food queries find USDA reference foods with all nutrition values'
     results.every((food) => food.fdcId > 0 && Object.values(food.values).every(Number.isFinite)),
   );
 });
+
+test('UPC fallback shares requests and preserves the scanned barcode and liquid basis', async (t) => {
+  const { findFoods } = await import('../src/services/food-catalog');
+  const calls: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    const code = new URL(url).pathname.split('/').pop()!;
+    calls.push(code);
+    return code === '0123456789012'
+      ? Response.json({ product: { code, product_name_hu: 'Tej', product_quantity_unit: 'L' } })
+      : new Response(null, { status: 404 });
+  });
+  const [first, second] = await Promise.all([
+    findFoods('123456789012', true),
+    findFoods('123456789012', true),
+  ]);
+  assert.deepEqual(calls, ['123456789012', '0123456789012']);
+  assert.deepEqual(first, second);
+  assert.equal(first[0].name, 'Tej');
+  assert.equal(first[0].basis, 'ml');
+  assert.equal((first[0] as { barcode?: string }).barcode, '123456789012');
+});
+
+test('rejects a different package and caches misses without retrying nonzero GTIN indicators', async (t) => {
+  const { findFoods } = await import('../src/services/food-catalog');
+  const lookup = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ product: { code: '1234567890123', product_name: 'Different product' } }),
+  );
+  for (let i = 0; i < 2; ++i) assert.deepEqual(await findFoods('11234567890123', true), []);
+  assert.equal(lookup.mock.calls.length, 1);
+});
+
+test('search keeps products with partial macros but never invents their nutrients', async (t) => {
+  const { findFoods } = await import('../src/services/food-catalog');
+  t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({
+      hits: [
+        {
+          code: '12345678',
+          product_name_it: 'Test parziale',
+          nutriments: { 'energy-kcal_100g': 80 },
+        },
+        { code: '12345679', product_name: 'No labels' },
+      ],
+    }),
+  );
+  const items = await findFoods('Test parziale', false);
+  assert.equal(items.length, 1);
+  assert.deepEqual(items[0].values, { kcal: 80, protein: null, carbs: null, fat: null });
+});
+
+test('a temporary catalog failure does not poison later scans', async (t) => {
+  const { findFoods } = await import('../src/services/food-catalog');
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async () =>
+    ++calls === 1
+      ? new Response(null, { status: 503 })
+      : Response.json({ product: { code: '5941209017244', product_name_ro: 'Iaurt' } }),
+  );
+  await assert.rejects(() => findFoods('5941209017244', true), { status: 503 });
+  assert.equal((await findFoods('5941209017244', true))[0]?.name, 'Iaurt');
+  assert.equal(calls, 2);
+});

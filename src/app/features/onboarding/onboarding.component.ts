@@ -143,8 +143,39 @@ export class OnboardingComponent implements OnInit {
     }
   }
 
+  readonly editing = signal(false);
+  private undoEdit?: () => void;
+
+  edit(step: 'name' | 'age' | 'body' | 'training' | 'goal'): void {
+    if (this.step() !== 'result') return;
+    const profile = {
+      name: this.name(), age: this.age(), height: this.heightCm(), weight: this.weightKg(),
+      sex: this.sex(), workouts: this.weeklyWorkoutGoal(), goal: this.goal(), pace: this.goalRate(),
+    };
+    this.undoEdit = () => {
+      this.name.set(profile.name);
+      this.age.set(profile.age);
+      this.heightCm.set(profile.height);
+      this.weightKg.set(profile.weight);
+      this.sex.set(profile.sex);
+      this.weeklyWorkoutGoal.set(profile.workouts);
+      this.goal.set(profile.goal);
+      this.goalRate.set(profile.pace);
+    };
+    this.editing.set(true);
+    this.moveTo(step, 'back');
+  }
+
+  private returnToSummary(cancel: boolean) {
+    if (cancel) this.undoEdit?.();
+    this.undoEdit = undefined;
+    this.editing.set(false);
+    this.moveTo('result', 'forward');
+  }
+
   next(): void {
     if (this.saving() || !this.canAdvance()) return;
+    if (this.editing()) return this.returnToSummary(false);
     const idx = this.stepIndex();
     if (idx < STEP_ORDER.length - 1) {
       this.moveTo(STEP_ORDER[idx + 1], 'forward');
@@ -153,6 +184,7 @@ export class OnboardingComponent implements OnInit {
 
   back(): void {
     if (this.saving()) return;
+    if (this.editing()) return this.returnToSummary(true);
     const idx = this.stepIndex();
     if (idx > 0) this.moveTo(STEP_ORDER[idx - 1], 'back');
   }

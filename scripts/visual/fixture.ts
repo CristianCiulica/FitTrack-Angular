@@ -21,7 +21,12 @@ const workouts = Array.from({ length: 35 }, (_, i) => ({
   date: localDateKey(new Date(Date.now() - i * 86400000)), durationSeconds: 3820,
   exercises: [{ exerciseName: 'Dumbbell Bench Press', muscleGroup: 'Chest', sets: 3, reps: 12, weight: 28 }],
 }));
-const get = () => of({ profile, workouts, entries: [], sessions: [], records: [] });
+const records = [{
+  kind: 'entry', date: localDateKey(), id:'demo-food', meal:'breakfast', amount:250,
+  food:{name:'Greek yogurt with berries',basis:'g',origin:'manual',values:{kcal:96,protein:7,carbs:8,fat:4}},
+}];
+const get = () => of({ profile: location.pathname === '/onboarding' ? {displayName:'Alex'} : profile,
+  workouts, entries: [], sessions: [], records });
 const guest = location.pathname.startsWith('/auth/');
 appConfig.providers.push(
   { provide: Auth, useValue: { currentUser: guest ? null : user } },

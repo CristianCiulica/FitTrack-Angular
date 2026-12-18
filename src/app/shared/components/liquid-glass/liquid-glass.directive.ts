@@ -14,7 +14,7 @@ export class LiquidGlassDirective {
 
   constructor() {
     afterRenderEffect(onCleanup => {
-      if (this.appearance.useSimpleControls()) return;
+      if (this.appearance.lightweight || this.appearance.useSimpleControls()) return;
       const disconnect = this.zone.runOutsideAngular(() => this.connect());
       if (disconnect) onCleanup(disconnect);
     });

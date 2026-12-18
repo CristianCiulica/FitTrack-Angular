@@ -147,8 +147,35 @@ export class FitTabBar {
   }].map(({ value, href, label }) => ({ value, href, label }));
   private readonly zone = inject(NgZone);
   private readonly appearance = inject(ThemeService);
-  private readonly root = mount(inject(ElementRef).nativeElement);
+  private readonly element = inject(ElementRef<HTMLElement>).nativeElement;
+  private readonly root = mount(this.element);
   constructor() {
+    // WebView re-rasterizes the dock's SVG backdrop while content moves behind it.
+    // Keep the Glisse selection lens mounted, relaxing only its backdrop during scroll.
+    if (this.appearance.lightweight) {
+      const destroy = inject(DestroyRef);
+      this.zone.runOutsideAngular(() => {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const idle = () => {
+          clearTimeout(timer);
+          timer = undefined;
+          this.element.removeAttribute('data-scrolling');
+        };
+        const scroll = () => {
+          if (this.appearance.useSimpleControls()) return;
+          if (timer === undefined) this.element.setAttribute('data-scrolling', '');
+          clearTimeout(timer);
+          timer = setTimeout(idle, 140);
+        };
+        document.addEventListener('scroll', scroll, {passive: true});
+        document.addEventListener('scrollend', idle);
+        destroy.onDestroy(() => {
+          document.removeEventListener('scroll', scroll);
+          document.removeEventListener('scrollend', idle);
+          idle();
+        });
+      });
+    }
     afterRenderEffect(() => {
       const links = this.desktop() ? this.desktopLinks : this.links;
       const url = this.router.lastSuccessfulNavigation?.()?.finalUrl?.toString() ?? this.router.url;

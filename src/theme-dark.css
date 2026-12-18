@@ -72,7 +72,6 @@ html[data-theme='dark'] :is(.ant-tag-blue, .ant-tag-orange, .ant-tag-gold) { bac
 html[data-theme='dark'] .ant-tag-green { color: #70e792; background: #32d74b1a; }
 html[data-theme='dark'] .ant-tag-red { color: #ff928b; background: #ff453a1a; }
 html[data-theme='dark'] .ant-progress-inner { background: #ffffff12; }
-html[data-theme='dark'] .app-header { border-bottom-color: var(--hairline) !important; }
 html[data-theme='dark'] .loading-overlay { background: #0c0c0f; }
 html[data-theme='dark'] .loading-card { background: #1c1c1e; border-color: var(--glass-border); box-shadow: var(--glass-shadow), var(--glass-edge); }
 html[data-theme='dark'] .loading-text { color: var(--ink); }
