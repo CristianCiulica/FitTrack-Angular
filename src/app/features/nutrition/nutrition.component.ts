@@ -17,7 +17,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { firstValueFrom, fromEvent, takeUntil } from 'rxjs';
+import { firstValueFrom, fromEvent, merge, takeUntil, timeout } from 'rxjs';
 import {
   Food,
   FoodEntry,
@@ -59,6 +59,7 @@ const manualFood = (name = '', barcode?: string): Food => ({
   values: emptyNutrients(),
 });
 const fromApi = '/nutrition';
+const diaryTimeout = 5000;
 function networkFailure(error: unknown) {
   return (error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500)) ||
     (error instanceof Error && error.name === 'TimeoutError');
@@ -102,7 +103,7 @@ export class NutritionComponent {
     for (let offset = 0; offset < queue.length; offset += 100) {
       if (!this.currentOwner()) return;
       const batch = queue.slice(offset, offset + 100);
-      const response = await firstValueFrom(this.api.put<{records: NutritionRecord[]}>(fromApi, batch));
+      const response = await firstValueFrom(this.api.put<{records: NutritionRecord[]}>(fromApi, batch).pipe(timeout(diaryTimeout)));
       if (!this.currentOwner()) return;
       const accepted = new Set(response.records.map(row => row.id));
       for (const row of batch) if (accepted.has(row.id)) this.cache.acknowledge(row);
@@ -257,7 +258,8 @@ export class NutritionComponent {
       this.stopCamera();
       this.invalidateCatalog();
     });
-    fromEvent(window, 'online').pipe(takeUntilDestroyed()).subscribe(() => {
+    merge(fromEvent(window, 'online'), fromEvent(window, 'focus')).pipe(takeUntilDestroyed()).subscribe(() => {
+      if (navigator.onLine === false || document.querySelector('dialog.nutrition-editor[open]')) return;
       if (this.currentOwner() && (this.offline() || this.pending().length)) void this.load(this.date());
     });
     const requested = inject(ActivatedRoute, { optional: true })?.snapshot.queryParamMap.get('date');
@@ -308,8 +310,8 @@ export class NutritionComponent {
         this.api
           .get<{
             records: NutritionRecord[];
-          }>(fromApi, { params: { from, to }, timeout: 20_000 })
-          .pipe(takeUntilDestroyed(this.destroy)),
+          }>(fromApi, { params: { from, to }, timeout: diaryTimeout })
+          .pipe(timeout(diaryTimeout), takeUntilDestroyed(this.destroy)),
       );
       if (!this.currentOwner() || version !== this.loadVersion) return;
       this.windowRange = {from, to};
@@ -588,6 +590,10 @@ export class NutritionComponent {
     const cancel = new AbortController();
     this.catalogRequest = cancel;
     try {
+      if (code && this.offline() && this.ingredientIndex === null) {
+        this.chooseFood(manualFood('', query));
+        return;
+      }
       const response = await this.getCatalog(code, query, cancel.signal);
       if (version !== this.catalogVersion) return;
       if (code && response.foods.length === 1) {
@@ -643,22 +649,22 @@ export class NutritionComponent {
   }
   private async write(records: NutritionRecord[]) {
     if (this.busy() || !this.currentOwner()) return false;
+    const entry = records[0];
+    const canQueue = records.length === 1 && entry.kind === 'entry' &&
+      !this.records().some(row => row.id === entry.id);
     this.busy.set(true);
     this.editorError.set('');
     try {
-      if (navigator.onLine === false) throw new HttpErrorResponse({status: 0});
+      if ((canQueue && this.offline()) || navigator.onLine === false) throw new HttpErrorResponse({status: 0});
       const response = await firstValueFrom(
-        this.api.put<{ records: NutritionRecord[] }>(fromApi, records),
+        this.api.put<{ records: NutritionRecord[] }>(fromApi, records).pipe(timeout(canQueue ? diaryTimeout : 60_000)),
       );
       if (!this.currentOwner()) return false;
       this.records.update(rows => mergeDiary(rows, response.records));
       this.remember();
       return true;
     } catch (error) {
-      const entry = records[0];
-      if (networkFailure(error) && this.currentOwner() && records.length === 1 &&
-          entry.kind === 'entry' && !this.records().some(row => row.id === entry.id) &&
-          this.cache.enqueue(entry)) {
+      if (networkFailure(error) && this.currentOwner() && canQueue && this.cache.enqueue(entry)) {
         this.pending.set(this.cache.pending());
         this.records.update(rows => mergeDiary(rows, [entry]));
         this.offline.set(true);
@@ -693,7 +699,7 @@ export class NutritionComponent {
       amount: this.amount,
     };
     const rows: NutritionRecord[] = [entry];
-    if (food.barcode && food.origin === 'manual' && navigator.onLine !== false)
+    if (food.barcode && food.origin === 'manual' && !this.offline() && navigator.onLine !== false)
       rows.push({
         kind: 'food',
         id: existing?.id ?? this.favoriteId,
