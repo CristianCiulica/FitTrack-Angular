@@ -98,7 +98,7 @@ try {
           assert.equal(layout.renderer, 'lightweight');
           assert.equal(layout.lenses, 0);
           if (path === 'dashboard') await page.waitForSelector('ft-tab-bar .ft-blur-tabs');
-          assert.equal(await page.locator('.lg-tab-bar-glass, .lg-glass').count(), 0);
+          assert.equal(await page.evaluate(() => document.querySelectorAll('.lg-tab-bar-glass, .lg-glass').length), 0);
         }
         assert.deepEqual(errors, []);
       } catch (error) {
