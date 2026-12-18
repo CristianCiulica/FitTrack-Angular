@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import { FitAction } from '../../shared/glisse/controls';
 import { ExerciseRecordsComponent } from './exercise-records/exercise-records.component';
 import {
@@ -99,8 +100,17 @@ export class ProgressComponent implements OnInit {
     }
   }
   readonly tab = signal<'overview' | 'exercises'>('overview');
-  readonly period = signal(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   readonly today = signal(new Date());
+  readonly initialDay = this.calendarDay(inject(ActivatedRoute).snapshot.queryParamMap.get('date'));
+  readonly period = signal(new Date(this.initialDay.getFullYear(), this.initialDay.getMonth(), 1));
+  readonly initialKey = localDateKey(this.initialDay);
+
+  private calendarDay(key: string | null): Date {
+    const day = new Date(key + 'T12:00:00');
+    if (!key || !Number.isFinite(day.getTime()) || localDateKey(day) !== key ||
+        day.getFullYear() < 1970 || key > localDateKey(this.today())) return this.today();
+    return day;
+  }
   readonly loading = signal(true);
   readonly error = signal('');
   readonly monthLabel = computed(() =>

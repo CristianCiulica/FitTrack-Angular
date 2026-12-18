@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { localDateKey } from '../../../core/utils/weight-progress';
@@ -7,12 +8,18 @@ const month = new Intl.DateTimeFormat('en', { month: 'long' });
 
 @Component({
   selector: 'ft-week-calendar',
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   templateUrl: './week-calendar.component.html',
   styleUrl: './week-calendar.component.scss',
 })
 export class WeekCalendarComponent {
-  readonly shortWeekdays = input(false);
+  readonly minutes = input<ReadonlyMap<string, number>>();
+  readonly goal = input(0);
+  readonly streak = input(0);
+  progress(key: string) {
+    const value = Math.round(this.minutes()?.get(key) ?? 0);
+    return this.goal() > 0 ? Math.min(100, Math.max(0, value * 100 / this.goal())) : 0;
+  }
   readonly selected = input.required<string>();
   readonly today = input(localDateKey());
   readonly label = input('Activity calendar');

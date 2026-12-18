@@ -34,7 +34,7 @@ export class ActivityCalendarComponent implements OnInit {
   readonly today = signal(new Date());
   readonly period = model(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   readonly pickerYear = signal(this.today().getFullYear());
-  readonly selectedKey = signal(localDateKey(this.today()));
+  readonly selectedKey = model(localDateKey(this.today()));
   readonly loading = input(false);
   readonly failed = input(false);
   readonly weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
