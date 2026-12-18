@@ -16,10 +16,10 @@
   position: relative;
 }
 :host-context(html[data-theme='dark']) {
-  --dash-panel: #17171b;
+  --dash-panel: #151515;
   --dash-panel-solid: #17171b;
-  --assistant-bg: #1c273d;
-  --photo-shade: #0b152a;
+  --assistant-bg: #202020;
+  --photo-shade: #000;
   --dash-line: #252529;
   --dash-blur: none;
   --dash-shadow: none;
@@ -191,4 +191,26 @@
 @media (max-width: 360px) {
   .dashboard-content { --gutter: 12px; }
   .activity-pair { gap: 9px; }
+}
+
+.dashboard-hero h1 + .planner-actions { margin-top: clamp(36px, 8vw, 58px); }
+:host-context(html[data-theme='dark']) {
+  --dash-blue: #454545;
+  --accent-deep: #e2e2e2;
+  --theme-blue: #e2e2e2;
+  .dashboard-hero { background: #000; }
+  .dashboard-hero::before { background: none; }
+  .hero-photo {
+    filter: grayscale(1) brightness(.88);
+    mask-image: linear-gradient(90deg, transparent, black 44%), linear-gradient(black 54%, transparent 85%);
+    mask-composite: intersect;
+  }
+  .start-cta { background: #f5f5f5; color: #111; }
+  .start-cta:hover { background: #ddd; }
+  .dashboard-account { background: #2c2c2e; border-color: var(--hairline); box-shadow: none; }
+  @media (max-width: 900px) {
+    .hero-photo {
+      mask-image: linear-gradient(90deg, transparent 26%, black 61%), linear-gradient(transparent, black 18% 55%, transparent 78%);
+    }
+  }
 }

@@ -14,9 +14,7 @@
           </a>
         </header>
         <h1 id="dashboard-title">Ready for a workout?</h1>
-        @if (recentWorkouts()[0]; as last) {
-          <p>Last session · {{ last.date | date:'d MMM' }} · {{ last.name || 'Workout' }}</p>
-        } @else {
+        @if (!recentWorkouts().length) {
           <p>Choose a workout for your first session.</p>
         }
         <div class="planner-actions">

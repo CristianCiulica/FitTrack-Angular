@@ -172,20 +172,22 @@ html[data-theme='dark'] body .calc-row :is(select, .ant-input-number-input) { co
 html[data-theme='dark'] body .calc-row nz-input-number { background: transparent !important; }
 html[data-theme='dark'] body .wm-input.is-invalid { border-color: #ff6961 !important; }
 html[data-theme='dark'] body .wm-select-native.is-invalid { border-color: #ff6961 !important; }
-html[data-theme='dark'] body :is(.auth-wrapper, .onboarding)::before {
-  background: radial-gradient(70% 65% at 10% 8%, rgba(10,132,255,.12), transparent 70%),
-    radial-gradient(60% 60% at 95% 90%, rgba(94,92,230,.09), transparent 70%), #101014 !important;
+html[data-theme='dark'] body :is(.auth-wrapper, .onboarding)::before,
+html[data-theme='dark'] body :is(.auth-wrapper, .onboarding)::after { content: none; }
+html[data-theme='dark'] body .onboarding-card { box-shadow: none !important; }
+html[data-theme='dark'] body .onboarding .glass-input:focus {
+  border-color: #dedede !important;
+  box-shadow: 0 0 0 3px #ffffff1f !important;
 }
-html[data-theme='dark'] body :is(.auth-wrapper, .onboarding)::after { opacity: .45; }
 html[data-theme='dark'] body .auth-card .divider::before,
 html[data-theme='dark'] body .auth-card .divider::after { background: var(--theme-line) !important; }
 html[data-theme='dark'] body .workout-count-picker button:not(.selected) {
   color: var(--theme-ink) !important; background: var(--theme-raised) !important; border-color: var(--theme-line) !important;
 }
 html[data-theme='dark'] body .goal-options button.selected {
-  background: rgba(10,132,255,.14) !important;
-  border-color: #64b5ff !important;
-  box-shadow: 0 0 0 2px rgba(100,181,255,.1) !important;
+  background: #292929 !important;
+  border-color: #efefef !important;
+  box-shadow: none !important;
 }
 html[data-theme='dark'] body .result-meta span { background: rgba(255,255,255,.06) !important; }
 html[data-theme='dark'] body .coach-tip strong { color: #75dc8e !important; }

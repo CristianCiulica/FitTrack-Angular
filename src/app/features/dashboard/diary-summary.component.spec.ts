@@ -122,3 +122,19 @@ it('retries a reset once, cancels pending retries on day change and avoids repla
   vi.advanceTimersByTime(2001);
   expect(requests).toHaveLength(4);
 });
+
+it('shows remaining calories on an empty day, overage above goal and no balance for incomplete data', () => {
+  const { requests, fixture, component } = setup();
+  const balance = () => fixture.nativeElement.querySelector('.balance')?.textContent.trim();
+  expect(balance()).toBeUndefined();
+  requests[0].next({ records: [] });
+  fixture.detectChanges();
+  expect(balance()).toMatch(/2,000\s+kcal left/);
+  component.entries.set([{ ...row, amount: 3000 }]);
+  fixture.detectChanges();
+  expect(balance()).toMatch(/400\s+kcal over/);
+  component.entries.set([{ ...row, food: { ...row.food, values: { ...row.food.values, kcal: null } } }]);
+  fixture.detectChanges();
+  expect(balance()).toBeUndefined();
+  expect(fixture.nativeElement.textContent).toContain('Partial calories');
+});

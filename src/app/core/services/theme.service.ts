@@ -93,7 +93,7 @@ export class ThemeService {
     this.document.documentElement.dataset['renderer'] = this.reduceTransparency()
       ? 'solid' : this.lightweight && this.effects() === 'glass' ? 'lightweight' : 'default';
     this.document.documentElement.style.colorScheme = theme;
-    this.document.documentElement.style.backgroundColor = theme === 'dark' ? '#0b0c0f' : '#ffffff';
-    this.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0b0c0f' : '#ffffff');
+    this.document.documentElement.style.backgroundColor = theme === 'dark' ? '#000000' : '#ffffff';
+    this.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff');
   }
 }

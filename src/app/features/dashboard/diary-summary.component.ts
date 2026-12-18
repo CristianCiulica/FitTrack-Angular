@@ -26,25 +26,24 @@ import { summarize } from '../nutrition/nutrition-math';
       @if (entries(); as items) {
         @if (items.length) {
           · {{ items.length }} {{ items.length === 1 ? 'entry' : 'entries' }}
-          <div class="line energy">
-            <div>
-              <strong
-                >{{ total().values.kcal | number: '1.0-1'
-                }}{{ total().incomplete.kcal ? '+' : '' }}</strong
-              >
-              kcal
-            </div>
-            @if (total().incomplete.kcal) {
-              <span>Partial calories</span>
-            } @else if (balance(); as delta) {
-              <span
-                >{{ delta.amount | number: '1.0-0' }} kcal {{ delta.over ? 'over' : 'left' }}</span
-              >
-            }
-          </div>
-          <ft-macro-summary [total]="total()" />
         } @else {
           · No meals logged yet
+        }
+        <div class="line energy">
+          @if (total().incomplete.kcal) {
+            <span>Partial calories</span>
+          } @else if (balance(); as delta) {
+            <div class="balance" [class.over]="delta.over">
+              <strong>{{ delta.amount | number: '1.0-0' }}</strong>
+              kcal {{ delta.over ? 'over' : 'left' }}
+            </div>
+          }
+          <span class="consumed">
+            {{ total().values.kcal | number: '1.0-1' }}{{ total().incomplete.kcal ? '+' : '' }} kcal logged
+          </span>
+        </div>
+        @if (items.length) {
+          <ft-macro-summary [total]="total()" />
         }
       } @else if (!unavailable()) {
         · Loading diary…
@@ -100,9 +99,16 @@ import { summarize } from '../nutrition/nutrition-math';
       margin: 8px 0 14px;
       align-items: baseline;
     }
-    strong {
+    .balance {
       color: var(--dash-text);
-      font-size: 1.85rem;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .balance.over { color: light-dark(#a33a19, #ffae83); }
+    .consumed { font-weight: 500; }
+    .balance strong {
+      color: inherit;
+      font-size: clamp(2rem, 8vw, 2.4rem);
       line-height: 1.2;
       letter-spacing: -0.04em;
     }

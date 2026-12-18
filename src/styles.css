@@ -925,12 +925,10 @@ html[data-effects='blur'] .liquid-panel::before {
   --ink-tertiary: #424f63;
 }
 html[data-theme='dark'] .ft-gradient-theme {
-  --sky: #101820;
-  --horizon: #1a1e23;
-  --haze: #0c0f13;
-  --base: #050607;
-  --ink-tertiary: #bac4d3;
+  background: var(--bg);
+  --ink-tertiary: #b7b7ba;
 }
+html[data-theme='dark'] .ft-gradient-theme::before { content: none; }
 .ft-gradient-theme::before {
   content: '';
   position: fixed;
@@ -1045,4 +1043,12 @@ img.legend-art {
   background: var(--legend-backdrop);
   object-fit: contain;
   object-position: center bottom;
+}
+
+html[data-theme='dark'][data-renderer='lightweight'] .ft-blur-tabs {
+  background: rgb(24 24 24 / .96);
+}
+html[data-theme='dark'] .ft-blur-tabs .lg-tab[aria-current='page'] {
+  background: #383838;
+  color: #fff;
 }
