@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Auth } from '@angular/fire/auth';
 import { HttpErrorResponse } from '@angular/common/http';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { ApiService } from '../../core/services/api.service';
 import { ProfileService } from '../../core/services/profile.service';
@@ -93,6 +93,8 @@ it('reuses a manual barcode offline even when a scanner adds a leading zero', as
 
 it.each([null, 0])('asks for kcal and grams when scanned calories are %s', async kcal => {
   const { diary, api } = await fixture();
+  await diary.load(diary.today);
+  api.put.mockClear();
   const barcode = '5901234123457';
   Object.assign(api, { getOnce: () => of({foods: kcal === null ? [] : [{ ...food, values: {...food.values, kcal} }]}) });
   await diary.search(barcode);
@@ -117,4 +119,31 @@ it('switches the camera torch and clears its state on close', async () => {
   diary.stopCamera();
   expect(diary.torchOn()).toBe(false);
   expect(diary.torchTrack()).toBeNull();
+});
+
+it('opens a local diary during a stalled API request and syncs a scanned portion once', async () => {
+  const { diary, api } = await fixture();
+  await diary.load(diary.today);
+  api.put.mockClear();
+  vi.useFakeTimers();
+  try {
+    api.get.mockReturnValueOnce(NEVER);
+    const loading = diary.load(diary.today);
+    await vi.advanceTimersByTimeAsync(5001);
+    await loading;
+    expect(diary.loaded()).toBe(true);
+    expect(diary.offline()).toBe(true);
+    await diary.search('5901234123457');
+    diary.setNutrient('kcal', 240);
+    diary.amount = 75;
+    await diary.saveEntry();
+    expect(api.put).not.toHaveBeenCalled();
+    expect(diary.pending()).toHaveLength(1);
+    const entry = diary.pending()[0];
+    await diary.load(diary.today);
+    await diary.load(diary.today);
+    expect(api.put).toHaveBeenCalledTimes(1);
+    expect(api.put).toHaveBeenCalledWith('/nutrition', [entry]);
+    expect(diary.pending()).toHaveLength(0);
+  } finally { vi.useRealTimers(); }
 });
