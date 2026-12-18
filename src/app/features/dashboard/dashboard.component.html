@@ -2,19 +2,16 @@
   <nz-layout class="main-layout">
     <main class="dashboard-content">
       <h1 class="sr-only">Dashboard</h1>
-      <div class="dashboard-hero">
-        <img class="hero-photo" src="images/dashboard-equipment.webp" alt="" fetchpriority="high" />
-        <header class="dashboard-mobile-header">
-          <app-menu />
-          <span class="dashboard-brand">FitTrack<span>.</span></span>
-          <a class="dashboard-account" routerLink="/account" aria-label="My account">
-            <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <circle cx="12" cy="7" r="4.5" />
-              <path d="M3 21a9 8 0 0 1 18 0Z" />
-            </svg>
-          </a>
-        </header>
-      </div>
+      <header class="dashboard-mobile-header">
+        <app-menu />
+        <span class="dashboard-brand">FitTrack<span>.</span></span>
+        <a class="dashboard-account" routerLink="/account" aria-label="My account">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="7" r="4.5" />
+            <path d="M3 21a9 8 0 0 1 18 0Z" />
+          </svg>
+        </a>
+      </header>
 
       <ft-week-calendar class="dashboard-week" [selected]="selectedDateKey()" [markedDates]="activityDates()"
         (selectedChange)="selectCalendarDate($event)" />
