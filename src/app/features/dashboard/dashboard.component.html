@@ -1,7 +1,8 @@
 <nz-layout class="app-layout">
   <nz-layout class="main-layout">
     <main class="dashboard-content">
-      <section class="dashboard-hero" aria-labelledby="dashboard-title">
+      <h1 class="sr-only">Dashboard</h1>
+      <div class="dashboard-hero">
         <img class="hero-photo" src="images/dashboard-equipment.webp" alt="" fetchpriority="high" />
         <header class="dashboard-mobile-header">
           <app-menu />
@@ -13,25 +14,22 @@
             </svg>
           </a>
         </header>
-        <h1 id="dashboard-title">Ready for a workout?</h1>
-        @if (!recentWorkouts().length) {
-          <p>Choose a workout for your first session.</p>
-        }
-        <div class="planner-actions">
-          <a routerLink="/start-workout" [queryParams]="{ view: 'sessions', date: toKey(selectedDate()) }" class="start-cta">
-            <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1v14l12-7Z" /></svg> Start workout
-          </a>
-          <app-training-planner />
-          <ft-action #assistantTrigger dialogId="nutrition-assistant-screen" [expanded]="isChatOpen()" (activated)="toggleChat()">Nutrition Assistant</ft-action>
-        </div>
-      </section>
+      </div>
+
+      <ft-week-calendar class="dashboard-week" [selected]="selectedDateKey()" [markedDates]="activityDates()"
+        (selectedChange)="selectCalendarDate($event)" />
+
+      <div class="planner-actions">
+        <a routerLink="/start-workout" [queryParams]="{ view: 'sessions', date: toKey(selectedDate()) }" class="start-cta">
+          <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1v14l12-7Z" /></svg> Start workout
+        </a>
+        <app-training-planner />
+        <ft-action #assistantTrigger dialogId="nutrition-assistant-screen" [expanded]="isChatOpen()" (activated)="toggleChat()">Nutrition Assistant</ft-action>
+      </div>
 
       @if (recoveredRunAvailable()) {
         <a class="run-recovery-notice" routerLink="/running"><span>Run recovered</span><strong>Resume or save ›</strong></a>
       }
-
-      <ft-week-calendar class="dashboard-week" [selected]="selectedDateKey()" [markedDates]="activityDates()"
-        (selectedChange)="selectCalendarDate($event)" />
 
         <section class="dash-card activity-panel" aria-labelledby="activity-title">
           <div class="dash-card-header"><h2 id="activity-title">Activity</h2><app-activity-goals /></div>
