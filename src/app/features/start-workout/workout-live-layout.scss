@@ -169,7 +169,8 @@
 .session-summary .session-log { margin: 16px 0; }
 
 .workout-live .live-top {
-  display: grid; grid-template-columns: 1fr; text-align: center; gap: 2px;
+  display: grid; grid-template-columns: minmax(0, 1fr); text-align: center; gap: 6px; padding-bottom: 0;
+  .live-progress-track { margin: 0; width: 100%; background: var(--hairline); }
   .live-routine h2 { margin: 0; font-size: clamp(18px, 5vw, 24px); font-weight: 700; line-height: 1.16; letter-spacing: -.025em; overflow-wrap: anywhere; }
   .live-progress-ring { justify-content: center; font-size: 13px; }
   .live-progress-ring strong { font-size: 15px; }

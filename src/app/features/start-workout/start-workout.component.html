@@ -195,10 +195,10 @@
     <div class="live-routine">
       <h2>{{ currentRoutine().name }}</h2>
     </div>
+    <div class="live-progress-track" aria-hidden="true">
+      <span [style.width.%]="progressPercent()"></span>
+    </div>
     <div class="live-progress-ring"><strong>{{ completedSets() }}</strong><span>/ {{ totalSets() }} {{ hasTreadmill() ? 'steps' : 'sets' }}</span></div>
-  </div>
-  <div class="live-progress-track" aria-hidden="true">
-    <span [style.width.%]="progressPercent()"></span>
   </div>
 
   <!-- ACTIVE -->
