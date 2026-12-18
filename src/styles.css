@@ -1060,3 +1060,18 @@ html[data-theme='dark'] .ft-blur-tabs .lg-tab[aria-current='page'] {
   background: #383838;
   color: #fff;
 }
+
+/* Keep the stored "blur" preference compatible with previous releases. */
+html[data-effects='blur'] ft-navigation .ft-blur-tabs {
+  background: #fff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-effects='blur'][data-theme='dark'] ft-navigation .ft-blur-tabs { background: #19191d; }
+@media (min-width: 901px) {
+  html[data-effects='blur'] ft-navigation.ft-gradient-theme > aside {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: light-dark(#fff, #19191d);
+  }
+}

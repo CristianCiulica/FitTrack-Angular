@@ -159,3 +159,6 @@ button:disabled { cursor: default; opacity: .55; }
     &:disabled { background: #292929; color: #aaa; opacity: 1; }
   }
 }
+
+.nav-options button { min-width: 0; padding: 6px 6px 8px; }
+.nav-options img { display: block; width: 100%; aspect-ratio: 756 / 286; margin-bottom: 6px; border-radius: 7px; }

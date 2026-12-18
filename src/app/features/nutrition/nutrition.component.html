@@ -10,7 +10,6 @@
     My foods
   </button>
 </header>
-<main class="nutrition-shell">
   <ft-week-calendar class="dashboard-week" [dayValues]="dayCalories()" [goal]="target() ?? 0"
     label="Diary calendar"
     markerLabel="food logged"
@@ -24,6 +23,7 @@
     (selectedChange)="load($event)"
   />
 
+<main class="nutrition-shell">
   @if (offline() || pending().length) {
     <div class="status notice" role="status">
       Offline diary · Totals may be incomplete.

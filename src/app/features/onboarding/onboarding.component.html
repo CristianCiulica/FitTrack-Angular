@@ -42,15 +42,18 @@
                 </button>
               }
             </div>
-            <span class="field-label sex-label">Visual effects</span>
-            <div class="segmented" role="group" aria-label="Visual effects">
+            <span class="field-label sex-label">Navigation style</span>
+            <div class="segmented nav-options" role="group" aria-label="Navigation style">
               @for (style of ['glass', 'blur']; track style) {
                 <button type="button" [class.selected]="appearance.effectStyle() === style"
                   [attr.aria-pressed]="appearance.effectStyle() === style"
-                  (click)="appearance.setEffectStyle(style === 'glass' ? 'glass' : 'blur')">{{ style | titlecase }}</button>
+                  (click)="appearance.setEffectStyle(style === 'glass' ? 'glass' : 'blur')">
+                  <img [src]="'images/effects-' + appearance.theme() + '-' + (style === 'glass' ? 'glass' : 'opaque') + '.webp'" alt="" />
+                  {{ style === 'glass' ? 'Glass' : 'Opaque' }}
+                </button>
               }
             </div>
-            <p class="selection-note">{{ appearance.effectStyle() === 'blur' ? 'Blur uses simpler controls for smoother scrolling.' : appearance.useSimpleControls() ? 'Your device is reducing transparency.' : 'Glass adds interactive highlights to buttons and navigation.' }}</p>
+            <p class="selection-note">{{ appearance.effectStyle() === 'blur' ? 'Opaque uses a solid background without blur.' : appearance.useSimpleControls() ? 'Your device is reducing transparency.' : 'Glass adds interactive highlights to buttons and navigation.' }}</p>
           </section>
         }
         @case ('age') {
