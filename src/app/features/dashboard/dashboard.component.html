@@ -1,14 +1,21 @@
 <nz-layout class="app-layout">
   <nz-layout class="main-layout">
-    <header class="dashboard-mobile-header">
-      <app-menu />
-      <span class="dashboard-brand">FitTrack<span>.</span></span>
-    </header>
     <main class="dashboard-content">
       <section class="dashboard-hero" aria-labelledby="dashboard-title">
+        <img class="hero-photo" src="images/dashboard-equipment.webp" alt="" fetchpriority="high" />
+        <header class="dashboard-mobile-header">
+          <app-menu />
+          <span class="dashboard-brand">FitTrack<span>.</span></span>
+          <a class="dashboard-account" routerLink="/account" aria-label="My account">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="12" cy="7" r="4.5" />
+              <path d="M3 21a9 8 0 0 1 18 0Z" />
+            </svg>
+          </a>
+        </header>
         <h1 id="dashboard-title">Ready for a workout?</h1>
         @if (recentWorkouts()[0]; as last) {
-          <p>Your last session was {{ last.name || 'a workout' }} on {{ last.date | date:'d MMM' }}.</p>
+          <p>Last session · {{ last.date | date:'d MMM' }} · {{ last.name || 'Workout' }}</p>
         } @else {
           <p>Choose a workout for your first session.</p>
         }

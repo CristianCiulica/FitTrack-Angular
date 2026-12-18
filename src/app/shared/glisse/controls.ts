@@ -1,13 +1,30 @@
-import { Component, ElementRef, afterRenderEffect, inject, input, output, viewChild, DestroyRef, NgZone } from '@angular/core';
+import { Component, ElementRef, afterRenderEffect, signal, inject, input, output, viewChild, DestroyRef, NgZone } from '@angular/core';
 import { createRoot } from 'react-dom/client';
 import { createElement as h, useState } from 'react';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { FT_ICONS } from './icons';
-import { Button, Slider, TabBar } from 'glisse';
 import type { ButtonProps } from 'glisse';
 import { ThemeService } from '../../core/services/theme.service';
 import { BlurTabBar } from './blur-tab-bar';
+
+// Importing Glisse installs its stylesheet. Android never needs that module.
+type Glass = typeof import('glisse');
+const glass = signal<Glass | null>(null);
+let loading = false;
+function glassControls() {
+  const appearance = inject(ThemeService);
+  const zone = inject(NgZone);
+  return () => {
+    if (appearance.lightweight || appearance.useSimpleControls()) return null;
+    if (!loading) {
+      loading = true;
+      zone.runOutsideAngular(() => import('glisse').then(module => glass.set(module))
+        .catch(() => { loading = false; }));
+    }
+    return glass();
+  };
+}
 
 function mount(element: HTMLElement) {
   const zone = inject(NgZone);
@@ -28,7 +45,7 @@ interface PaceProps {
   change: (value: number) => void;
 }
 
-function PaceSlider({value, max, label, valueText, id, change}: PaceProps) {
+function PaceSlider({Slider, value, max, label, valueText, id, change}: PaceProps & { Slider: Glass['Slider'] }) {
   // Keep native input events in order while Angular renders the updated training goal.
   const [editing, setEditing] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -65,17 +82,18 @@ export class FitSlider {
   readonly valueText = input.required<string>();
   readonly changed = output<number>();
   private readonly zone = inject(NgZone);
-  private readonly appearance = inject(ThemeService);
+  private readonly controls = glassControls();
   private readonly root = mount(inject(ElementRef).nativeElement);
   constructor() {
     afterRenderEffect(() => {
       const value = this.value(), max = this.max(), id = this.inputId();
       const label = this.label(), valueText = this.valueText();
       const change = (next: number) => this.zone.run(() => this.changed.emit(next));
-      this.root.render(this.appearance.useSimpleControls()
+      const controls = this.controls();
+      this.root.render(!controls
         ? h('input', { className: 'ft-blur-range', id, type: 'range', min: 0.1, max, step: 0.01, value,
             'aria-label': label, 'aria-valuetext': valueText, onChange: event => change(event.currentTarget.valueAsNumber) })
-        : h(PaceSlider, { value, max, id, label, valueText, change }));
+        : h(PaceSlider, { Slider: controls.Slider, value, max, id, label, valueText, change }));
     });
   }
 }
@@ -101,7 +119,7 @@ export class FitAction {
   private readonly target = viewChild.required<ElementRef>('target');
   private readonly content = viewChild.required<ElementRef>('content');
   private readonly zone = inject(NgZone);
-  private readonly appearance = inject(ThemeService);
+  private readonly controls = glassControls();
   constructor() {
     const zone = this.zone;
     const destroy = inject(DestroyRef);
@@ -118,10 +136,11 @@ export class FitAction {
         'aria-label': this.label(), 'aria-busy': this.busy(), onClick: () => zone.run(() => this.activated.emit()),
       };
       const label = h('span', {ref: (el: HTMLSpanElement | null) => { if (el) el.append(content); }});
-      const button = this.appearance.useSimpleControls()
+      const controls = this.controls();
+      const button = !controls
         ? h('button', { ...props, className: 'lg-button ft-blur-button', 'data-variant': variant,
             'data-destructive': destructive ? '' : undefined }, label)
-        : h(Button, { ...props, variant, destructive }, label);
+        : h(controls.Button, { ...props, variant, destructive }, label);
       zone.runOutsideAngular(() => root!.render(button));
     });
   }
@@ -146,47 +165,22 @@ export class FitTabBar {
     value: '/progress', href: this.location.prepareExternalUrl('/progress'), label: 'Progress'
   }].map(({ value, href, label }) => ({ value, href, label }));
   private readonly zone = inject(NgZone);
-  private readonly appearance = inject(ThemeService);
+  private readonly controls = glassControls();
   private readonly element = inject(ElementRef<HTMLElement>).nativeElement;
   private readonly root = mount(this.element);
   constructor() {
-    // WebView re-rasterizes the dock's SVG backdrop while content moves behind it.
-    // Keep the Glisse selection lens mounted, relaxing only its backdrop during scroll.
-    if (this.appearance.lightweight) {
-      const destroy = inject(DestroyRef);
-      this.zone.runOutsideAngular(() => {
-        let timer: ReturnType<typeof setTimeout> | undefined;
-        const idle = () => {
-          clearTimeout(timer);
-          timer = undefined;
-          this.element.removeAttribute('data-scrolling');
-        };
-        const scroll = () => {
-          if (this.appearance.useSimpleControls()) return;
-          if (timer === undefined) this.element.setAttribute('data-scrolling', '');
-          clearTimeout(timer);
-          timer = setTimeout(idle, 140);
-        };
-        document.addEventListener('scroll', scroll, {passive: true});
-        document.addEventListener('scrollend', idle);
-        destroy.onDestroy(() => {
-          document.removeEventListener('scroll', scroll);
-          document.removeEventListener('scrollend', idle);
-          idle();
-        });
-      });
-    }
     afterRenderEffect(() => {
       const links = this.desktop() ? this.desktopLinks : this.links;
       const url = this.router.lastSuccessfulNavigation?.()?.finalUrl?.toString() ?? this.router.url;
       const path = url?.split(/[?#]/)[0];
       const selected = links.find(item => item.value === path)?.value ?? null;
-      if (this.appearance.useSimpleControls()) {
+      const controls = this.controls();
+      if (!controls) {
         this.root.render(h(BlurTabBar, { links, selected, desktop: this.desktop(),
           navigate: path => this.zone.run(() => void this.router.navigateByUrl(path)) }));
         return;
       }
-      this.root.render(h(TabBar, {
+      this.root.render(h(controls.TabBar, {
         items: links, value: selected,
         'aria-label': 'Main navigation',
         onClick: event => {

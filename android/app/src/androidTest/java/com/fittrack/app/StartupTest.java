@@ -29,7 +29,7 @@ public class StartupTest {
                     "const glass = root.dataset.renderer === 'lightweight';" +
                     "const nav = Array.from(document.querySelectorAll('ft-tab-bar .lg-tab-bar'))" +
                     ".find(el => el.getBoundingClientRect().width > 0);" +
-                    "if (nav && glass && !nav.querySelector('.lg-tab-bar-glass')) return false;" +
+                    "if (nav && glass && (!nav.matches('.ft-blur-tabs') || nav.querySelector('.lg-tab-bar-glass'))) return false;" +
                     "const content = form || nav || document.querySelector('.onboarding-body');" +
                     "return !!content && content.getBoundingClientRect().width > 0 && " +
                     "root.scrollWidth <= root.clientWidth + 1 && " +

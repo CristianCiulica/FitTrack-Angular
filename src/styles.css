@@ -890,16 +890,32 @@ html[data-effects='blur'] .liquid-panel::before {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-.ft-blur-button { background: var(--surface-strong); box-shadow: inset 0 0 0 1px var(--hairline); }
-.ft-blur-button[data-variant='filled'] { box-shadow: none; }
+.ft-blur-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 8px 16px; border: 0; border-radius: 24px;
+  color: var(--ink); font: inherit; font-weight: 600; cursor: pointer;
+  background: var(--surface-strong); box-shadow: inset 0 0 0 1px var(--hairline); }
+.ft-blur-button[data-variant='filled'] { background: #2559cf; color: white; box-shadow: none; }
+.ft-blur-button[data-destructive] { color: var(--red, #c81d4e); }
+.ft-blur-button[data-destructive][data-variant='filled'] { background: #b51c32; color: white; }
+.ft-blur-button:disabled { opacity: .52; cursor: default; }
 .ft-blur-range { width: 100%; min-height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .ft-blur-tabs {
+  display: inline-flex; align-items: stretch; padding: 4px; max-width: 100%; border-radius: 32px;
   background: var(--surface-strong);
   box-shadow: inset 0 0 0 1px var(--hairline);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
-.ft-blur-tabs .lg-tab { border-radius: inherit; }
+.ft-blur-tabs .lg-tab {
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  min-height: 44px; padding: 0 12px; color: var(--ink); border-radius: inherit;
+}
+.ft-blur-tabs[data-icons] .lg-tab {
+  width: var(--lg-tab-width); min-width: 0; padding: 0; font-size: 12px; min-height: 50px;
+}
+.ft-blur-tabs .lg-tab-icon { display: flex; }
+.ft-blur-tabs .lg-tab-icon svg { width: 22px; height: 22px; }
 .ft-gradient-theme {
   isolation: isolate;
   --sky: #bdcff1;
@@ -961,9 +977,19 @@ html[data-renderer='lightweight'] {
 html[data-renderer='lightweight'][data-theme='dark'] {
   --ft-glass-surface: rgba(32,34,40,.92);
 }
-html[data-renderer='lightweight'] ft-tab-bar[data-scrolling] .lg-tab-bar-glass {
-  -webkit-backdrop-filter: blur(3px) saturate(1.5);
-  backdrop-filter: blur(3px) saturate(1.5);
+html[data-renderer='lightweight'] :is(.ft-blur-tabs, .ft-blur-button:not([data-variant='filled'])) {
+  background: linear-gradient(150deg, #ffffff24, transparent 52%), var(--ft-glass-surface);
+  box-shadow: inset 0 1px 1px #ffffff61, inset 0 0 0 1px #8193b342, 0 5px 16px #0e1e4417;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-renderer='lightweight'] .ft-blur-tabs .lg-tab[aria-current='page'] {
+  background: linear-gradient(155deg, #80baff52, #548fff18);
+  box-shadow: inset 0 1px 2px #ffffff57;
+  color: var(--accent-deep);
+}
+html[data-renderer='lightweight'] :is(.ft-blur-button:enabled, .ft-blur-tabs .lg-tab):active {
+  transform: scale(.97);
 }
 html[data-renderer='solid'] {
   --glass-blur: none;

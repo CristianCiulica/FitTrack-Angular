@@ -188,7 +188,7 @@ For a signed upload bundle use `npm run android:release`. Supply `FITTRACK_UPLOA
 `FITTRACK_UPLOAD_KEY_PASSWORD` through the build environment. This command rejects missing credentials.
 A direct Gradle bundle build without any signing variables produces an unsigned test artifact.
 
-Android uses Glisse for interactive Glass controls and lightweight panels for scrolling content. To compare it with Blur, use the same release build,
+Android uses CSS reflections and translucent surfaces for Glass controls without initializing Glisse. To compare it with Blur, use the same release build,
 refresh rate, screen and scroll gesture. Record a trace on the device for each mode and compare
 frame deadlines, GPU work and input latency. Repeat during an active run with the screen locked
 and verify the recovered distance, route and split times.

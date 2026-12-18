@@ -1,7 +1,8 @@
 :host {
   --dash-panel: rgba(255, 255, 255, 0.78);
   --dash-panel-solid: rgba(255, 255, 255, 0.86);
-  --dash-hero: transparent;
+  --assistant-bg: rgb(255 255 255 / .79);
+  --photo-shade: transparent;
   --dash-line: rgba(255, 255, 255, 0.65);
   --dash-blur: blur(24px);
   --dash-shadow: 0 8px 32px rgba(30, 50, 100, 0.06);
@@ -17,7 +18,8 @@
 :host-context(html[data-theme='dark']) {
   --dash-panel: #17171b;
   --dash-panel-solid: #17171b;
-  --dash-hero: #000;
+  --assistant-bg: #1c273d;
+  --photo-shade: #0b152a;
   --dash-line: #252529;
   --dash-blur: none;
   --dash-shadow: none;
@@ -47,25 +49,37 @@
   border-radius: 23px;
 }
 .dashboard-hero {
-  position: relative; isolation: isolate; overflow: hidden;
-  padding: 38px 40px;
-  background: transparent; border: none; backdrop-filter: none; -webkit-backdrop-filter: none;
-  box-shadow: none; border-radius: 28px;
-  h1 { font-size: clamp(34px, 3.2vw, 46px); font-weight: 720; letter-spacing: -.055em; line-height: 1.15; color: var(--dash-text); }
-  p { margin: 7px 0 26px; color: var(--ink-secondary); font-size: 17px; line-height: 1.5; }
+  position: relative; isolation: isolate;
+  padding: 44px 32px 26px; border-radius: 24px;
+  color: white; background: #0b152a;
+  h1, p { max-width: 52%; text-shadow: 0 1px 5px #071427; }
+  h1 { font-size: clamp(26px, 2.5vw, 34px); font-weight: 720; letter-spacing: -.045em; line-height: 1.18; }
+  p { margin: 6px 0 30px; color: #dce5f6; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+}
+.hero-photo {
+  position: absolute; inset: 0 0 0 auto; width: 62%; height: 100%; z-index: -2;
+  object-fit: cover; object-position: right 42%; border-radius: inherit;
+  mask-image: linear-gradient(90deg, transparent, black 44%);
 }
 .dashboard-hero::before {
-  display: none;
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: linear-gradient(transparent 55%, var(--photo-shade));
 }
-.planner-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.planner-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 52%; }
 .start-cta {
-  grid-column: 1 / -1; justify-self: start;
-  display: inline-flex; justify-content: center; align-items: center; gap: 10px;
-  min-height: 51px; padding: 0 29px; border-radius: 16px;
-  background: #2563EB;
-  color: #fff; font-weight: 650; font-size: 15px;
-  box-shadow: none;
+  grid-column: 1 / -1;
+  display: inline-flex; justify-content: center; align-items: center; gap: 9px;
+  min-height: 46px; padding: 0 16px; border-radius: 15px;
+  background: #245de0; color: #fff; font-weight: 650; font-size: 15px;
   &:hover { color: #fff; background: #1d4ed8; }
+  span { font-size: .78em; }
+}
+:host ::ng-deep .planner-actions ft-action .lg-button {
+  background: var(--assistant-bg); box-shadow: inset 0 1px 1px rgb(255 255 255 / .25);
+  border: 1px solid rgb(255 255 255 / .28);
+  color: var(--dash-text); padding: 4px; height: auto; min-height: 44px;
+  font-size: clamp(13px, 3.5vw, 14px); font-weight: 550; white-space: normal; border-radius: 24px;
+  &:active { opacity: .8; }
 }
 .dash-card { padding: 24px; min-width: 0; }
 .dash-card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -139,21 +153,43 @@
 .run-recovery-notice { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; padding: 12px 16px; color: var(--dash-text); strong { color: #2563EB; } }
 
 @media (max-width: 900px) {
-  .dashboard-mobile-header { display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: var(--mobile-header-top) var(--mobile-header-end) 8px var(--mobile-header-start); }
-  .dashboard-brand { font-size: 26px; font-weight: 750; letter-spacing: -.065em; span { color: #ed835e; } }
-  .dashboard-content { width: calc(100% - 32px); margin: 12px auto 0; }
-  .dashboard-hero { padding: 0; border: 0; background: transparent; overflow: visible; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
-  .dashboard-hero::before { display: none; }
-  .dashboard-hero h1 { font-size: clamp(27px, 7.6vw, 37px); }
-  .dashboard-hero p { margin: 8px 0 21px; font-size: 16px; }
-  .planner-actions { gap: 10px 8px; }
-  .start-cta { width: 100%; min-height: 54px; font-size: 17px; box-shadow: none; }
-  .activity-panel, .nutrition-card, .recent-section { padding: 19px; }
+  .dashboard-account { margin-left: auto; display: grid; place-items: center; }
+  .dashboard-account, :host ::ng-deep .dashboard-mobile-header .hamburger {
+    width: 44px; height: 44px; color: white; border-radius: 14px;
+    background: rgb(255 255 255 / .17); border: 1px solid rgb(255 255 255 / .26);
+    box-shadow: inset 0 1px 2px rgb(255 255 255 / .14);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  .dashboard-mobile-header app-menu { --ft-text-primary: white; }
+  .dashboard-mobile-header { display: flex; align-items: center; gap: 12px; padding: var(--mobile-header-top) 0 clamp(16px, 4vw, 32px); }
+  .dashboard-brand { font-size: 23px; font-weight: 750; letter-spacing: -.065em; span { color: #ed835e; } }
+  .dashboard-content { --gutter: 16px; width: auto; margin: 0 var(--gutter); }
+  .dashboard-hero {
+    margin-inline: calc(-1 * var(--gutter)); padding: 0 var(--gutter); border-radius: 0;
+    background: linear-gradient(#0b152a calc(100% - 95px), transparent);
+    h1 { max-width: 55%; font-size: clamp(19px, 4.65vw, 27px); }
+    p {
+      max-width: 49%; margin: 4px 0 12px; font-size: 14px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+  }
+  .hero-photo {
+    top: env(safe-area-inset-top); margin: auto 0;
+    width: auto; max-width: 100%; height: auto; max-height: calc(100% - env(safe-area-inset-top));
+    mask-image: linear-gradient(transparent, black 16% 57%, transparent 98%);
+  }
+  .dashboard-hero::before {
+    background: linear-gradient(90deg, #0b152a 10%, rgb(11 21 42 / .78) 44%, transparent 65%),
+                linear-gradient(transparent 52%, var(--photo-shade));
+    mask-image: linear-gradient(black calc(100% - 100px), transparent);
+  }
+  .planner-actions { max-width: none; }
+  .dash-card { padding: 16px; }
   .activity-pair { grid-template-columns: minmax(94px, 37%) minmax(0,1fr); gap: 16px; margin: 11px 0 4px; }
   .activity-values { gap: 8px; }
   .ring-measure > div { font-size: 23px; }
 }
 @media (max-width: 360px) {
-  .dashboard-content { width: calc(100% - 24px); }
+  .dashboard-content { --gutter: 12px; }
   .activity-pair { gap: 9px; }
 }

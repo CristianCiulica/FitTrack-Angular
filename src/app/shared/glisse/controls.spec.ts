@@ -21,7 +21,7 @@ class TestControls {
   pace = 1;
 }
 
-it('mounts interactive Android Glass controls using Glisse with lightweight background panels', async () => {
+it('mounts interactive Android Glass controls without loading Glisse lenses', async () => {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
@@ -42,14 +42,9 @@ it('mounts interactive Android Glass controls using Glisse with lightweight back
     expect(document.documentElement.dataset['renderer']).toBe('lightweight');
     expect(host.querySelector('.has-panel-lens')).toBeNull();
     expect(host.querySelector('[aria-current="page"]')?.textContent).toContain('Home');
-    const glass = host.querySelector('ft-tab-bar .lg-tab-bar-glass');
-    expect(glass).toBeTruthy();
-    document.dispatchEvent(new Event('scroll'));
-    expect(host.querySelector('ft-tab-bar[data-scrolling] .lg-tab-bar-glass')).toBe(glass);
-    document.dispatchEvent(new Event('scrollend'));
-    expect(host.querySelector('ft-tab-bar[data-scrolling]')).toBeNull();
-    expect(host.querySelector('ft-tab-bar .lg-tab-bar-glass')).toBe(glass);
-    const button = host.querySelector<HTMLButtonElement>('.lg-button.lg-glass')!;
+    expect(host.querySelector('.lg-glass, .lg-tab-bar-glass, canvas')).toBeNull();
+    expect(host.querySelector('.ft-blur-tabs')).toBeTruthy();
+    const button = host.querySelector<HTMLButtonElement>('.ft-blur-button')!;
     expect(button.textContent).toContain('Save workout');
     button.click();
     expect(component.componentInstance.clicks).toBe(1);
