@@ -42,7 +42,7 @@
         "
         (click)="select(day.key)"
       >
-        <small>{{ day.label }}</small
+        <small>{{ shortWeekdays() ? (day.date | date: 'EEE') : day.label }}</small
         ><b>{{ day.date.getDate() }}</b>
         @if (markedDates().has(day.key)) {
           <i aria-hidden="true"></i>

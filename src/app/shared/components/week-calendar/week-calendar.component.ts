@@ -12,6 +12,7 @@ const month = new Intl.DateTimeFormat('en', { month: 'long' });
   styleUrl: './week-calendar.component.scss',
 })
 export class WeekCalendarComponent {
+  readonly shortWeekdays = input(false);
   readonly selected = input.required<string>();
   readonly today = input(localDateKey());
   readonly label = input('Activity calendar');

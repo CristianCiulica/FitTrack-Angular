@@ -13,7 +13,7 @@
         </a>
       </header>
 
-      <ft-week-calendar class="dashboard-week" [selected]="selectedDateKey()" [markedDates]="activityDates()"
+      <ft-week-calendar class="dashboard-week" [shortWeekdays]="true" [selected]="selectedDateKey()" [markedDates]="activityDates()"
         (selectedChange)="selectCalendarDate($event)" />
 
       <div class="planner-actions">
