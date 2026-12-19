@@ -2,6 +2,13 @@ name: Device checks
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/device-checks.yml'
+      - 'android/**'
+      - 'ios/**'
+      - 'scripts/visual/**'
 
 permissions:
   contents: read
