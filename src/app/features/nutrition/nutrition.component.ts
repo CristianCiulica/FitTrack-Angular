@@ -243,7 +243,7 @@ export class NutritionComponent {
   name = '';
   query = '';
   copiedDate = moveDate(this.today, -1);
-  copiedMeal: Meal = 'breakfast';
+  copiedMeal: Meal | 'day' = 'breakfast';
   recipe = signal<Recipe>(this.emptyRecipe());
   recipeUrl = '';
   recipeNotes: string[] = [];
@@ -750,9 +750,9 @@ export class NutritionComponent {
     if (removed && this.editId === id && this.alive) this.close();
   }
 
-  private async transferItems(items: Portion[], key: string) {
+  private async transferItems(items: (Portion & {meal?: Meal})[], key: string, preserveMeals = false) {
     if (!items.length || items.length > 100) {
-      this.editorError.set('Choose a meal with between 1 and 100 foods.');
+      this.editorError.set('Choose between 1 and 100 foods.');
       return;
     }
     const transferKey = `${this.date()}:${this.activeMeal()}:${key}`;
@@ -760,11 +760,11 @@ export class NutritionComponent {
       this.transfer = {
         key: transferKey,
         records: items.map(
-          ({ food, amount }): FoodEntry => ({
+          ({ food, amount, meal }): FoodEntry => ({
             id: crypto.randomUUID(),
             kind: 'entry',
             date: this.date(),
-            meal: this.activeMeal(),
+            meal: preserveMeals && meal ? meal : this.activeMeal(),
             food,
             amount,
           }),
@@ -796,7 +796,7 @@ export class NutritionComponent {
       if (!this.alive) return;
       entries = data.records.filter(
         (row): row is FoodEntry =>
-          row.kind === 'entry' && row.date === sourceDate && row.meal === sourceMeal,
+          row.kind === 'entry' && row.date === sourceDate && (sourceMeal === 'day' || row.meal === sourceMeal),
       );
     } catch {
       this.editorError.set('Could not read that day. Try again.');
@@ -804,7 +804,11 @@ export class NutritionComponent {
     } finally {
       this.busy.set(false);
     }
-    await this.transferItems(entries, `${sourceDate}:${sourceMeal}`);
+    if (!entries.length) {
+      this.editorError.set('No foods logged for that selection.');
+      return;
+    }
+    await this.transferItems(entries, `${sourceDate}:${sourceMeal}`, sourceMeal === 'day');
   }
 
   async saveMeal() {

@@ -159,3 +159,19 @@ it('keeps accepted portions visible if the following diary request fails', async
   await diary.load(diary.today);
   expect(api.put).toHaveBeenCalledOnce();
 });
+
+it('copies a day with fresh IDs and keeps each food in its original meal', async () => {
+  const { diary, api } = await fixture();
+  await diary.load(diary.today);
+  diary.copiedDate = '2020-01-02';
+  diary.copiedMeal = 'day';
+  const records = ['breakfast', 'dinner'].map((meal, i) => ({
+    kind: 'entry', date: diary.copiedDate, food, amount: 100 + i, meal, id: String(i),
+  }));
+  Object.assign(api, { getOnce: () => of({ records }) });
+  await diary.copyMeal();
+  const saved = api.put.mock.calls.at(-1)![1];
+  expect(saved).toMatchObject(records.map(({ meal, amount }) => ({ meal, amount, date: diary.today })));
+  expect(new Set(saved.map(row => row.id)).size).toBe(2);
+  expect(saved.some(row => ['0', '1'].includes(row.id))).toBe(false);
+});

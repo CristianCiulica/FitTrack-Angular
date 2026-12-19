@@ -316,3 +316,15 @@ details[open] summary svg {
     }
   }
 }
+
+.trend {
+  margin: 0 20px 16px;
+  font-size: 13px;
+  figcaption, p { color: var(--ink-secondary); }
+  svg { display: block; width: 100%; margin: 8px 0; color: var(--accent); }
+  polyline { stroke: currentColor; stroke-width: 2; fill: none; stroke-linejoin: round; }
+  circle { fill: currentColor; }
+  div { display: flex; justify-content: space-between; }
+  p { margin: 12px 0 0; line-height: 1.5; }
+}
+.muscle-groups button small { display: block; }

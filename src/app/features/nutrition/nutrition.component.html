@@ -347,7 +347,7 @@
             Recipe
           }
           @case ('copy') {
-            Copy a meal
+            Copy food entries
           }
           @case ('save-meal') {
             Save a meal
@@ -764,14 +764,15 @@
           >Copy from
           <input
             type="date"
-            [(ngModel)]="copiedDate"
+            [disabled]="busy()" [(ngModel)]="copiedDate"
             min="1900-01-01"
             [max]="moveDateForTemplate(date(), -1)"
           />
         </label>
         <label class="field"
           >Source meal
-          <select [(ngModel)]="copiedMeal">
+          <select [(ngModel)]="copiedMeal" [disabled]="busy()">
+            <option value="day">Entire day</option>
             @for (meal of meals; track meal.id) {
               <option [value]="meal.id">{{ meal.name }}</option>
             }
@@ -783,8 +784,11 @@
           [disabled]="busy() || !copiedDate || copiedDate >= date()"
           (click)="copyMeal()"
         >
-          Copy foods
+          {{ copiedMeal === 'day' ? 'Copy entire day' : 'Copy foods' }}
         </button>
+        @if (copiedMeal === 'day') {
+          <p class="status">Adds all portions to {{ date() | date:'MMM d' }} under their original meals. Existing entries stay in place.</p>
+        }
       }
       @case ('save-meal') {
         <label class="field">Meal name <input [(ngModel)]="name" maxlength="160" /></label>

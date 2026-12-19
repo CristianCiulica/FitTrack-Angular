@@ -31,7 +31,9 @@
             ><strong>{{ group.name }}</strong
             ><small
               >{{ group.count }} {{ group.count === 1 ? 'exercise' : 'exercises' }}</small
-            ></span
+            >
+              <small>Last trained · {{ lastTrained().get(group.name) | date:'MMM d' }}</small>
+            </span
           ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5" /></svg>
         </button>
       }
@@ -116,6 +118,23 @@
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" /></svg>
           </summary>
           @if (expanded().has(record.key)) {
+            @if (trends().get(record.key); as trend) {
+              @if (trend.points.length > 1) {
+                <figure class="trend">
+                  <figcaption>Best set · last {{ trend.points.length }} sessions</figcaption>
+                  <svg viewBox="0 0 300 78" role="img" [attr.aria-label]="record.name + ' trend in ' + trend.unit">
+                    <polyline [attr.points]="trend.line"/>
+                    @for (point of trend.points; track $index) {
+                      <circle [attr.cx]="point.x" [attr.cy]="point.y" r="3.5">
+                        <title>{{ point.date }} · {{ point.value }} {{ trend.unit }}</title>
+                      </circle>
+                    }
+                  </svg>
+                  <div><span>{{ trend.points[0].value }} {{ trend.unit }}</span><strong>{{ trend.points.at(-1)?.value }} {{ trend.unit }}</strong></div>
+                  <p>Next session · {{ trend.suggestion }}</p>
+                </figure>
+              }
+            }
             <div class="record-history">
               @for (session of record.sessions.slice().reverse(); track $index) {
                 <div>

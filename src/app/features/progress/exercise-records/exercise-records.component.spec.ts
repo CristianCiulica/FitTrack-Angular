@@ -30,6 +30,17 @@ describe('Exercise muscle group selection', () => {
     });
     component = TestBed.runInInjectionContext(() => new ExerciseRecordsComponent());
   });
+  it('charts a flat training history in chronological order', () => {
+    workouts.update(([first]) => [{ ...first, date: '2026-10-04' }, first]);
+    component.chooseGroup('Chest');
+    const key = component.filtered()[0].key;
+    component.toggleHistory(key, true);
+    const trend = component.trends().get(key)!;
+    expect(trend.points.map(point => point.value)).toEqual([40, 40]);
+    expect(trend.line).not.toMatch(/NaN|Infinity/);
+    expect(trend.unit).toBe('kg');
+    expect(component.lastTrained().get('Chest')).toBe('2026-10-04');
+  });
   it('starts with only recorded muscle groups and no endless list of exercises', () => {
     expect(component.groups()).toEqual([
       { name: 'Chest', count: 1 },
