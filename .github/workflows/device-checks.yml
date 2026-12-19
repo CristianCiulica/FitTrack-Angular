@@ -93,10 +93,17 @@ jobs:
         run: |
           bash gradlew :app:testDebugUnitTest :app:assembleDebug
           if [ -s app/google-services.json ]; then bash gradlew :app:bundleRelease; fi
+      - name: Enable hardware acceleration for the emulator runner
+        if: matrix.platform == 'android'
+        run: |
+          test -c /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
       - name: Run Android WebView smoke test
         if: matrix.platform == 'android'
         uses: reactivecircus/android-emulator-runner@v2
         with:
+          disable-linux-hw-accel: false
           api-level: 35
           arch: x86_64
           target: google_apis
