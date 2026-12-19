@@ -2,7 +2,27 @@
 
 Evaluare locală din 17 decembrie 2026. Recomand o versiune de test internă. Publicarea generală rămâne condiționată de verificările P0. Marchează fiecare verificare cu versiunea, dispozitivul sau mediul, data și rezultatul. Comenzile de reproducere sunt în [README](../README.md#verification).
 
-## Dovezi din versiunea locală
+## Actualizare din 19 decembrie 2026
+
+- Web. Build de producție și 290 de teste în 61 de fișiere. Auditul npm cu `--omit=dev` a raportat zero probleme după actualizarea dependențelor. Verifică separat utilitarele de dezvoltare.
+- API. Build și 32 de teste trecute, inclusiv agregarea evenimentelor pe minut. Auditul a rămas cu 11 rezultate (2 critice, 1 ridicat și 8 moderate). Revizuiește migrarea MongoDB/Mongoose, Zod și lanțul de dependențe uuid înainte de lansarea generală.
+- Verifică în logurile Render mesajul `[api-minute]` după instalarea versiunii. Contoarele sunt locale fiecărui proces. Configurează alerte externe pentru indisponibilitate, răspunsuri 5xx, cereri de peste două secunde și limitări repetate. Oprirea procesului poate pierde ultimul interval.
+- Android CI rulează fără OAuth doar în debug. În acest caz testul de pornire nu verifică Google Sign-In, iar bundle-ul de release este omis. Configurează secretul ANDROID_GOOGLE_SERVICES_JSON pentru build-ul complet.
+- Verifică pe un cont de test copierea unei zile cu două mese, apoi redeschide jurnalul pe alt dispozitiv. Confirmă că porțiile deja existente rămân intacte și că fiecare porție apare o singură dată. Compară graficul din Progress cu ultimele 12 sesiuni în kg și lb.
+
+### Încărcare locală înainte de actualizarea dependențelor
+
+MongoDB local, identități simulate, fără autentificare Firebase reală. Toate cele trei rulări au avut zero erori și zero reîncercări.
+
+| Scenariu | Operații | p95 | Vârf simultan |
+| --- | ---: | ---: | ---: |
+| Trafic mixt pe conexiuni deschise, 1.000 de scrieri | 5.000 | 1.375 ms | 5.000 |
+| Citirea jurnalului Nutrition | 5.000 | 1.023 ms | 5.000 |
+| 5.000 de utilizatori, o operație la 12 s timp de 60 s | 25.000 | 3 ms | 15 |
+
+Aceste măsurători nu certifică infrastructura de producție. Repetă pe staging după actualizare.
+
+## Dovezi din versiunea locală din 17 decembrie
 
 | Zonă | Rezultat | Limita verificării |
 | --- | --- | --- |

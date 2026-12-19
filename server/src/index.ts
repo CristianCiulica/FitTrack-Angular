@@ -1,3 +1,4 @@
+import { apiMetrics } from './middleware/metrics';
 import { webHeaders } from './middleware/web-headers';
 import mongoose from 'mongoose';
 import express from 'express';
@@ -58,6 +59,13 @@ async function main() {
 
   if (!isProduction) {
     app.use(morgan('dev'));
+  } else {
+    const metrics = apiMetrics();
+    app.use('/api', metrics.observe);
+    setInterval(() => {
+      const minute = metrics.flush();
+      if (minute.requests) console.info('[api-minute]', JSON.stringify(minute));
+    }, 60_000).unref();
   }
 
   let draining = false;
@@ -133,6 +141,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('[fatal]', err);
+  console.error('[fatal]', isProduction ? 'Server startup failed' : err);
   process.exit(1);
 });
