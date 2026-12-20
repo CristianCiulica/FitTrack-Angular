@@ -2,6 +2,16 @@
 
 Evaluare locală din 17 decembrie 2026. Recomand o versiune de test internă. Publicarea generală rămâne condiționată de verificările P0. Marchează fiecare verificare cu versiunea, dispozitivul sau mediul, data și rezultatul. Comenzile de reproducere sunt în [README](../README.md#verification).
 
+## Actualizare din 20 decembrie 2026
+
+- Web. Build de producție și 294 de teste în 62 de fișiere. Verifică dacă scurtăturile deschid Workouts și Nutrition pe un cont autentificat și păstrează protecția rutelor la delogare.
+- API. După migrarea la Firebase Admin 14, Mongoose 9 și Zod 4 au trecut 32 de teste. Auditul pachetelor de server a raportat zero probleme. Auditul complet al uneltelor web, inclusiv de dezvoltare, a raportat 21 de rezultate, dintre care unul critic. Urmărește separat tar, sharp și dependențele Angular CLI. Nu folosi actualizare forțată pe produsul publicat.
+- MongoDB local cu identități simulate. Testele au verificat scrierea, retrimiterea, citirea, ștergerea și izolarea jurnalelor. Testele de sarcină au avut zero erori. p95 a fost 1.039 ms la 5.000 de cereri simultane mixte și 740 ms la 5.000 de citiri Nutrition. La 25.000 de operații în 60 s au fost 417 cereri/s, p95 de 3 ms, vârf de 19 cereri simultane. Repetă pe staging cu autentificare reală înainte de lansarea la scară.
+- Android. Build local debug și AAB nesemnat, 10 teste Java. Verifică pe Android 14+ accesul la pași din Health Connect și declarația de utilizare în Play Console. Pe versiuni mai vechi, controlul de citire trebuie să lipsească. Verifică adăugarea widgetului, ambele acțiuni și deschiderea cu aplicația oprită sau în fundal.
+- iOS. Activează HealthKit în profilul de distribuție pentru com.fittrack.app și pregătește semnarea extensiei com.fittrack.app.QuickActions. Testează widgetul mediu pe iOS 17+, ambele linkuri și revenirea din fundal.
+- Confidențialitate. Citirea pașilor are loc doar la apăsare. Testează permisiune respinsă, revocată, lipsă de date și zero real. Verifică să nu se dubleze totalurile și să nu apară datele dispozitivului în API, analytics, stocare persistentă sau pe widget.
+- Progress. În Exercises verifică săptămâna la trecerea dintre luni, două ședințe în aceeași zi, seturile fără greutăți și opțiunile de recuperare. Tired și Sore ascund sugestiile de progresie. Selecția nu se sincronizează.
+
 ## Actualizare din 19 decembrie 2026
 
 [Descrieri și instrucțiuni de evaluare pentru magazine](store-listing.md)
