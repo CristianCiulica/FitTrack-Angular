@@ -752,7 +752,8 @@ export class NutritionComponent {
   private calorieFrame = 0;
   readonly animatedMeal = signal<{meal: FoodEntry['meal']; kcal: number} | null>(null);
   private animateEntry(entry: FoodEntry, previous: number, mealBefore: number) {
-    if (!this.alive || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!this.alive || !window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches ||
+        typeof Element.prototype.animate !== 'function') return;
     cancelAnimationFrame(this.calorieFrame);
     const start = performance.now();
     const total = this.totals().values.kcal;
