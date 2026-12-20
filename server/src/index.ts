@@ -1,3 +1,4 @@
+import { BodyMeasurement } from './models/body-measurement.model';
 import { apiMetrics } from './middleware/metrics';
 import { webHeaders } from './middleware/web-headers';
 import mongoose from 'mongoose';
@@ -36,6 +37,7 @@ async function main() {
     RunningSession.createIndexes(),
     AccountDeletion.createIndexes(),
     WeightEntry.createIndexes(),
+    BodyMeasurement.createIndexes(),
     UserProfile.createIndexes(),
   ]);
   resumeAccountDeletions();

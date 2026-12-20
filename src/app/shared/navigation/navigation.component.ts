@@ -49,7 +49,8 @@ export class NavigationComponent {
     return !url.startsWith('/dashboard') && !url.startsWith('/running');
   });
   readonly secondary = [
-    ['/account', 'Profile', 'user'], ['/weight', 'Weight', 'ft:weight'], ['/settings', 'Settings', 'setting'],
+    ['/account', 'Profile', 'user'], ['/weight', 'Weight', 'ft:weight'],
+    ['/measurements', 'Measurements', 'ft:measure'], ['/settings', 'Settings', 'setting'],
     ['/nutrition-goals', 'Nutrition goals', 'ft:nutrition'],
   ];
   constructor() {

@@ -25,12 +25,16 @@ const records = [{
   kind: 'entry', date: localDateKey(), id:'demo-food', meal:'breakfast', amount:250,
   food:{name:'Greek yogurt with berries',basis:'g',origin:'manual',values:{kcal:96,protein:7,carbs:8,fat:4}},
 }];
-const get = () => of({ profile: location.pathname === '/onboarding' ? {displayName:'Alex'} : profile,
+const get = (path?: string) => path === '/me/measurements' ? of({entries:[
+  {date:'2025-01-21',revision:1,cm:{waist:80.5,leftArm:31}},
+  {date:'2025-01-01',revision:1,cm:{waist:81}},
+]}) : of({ profile: location.pathname === '/onboarding' ? {displayName:'Alex'} : profile,
   workouts, entries: [], sessions: [], records });
 const guest = location.pathname.startsWith('/auth/');
 appConfig.providers.push(
   { provide: Auth, useValue: { currentUser: guest ? null : user } },
   { provide: AuthService, useValue: { currentUser: signal(guest ? null : user), currentUserId: user.uid, isLoggedIn$: of(!guest) } },
-  { provide: ApiService, useValue: { get, getOnce: get, patch: get, post: get, put: get, delete: get } },
+  { provide: ApiService, useValue: { get, getOnce: get, patch: get, post: get, put: (path: string, data: object) => path.startsWith('/me/measurements/')
+    ? of({entry:{...data,date:path.split('/').pop(),revision:1}}) : get(), delete: get } },
 );
 bootstrapApplication(App, appConfig).catch(console.error);

@@ -15,6 +15,7 @@ const routes = [
   'account',
   'settings',
   'weight',
+  'measurements',
   'nutrition-goals',
   'running',
 ];
@@ -99,6 +100,17 @@ try {
           assert.equal(layout.lenses, 0);
           if (path === 'dashboard') await page.waitForSelector('ft-tab-bar .ft-blur-tabs');
           assert.equal(await page.evaluate(() => document.querySelectorAll('.lg-tab-bar-glass, .lg-glass').length), 0);
+        }
+        if (path === 'measurements') {
+          await page.waitForSelector('.measure-page .plot');
+          await page.locator('.toolbar .primary').click();
+          await page.waitForSelector('dialog[open] #measure-waist');
+          assert.ok(await page.$eval('dialog[open]', dialog => dialog.scrollWidth <= dialog.clientWidth + 1));
+          await page.type('#measure-waist', '79,5');
+          await page.locator('dialog[open] footer .primary').click();
+          await page.waitForFunction(() => document.querySelector('.measure-page .value strong')?.textContent.includes('79.5'));
+          await page.locator('.toolbar .segments button:last-child').click();
+          await page.waitForFunction(() => document.querySelector('.measure-page .value strong')?.textContent.includes('31.3'));
         }
         if (path === 'start-workout') {
           const field = '.library-heading input[type="search"]';

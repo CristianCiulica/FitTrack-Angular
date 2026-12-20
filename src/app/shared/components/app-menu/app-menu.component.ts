@@ -54,6 +54,11 @@ export class AppMenuComponent {
       path: '/weight',
     },
     {
+      label: 'Measurements',
+      icon: 'ft:measure',
+      path: '/measurements',
+    },
+    {
       label: 'Profile',
       icon: 'ft:profile',
       path: '/account',

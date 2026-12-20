@@ -1,3 +1,5 @@
+import measurements from './measurements.routes';
+import { BodyMeasurement } from '../models/body-measurement.model';
 import { Router } from 'express';
 import { z } from 'zod';
 import { UserProfile } from '../models/user-profile.model';
@@ -10,6 +12,7 @@ import { WeightEntry } from '../models/weight-entry.model';
 import { weightDateSchema, weightBodySchema } from '../validation/weight-entry';
 
 const router = Router();
+router.use('/measurements', measurements);
 
 const updateProfileSchema = z.object({
   featuredBadgeIds: z
@@ -137,13 +140,14 @@ router.get('/export', strictLimiter, async (req, res, next) => {
   try {
     const user = req.user!;
 
-    const [profile, workouts, runningSessions, nutrition, weightEntries] = await Promise.all([
+    const [profile, workouts, runningSessions, nutrition, bodyMeasurements, weightEntries] = await Promise.all([
       UserProfile.findOne({ uid: user.uid }).select('-following').lean(),
       (await import('../models/workout.model')).Workout.find({ userId: user.uid }).lean(),
       (await import('../models/running-session.model')).RunningSession.find({
         userId: user.uid,
       }).lean(),
       NutritionRecord.find({ userId: user.uid }).select('data -_id').lean(),
+      BodyMeasurement.find({ userId: user.uid }).sort({ date: 1 }).select('date cm -_id').lean(),
       WeightEntry.find({ userId: user.uid }).sort({ date: 1 }).select('date weightKg -_id').lean(),
     ]);
 
@@ -158,6 +162,7 @@ router.get('/export', strictLimiter, async (req, res, next) => {
       workouts,
       runningSessions,
       weightEntries,
+      bodyMeasurements,
       nutrition: nutrition.map(row => row.data),
     });
   } catch (error) {

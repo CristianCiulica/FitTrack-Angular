@@ -569,3 +569,16 @@ fieldset {
   .profile-page { max-width: 1040px; grid-template-columns: 2fr 3fr; align-items: start; gap: 24px; }
   .page-heading { grid-column: 1/-1; }
 }
+.measurement-link {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:58px;
+  padding:12px 18px;
+  border-radius:18px;
+  background:var(--ft-glass-surface-strong, var(--surface-strong));
+  color:var(--ink);
+  font-weight:600;
+  span { color:var(--accent); font-size:20px; }
+  span:last-child { margin-left:auto; }
+}
