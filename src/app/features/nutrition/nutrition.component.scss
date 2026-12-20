@@ -1183,8 +1183,8 @@ dialog.meal-photo {
   color:#111524;
   .dialog-head {padding:clamp(20px,4dvh,34px) var(--meal-pad) 0;align-items:center}
   .dialog-head::before {background:var(--meal-handle);width:40px;height:5px}
-  .dialog-head h2 {margin:0;color:inherit;font-size:clamp(26px,7.8vw,31px);font-weight:750;letter-spacing:-.04em}
-  .dialog-head .icon-button {border:none;color:inherit;font:400 27px/1 system-ui;width:44px;height:44px;padding:0;margin-right:-10px}
+  .dialog-head h2 {margin:0;color:inherit;font-size:clamp(26px,8vw,32px);font-weight:750;letter-spacing:-.026em}
+  .dialog-head .icon-button {border:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:inherit;font:400 27px/1 system-ui;width:44px;height:44px;padding:0;margin-right:-10px}
   .dialog-body {padding:0;flex:1 0 auto}
   .notice {padding:6px var(--meal-pad)}
 }
