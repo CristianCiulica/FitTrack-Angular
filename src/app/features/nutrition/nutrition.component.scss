@@ -1154,3 +1154,16 @@ dialog.scanner-open {
 @media (max-width: 360px) {
   .dashboard-week, .nutrition-shell { width: calc(100% - 24px); }
 }
+.photo-shortcut {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:46px;
+  width:100%;
+  border:1px solid var(--hairline);
+  border-radius:14px;
+  gap:8px;
+  background:var(--sheet-active);
+  color:var(--sheet-accent);
+  font-weight:600;
+}

@@ -31,7 +31,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>FitTrack uses the camera to scan food barcodes in your nutrition diary.</string>
+	<string>FitTrack uses the camera to scan food barcodes or photograph a meal for a nutrition estimate.</string>
 	<key>UIBackgroundModes</key>
 	<array><string>location</string></array>
 	<key>NSLocationWhenInUseUsageDescription</key>

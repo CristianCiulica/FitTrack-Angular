@@ -337,6 +337,7 @@
                   : 'Find ingredient'
             }}
           }
+          @case ('photo') { Meal photo }
           @case ('portion') {
             {{ editId ? 'Edit food' : 'Add portion' }}
           }
@@ -354,8 +355,8 @@
           }
         }
       </h2>
-      @if (pane() === 'find' && !scanning() && ingredientIndex === null) {
-        <select aria-label="Meal" id="food-meal" [ngModel]="activeMeal()" (ngModelChange)="setMeal($event)">
+      @if ((pane() === 'find' || pane() === 'photo') && !scanning() && ingredientIndex === null) {
+        <select aria-label="Meal" id="food-meal" [disabled]="busy()" [ngModel]="activeMeal()" (ngModelChange)="setMeal($event)">
           @for (meal of meals; track meal.id) { <option [value]="meal.id">{{ meal.name }}</option> }
         </select>
       }
@@ -405,6 +406,9 @@
       </div>
     </div>
     @switch (pane()) {
+      @case ('photo') {
+        <app-plate-review [saving]="busy()" (confirmed)="savePlate($event)" />
+      }
       @case ('find') {
         <div class="find-panel" [hidden]="scanning()">
           <form class="inline-fields find-search" (ngSubmit)="search()">
@@ -427,6 +431,15 @@
             </label>
             <button class="primary" type="submit">Find</button>
           </form>
+          @if (photoEnabled() && ingredientIndex === null) {
+            <button type="button" class="photo-shortcut" (click)="openPhoto()">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M3 8a2 2 0 0 1 2-2h3l2-3h4l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              Estimate from photo
+            </button>
+          }
           <div class="food-shortcuts">
             @if (ingredientIndex === null) {
               <button type="button" (click)="quickAdd()"><b aria-hidden="true">＋</b>Quick calories</button>

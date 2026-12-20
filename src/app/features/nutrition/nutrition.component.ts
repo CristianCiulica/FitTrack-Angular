@@ -1,3 +1,4 @@
+import { PlateReviewComponent, PlateRow } from './plate-review.component';
 import { MacroSummaryComponent } from './macro-summary.component';
 import { Auth } from '@angular/fire/auth';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -69,6 +70,7 @@ function networkFailure(error: unknown) {
   selector: 'app-nutrition',
   imports: [
     AppMenuComponent,
+    PlateReviewComponent,
     MacroSummaryComponent,
     WeekCalendarComponent,
     DatePipe,
@@ -186,7 +188,8 @@ export class NutritionComponent {
   );
   readonly suggestion = signal<number | null>(null);
 
-  readonly pane = signal<'find' | 'portion' | 'library' | 'recipe' | 'copy' | 'save-meal'>('find');
+  readonly photoEnabled = signal(false);
+  readonly pane = signal<'photo' | 'find' | 'portion' | 'library' | 'recipe' | 'copy' | 'save-meal'>('find');
   readonly activeMeal = signal<Meal>('breakfast');
   readonly cameraDenied = signal(false);
   readonly scanning = signal(false);
@@ -293,6 +296,7 @@ export class NutritionComponent {
     this.date.set(date);
     this.error.set('');
     this.loaded.set(false);
+    this.photoEnabled.set(false);
     this.suggestion.set(null);
     const weekday = new Date(date + 'T12:00:00Z').getUTCDay();
     const weekEnd = moveDate(date, (7 - weekday) % 7);
@@ -308,14 +312,16 @@ export class NutritionComponent {
         try { await this.flushPending(); } finally { this.busy.set(false); }
         if (!this.currentOwner() || version !== this.loadVersion) return;
       }
-      const { records } = await firstValueFrom(
+      const { records, photoEnabled } = await firstValueFrom(
         this.api
           .get<{
+            photoEnabled?: boolean;
             records: NutritionRecord[];
           }>(fromApi, { params: { from, to }, timeout: diaryTimeout })
           .pipe(timeout(diaryTimeout), takeUntilDestroyed(this.destroy)),
       );
       if (!this.currentOwner() || version !== this.loadVersion) return;
+      this.photoEnabled.set(photoEnabled === true);
       this.windowRange = {from, to};
       this.records.set(records);
       this.remember();
@@ -398,12 +404,28 @@ export class NutritionComponent {
   }
   editorClosed() {
     if (this.dialog().nativeElement.open) return;
+    if (this.pane() === 'photo') this.pane.set('find');
     this.stopCamera();
     this.invalidateCatalog();
   }
 
   setMeal(meal: Meal) {
     this.activeMeal.set(meal);
+  }
+
+  openPhoto() {
+    this.invalidateCatalog();
+    this.editorError.set('');
+    this.pane.set('photo');
+    this.dialog().nativeElement.scrollTop = 0;
+  }
+
+  async savePlate(rows: PlateRow[]) {
+    if (!rows.length || !this.photoEnabled() || this.busy()) return;
+    const entries: FoodEntry[] = rows.map(row => ({
+      ...row, kind: 'entry', meal: this.activeMeal(), date: this.date(),
+    }));
+    if (await this.write(entries)) this.close();
   }
 
   quickAdd() {

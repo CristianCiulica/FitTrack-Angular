@@ -1,0 +1,16 @@
+:host {display:block; min-width:0;}
+fieldset {display:grid; gap:12px; min-width:0; border:0; padding:0; margin:0;}
+img {width:100%; height:clamp(110px,22dvh,230px); object-fit:contain; background:var(--hairline);border-radius:16px;}
+p, label, .total span {font-size:14px; line-height:1.45; color:var(--ink-secondary); margin:0;}
+button, input {font:inherit; font-size:16px; border-radius:12px; padding:8px; min-height:44px; color:var(--ink); background:var(--surface-strong); border:1px solid var(--hairline);}
+button, summary {cursor:pointer;}
+button:disabled,fieldset:disabled {opacity:.65;}
+.primary {background:#2357cb;color:white;font-weight:600;}
+h3 {color:inherit;margin:0;}
+input:not([hidden]) {display:block; width:100%; min-width:0; box-sizing:border-box; margin-top:4px;}
+.item {display:grid;grid-template-columns:minmax(0,1fr) 74px 44px;align-items:end;gap:8px;padding-top:12px;border-top:1px solid var(--hairline);}
+details {grid-column:1/-1;}
+summary {color:var(--accent-deep);padding:10px 0;}
+.nutrients {display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));}
+.total {display:grid;gap:4px;}
+.total strong {font-size:24px;}

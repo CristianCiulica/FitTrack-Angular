@@ -1,3 +1,4 @@
+import { dailyLimit, estimatePlate, photoInput, reserveAnalysis } from '../services/plate-analysis';
 import { Router } from 'express';
 import { z } from 'zod';
 import { NutritionRecord } from '../models/nutrition-record.model';
@@ -37,7 +38,7 @@ router.get('/', async (req, res, next) => {
       .sort({ _id: 1 })
       .select('data -_id')
       .lean();
-    res.json({ records: rows.map((row) => row.data) });
+    res.json({ records: rows.map((row) => row.data), photoEnabled: dailyLimit() > 0 || undefined });
   } catch (error) {
     next(error);
   }
@@ -87,6 +88,26 @@ router.get('/catalog', catalogSearchLimit, async (req, res, next) => {
     res.json({ foods: await findFoods(query, false) });
   } catch (error) {
     next(error);
+  }
+});
+
+router.post('/plate', rateLimit({
+  windowMs: 86400000, limit: 5, keyGenerator: req => req.user!.uid,
+}), async (req, res, next) => {
+  const limit = dailyLimit();
+  if (!limit) { res.status(503).json({error:'Photo estimates are off.'}); return; }
+  const input = photoInput.safeParse(req.body);
+  if (!input.success) { res.status(400).json({error:'Choose a smaller JPEG.'}); return; }
+  try {
+    if (!await reserveAnalysis(limit)) {
+      res.status(429).json({error:'Daily photo budget reached.'});
+      return;
+    }
+  } catch (error) { next(error); return; }
+  try {
+    res.json(await estimatePlate(input.data));
+  } catch {
+    res.status(502).json({error:'Photo estimate unavailable.'});
   }
 });
 

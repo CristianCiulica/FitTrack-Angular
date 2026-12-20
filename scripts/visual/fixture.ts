@@ -29,12 +29,14 @@ const get = (path?: string) => path === '/me/measurements' ? of({entries:[
   {date:'2025-01-21',revision:1,cm:{waist:80.5,leftArm:31}},
   {date:'2025-01-01',revision:1,cm:{waist:81}},
 ]}) : of({ profile: location.pathname === '/onboarding' ? {displayName:'Alex'} : profile,
-  workouts, entries: [], sessions: [], records });
+  workouts, entries: [], sessions: [], records, photoEnabled: true });
 const guest = location.pathname.startsWith('/auth/');
 appConfig.providers.push(
   { provide: Auth, useValue: { currentUser: guest ? null : user } },
   { provide: AuthService, useValue: { currentUser: signal(guest ? null : user), currentUserId: user.uid, isLoggedIn$: of(!guest) } },
-  { provide: ApiService, useValue: { get, getOnce: get, patch: get, post: get, put: (path: string, data: object) => path.startsWith('/me/measurements/')
+  { provide: ApiService, useValue: { get, getOnce: get, patch: get, post: (path: string) => path === '/nutrition/plate'
+    ? of({ items: [{name:'Rice', grams:100, kcal:130, protein:3, carbs:28, fat:1}], uncertainty:'Check portion size.' })
+    : get(), put: (path: string, data: object) => path.startsWith('/me/measurements/')
     ? of({entry:{...data,date:path.split('/').pop(),revision:1}}) : get(), delete: get } },
 );
 bootstrapApplication(App, appConfig).catch(console.error);

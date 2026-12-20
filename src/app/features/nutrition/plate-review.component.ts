@@ -1,0 +1,101 @@
+import { Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { DecimalPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ApiService } from '../../core/services/api.service';
+import { FoodEntry, nutrientKeys, Nutrients } from '../../core/models/nutrition.model';
+import { summarize } from './nutrition-math';
+
+type Item = {name:string; grams:number; id:string} & Record<keyof Nutrients,number>;
+type Estimate = {items:Omit<Item,'id'>[];uncertainty:string};
+export type PlateRow = Pick<FoodEntry,'id'|'amount'|'food'>;
+
+export function portions(items:Item[]):PlateRow[] {
+  return items.map(({id,name,grams,kcal,protein,carbs,fat}) => ({
+    id, amount:grams,
+    food:{name:name.trim(),origin:'manual',basis:'g',brand:'Photo estimate',values:{kcal,protein,carbs,fat}},
+  }));
+}
+
+async function preparePhoto(file:File) {
+  if (!file.type.startsWith('image/') || file.type.includes('svg') || file.size > 16*1024*1024)
+    throw new Error('Unsupported photo');
+  const source = new Image();
+  const url = URL.createObjectURL(file);
+  try {
+    source.src = url;
+    await source.decode();
+    const scale = Math.min(1,768/Math.max(source.naturalWidth,source.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(source.naturalWidth*scale);
+    canvas.height = Math.round(source.naturalHeight*scale);
+    const context = canvas.getContext('2d');
+    if (!context || !canvas.width || !canvas.height) throw new Error('Invalid image');
+    context.drawImage(source,0,0,canvas.width,canvas.height);
+    // Only the rendered pixels are sent, never the original or its EXIF metadata.
+    return canvas.toDataURL('image/jpeg',.78);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+@Component({
+  selector:'app-plate-review',
+  imports:[FormsModule,DecimalPipe],
+  templateUrl:'./plate-review.component.html',
+  styleUrl:'./plate-review.component.scss',
+})
+export class PlateReviewComponent {
+  private readonly api = inject(ApiService);
+  private readonly destroy = inject(DestroyRef);
+  readonly saving = input(false);
+  readonly confirmed = output<PlateRow[]>();
+  readonly image = signal('');
+  readonly status = signal('');
+  readonly loading = signal(false);
+  readonly items = signal<Item[]>([]);
+  readonly note = signal('');
+  readonly keys = nutrientKeys;
+  readonly totals = computed(() => summarize(portions(this.items())).values);
+  readonly valid = computed(() => this.items().length > 0 && this.items().every(item =>
+    item.name.trim() && item.grams > 0 && item.grams <= 5000 && nutrientKeys.every(key =>
+      Number.isFinite(item[key]) && item[key] >= 0 && item[key] <= (key === 'kcal' ? 950 : 100))));
+  hint = '';
+
+  async choose(file?:File) {
+    if (!file || this.loading()) return;
+    this.image.set('');
+    this.status.set('');
+    this.note.set('');
+    this.items.set([]);
+    this.loading.set(true);
+    try { this.image.set(await preparePhoto(file)); }
+    catch { this.status.set('Choose a readable photo smaller than 16 MB. Try JPEG or PNG.'); }
+    finally { this.loading.set(false); }
+  }
+  analyze() {
+    if (!this.image() || this.loading() || this.saving()) return;
+    this.loading.set(true);
+    this.status.set('');
+    this.api.post<Estimate>('/nutrition/plate',{image:this.image(),hint:this.hint.trim()})
+      .pipe(takeUntilDestroyed(this.destroy)).subscribe({
+        next: result => {
+          this.loading.set(false);
+          this.note.set(result.uncertainty);
+          if (!result.items.length) this.status.set('No food recognized. Try another photo or log manually.');
+          this.items.set(result.items.map(item => ({...item,id:crypto.randomUUID()})));
+        },
+        error: (e:HttpErrorResponse) => {
+          this.loading.set(false);
+          this.status.set(e.status === 429 ? 'Daily photo limit reached. Try again tomorrow.' :
+            'Could not estimate this meal. Try again or enter it manually.');
+        },
+      });
+  }
+  update(row:Item,key:keyof Omit<Item,'id'>,value:string|number) {
+    this.items.update(items => items.map(item => item.id === row.id ? {...item,[key]:value} : item));
+  }
+  remove(row:Item) { this.items.update(items => items.filter(item => item !== row)); }
+  confirm() {
+    if (this.valid() && !this.saving()) this.confirmed.emit(portions(this.items()));
+  }
+}

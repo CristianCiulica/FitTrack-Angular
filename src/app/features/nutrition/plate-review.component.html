@@ -1,0 +1,42 @@
+<fieldset [disabled]="loading() || saving()">
+  @if (image()) { <img [src]="image()" alt="Your meal preview" /> }
+  <input hidden #picker type="file" accept="image/*" (change)="choose(picker.files?.[0]); picker.value = ''"/>
+  <button class="pick" type="button" (click)="picker.click()">{{image() ? 'Change photo' : 'Take or choose a photo'}}</button>
+  @if (loading()) { <p role="status">Processing photo…</p> }
+  @if (status()) { <p role="alert">{{status()}}</p> }
+  @if (!items().length) {
+    <label>What’s on your plate? (optional)
+      <input [(ngModel)]="hint" maxlength="200" placeholder="e.g. 150 g rice, 1 tsp olive oil" />
+    </label>
+    <p>Include the whole plate and mention sauces or oils. Avoid faces and personal details.</p>
+    <p>By tapping Estimate, you send the resized image and note to OpenAI. FitTrack only saves the foods you confirm.</p>
+    <button class="primary" type="button" (click)="analyze()" [disabled]="!image()">Estimate meal</button>
+  } @else {
+    <h3>Review your estimate</h3>
+    <p>Check portions and ingredients before saving. {{note()}}</p>
+    @for (row of items(); track row.id) {
+      <div class="item">
+        <label>Food<input maxlength="90" [ngModel]="row.name" (ngModelChange)="update(row,'name',$event)" /></label>
+        <label>Grams<input type="number" min="1" max="5000" inputmode="decimal" [ngModel]="row.grams" (ngModelChange)="update(row,'grams',$event)"/></label>
+        <button type="button" [attr.aria-label]="'Remove '+row.name" (click)="remove(row)">×</button>
+        <details>
+          <summary>~{{row.kcal * row.grams / 100 | number:'1.0-0'}} kcal · Edit per 100 g</summary>
+          <div class="nutrients">
+            @for (key of keys; track key) {
+              <label>{{key}}{{key === 'kcal' ? '' : ' (g)'}}
+                <input type="number" min="0" inputmode="decimal" [ngModel]="row[key]" (ngModelChange)="update(row,key,$event)" />
+              </label>
+            }
+          </div>
+        </details>
+      </div>
+    }
+    @if (valid()) {
+      <div class="total" aria-live="polite">
+        <strong>~{{totals().kcal | number:'1.0-0'}} kcal</strong>
+        <span>{{totals().protein | number:'1.0-1'}} g protein · {{totals().carbs | number:'1.0-1'}} g carbs · {{totals().fat | number:'1.0-1'}} g fat</span>
+      </div>
+    } @else { <p role="alert">Check names, grams and nutrition per 100 g for each food.</p> }
+    <button type="button" class="primary" [disabled]="!valid()" (click)="confirm()">Add to diary</button>
+  }
+</fieldset>

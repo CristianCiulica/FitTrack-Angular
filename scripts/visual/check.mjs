@@ -101,6 +101,33 @@ try {
           if (path === 'dashboard') await page.waitForSelector('ft-tab-bar .ft-blur-tabs');
           assert.equal(await page.evaluate(() => document.querySelectorAll('.lg-tab-bar-glass, .lg-glass').length), 0);
         }
+        if (path === 'nutrition') {
+          await page.waitForSelector('.main-actions button.primary:enabled');
+          await page.$eval('.main-actions button.primary', el => el.click());
+          await page.waitForSelector('.photo-shortcut');
+          await page.$eval('.photo-shortcut', el => el.click());
+          await page.waitForSelector('app-plate-review input[type=file]');
+          await page.$eval('app-plate-review input[type=file]', async el => {
+            const canvas = document.createElement('canvas');
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg'));
+            const transfer = new DataTransfer();
+            transfer.items.add(new File([blob], 'plate.jpg', {type: 'image/jpeg'}));
+            el.files = transfer.files;
+            el.dispatchEvent(new Event('change', {bubbles:true}));
+          });
+          await page.waitForSelector('app-plate-review img');
+          await page.$eval('app-plate-review button.primary', el => el.click());
+          await page.waitForSelector('app-plate-review .total');
+          assert.ok(await page.$eval('app-plate-review .total', el => el.textContent.includes('130 kcal')));
+          await page.$eval('app-plate-review .item input[type=number]', el => {
+            el.value = '200';
+            el.dispatchEvent(new Event('input', {bubbles:true}));
+          });
+          await page.waitForFunction(() => document.querySelector('app-plate-review .total')?.textContent.includes('260 kcal'));
+          assert.ok(await page.$eval('dialog[open]', dialog => dialog.scrollWidth <= dialog.clientWidth + 1));
+          await page.$eval('app-plate-review button.primary', el => el.click());
+          await page.waitForSelector('app-plate-review', {hidden: true});
+        }
         if (path === 'measurements') {
           await page.waitForSelector('.measure-page .plot');
           await page.locator('.toolbar .primary').click();
