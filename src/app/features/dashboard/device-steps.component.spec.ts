@@ -1,13 +1,25 @@
 import { vi } from 'vitest';
-import { deviceActivity, listenForShortcuts } from '../../core/services/device-activity';
-import { DeviceStepsComponent } from './device-steps.component';
+// Angular can preload the native plugin while collecting other test bundles.
+// Register the fake before evaluating either module that reads the plugin.
+type Bridge = typeof import('../../core/services/device-activity');
+let deviceActivity: Bridge['deviceActivity'];
+let listenForShortcuts: Bridge['listenForShortcuts'];
+let DeviceStepsComponent: typeof import('./device-steps.component')['DeviceStepsComponent'];
 
-vi.mock('@capacitor/core', () => ({
-  Capacitor: { getPlatform: () => 'android', isNativePlatform: () => true },
-  registerPlugin: () => ({ available: vi.fn(), readToday: vi.fn(), addListener: vi.fn() }),
-}));
-
-beforeEach(() => vi.resetAllMocks());
+beforeAll(async () => {
+  vi.resetModules();
+  vi.doMock('@capacitor/core', () => ({
+    Capacitor: { getPlatform: () => 'android', isNativePlatform: () => true },
+    registerPlugin: () => ({ available: vi.fn(), readToday: vi.fn(), addListener: vi.fn() }),
+  }));
+  ({ deviceActivity, listenForShortcuts } = await import('../../core/services/device-activity'));
+  ({ DeviceStepsComponent } = await import('./device-steps.component'));
+});
+afterAll(() => {
+  vi.doUnmock('@capacitor/core');
+  vi.resetModules();
+});
+beforeEach(() => { vi.resetAllMocks(); });
 
 it('waits for explicit action, preserves a real zero and handles unavailable data', async () => {
   vi.mocked(deviceActivity.available).mockResolvedValue({enabled: true});
