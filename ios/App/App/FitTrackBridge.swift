@@ -254,7 +254,7 @@ final class FitTrackRun: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelegate 
 final class FitTrackDevice: CAPPlugin, CAPBridgedPlugin {
     let identifier = "FitTrackDevice"
     let jsName = "FitTrackDevice"
-    let pluginMethods = [
+    let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "available", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readToday", returnType: CAPPluginReturnPromise)
     ]
