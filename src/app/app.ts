@@ -1,3 +1,4 @@
+import { listenForShortcuts } from './core/services/device-activity';
 import { ThemeService } from './core/services/theme.service';
 import { Component, OnInit, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -65,8 +66,17 @@ export class App implements OnInit {
   }
 
   ngOnInit(): void {
+    let listening = false;
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
+        if (!listening) {
+          listening = true;
+          void listenForShortcuts(path => {
+            if (!this.router.url.startsWith('/onboarding') && !this.router.url.startsWith('/auth')) {
+              void this.router.navigateByUrl(path);
+            }
+          });
+        }
         // Keep the static startup screen until a route has actually rendered.
         document.dispatchEvent(new Event('fittrack:ready'));
         if (event.id > 1) requestAnimationFrame(() => this.focusContent(true));

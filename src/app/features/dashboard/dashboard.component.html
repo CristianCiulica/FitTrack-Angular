@@ -61,6 +61,7 @@
             </div>
             <a routerLink="/running" class="record-steps">Record activity</a>
           </section>
+          @if (selectedDateKey() === todayKey) { <app-device-steps /> }
         </section>
 
       @if (selectedDateKey() >= '1900-01-01' && selectedDateKey() <= todayKey) {

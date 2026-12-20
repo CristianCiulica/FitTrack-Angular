@@ -1,3 +1,4 @@
+import HealthKit
 import UIKit
 import Capacitor
 import AuthenticationServices
@@ -7,6 +8,7 @@ import CoreLocation
 class FitTrackBridge: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(FitTrackRun())
+        bridge?.registerPluginInstance(FitTrackDevice())
         bridge?.registerPluginInstance(FitTrackApple())
     }
 }
@@ -244,6 +246,56 @@ final class FitTrackRun: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDelegate 
                 result["session"] = try? JSONSerialization.jsonObject(with: data)
             }
             call.resolve(result)
+        }
+    }
+}
+
+@objc(FitTrackDevice)
+final class FitTrackDevice: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "FitTrackDevice"
+    let jsName = "FitTrackDevice"
+    let pluginMethods = [
+        CAPPluginMethod(name: "available", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readToday", returnType: CAPPluginReturnPromise)
+    ]
+    private static weak var current: FitTrackDevice?
+    private static var pending: String?
+    private lazy var store = HKHealthStore()
+
+    override func load() {
+        Self.current = self
+        if let page = Self.pending {
+            Self.pending = nil
+            Self.open(page)
+        }
+    }
+
+    static func open(_ page: String) {
+        guard let plugin = current else { pending = page; return }
+        plugin.notifyListeners("shortcut", data: ["page": page], retainUntilConsumed: true)
+    }
+
+    @objc func available(_ call: CAPPluginCall) {
+        call.resolve(["enabled": HKHealthStore.isHealthDataAvailable()])
+    }
+
+    @objc func readToday(_ call: CAPPluginCall) {
+        guard HKHealthStore.isHealthDataAvailable(),
+              let steps = HKQuantityType.quantityType(forIdentifier: .stepCount) else {
+            call.reject("Steps unavailable")
+            return
+        }
+        store.requestAuthorization(toShare: [], read: [steps]) { success, error in
+            guard success, error == nil else { call.reject("Steps unavailable"); return }
+            let now = Date()
+            let start = Calendar.current.startOfDay(for: now)
+            let predicate = HKQuery.predicateForSamples(withStart: start, end: now, options: .strictStartDate)
+            let query = HKStatisticsQuery(quantityType: steps, quantitySamplePredicate: predicate,
+                                          options: .cumulativeSum) { _, result, _ in
+                guard let sum = result?.sumQuantity() else { call.resolve(); return }
+                call.resolve(["count": Int(sum.doubleValue(for: .count()))])
+            }
+            self.store.execute(query)
         }
     }
 }

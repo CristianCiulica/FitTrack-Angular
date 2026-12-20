@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:gravity="center" android:orientation="horizontal" android:background="@drawable/widget_panel">
+    <TextView android:id="@+id/training" android:layout_width="0dp" android:layout_height="match_parent"
+        android:layout_weight="1" android:gravity="center" android:textStyle="bold"
+        android:textColor="#9ABCFF" android:text="@string/widget_training" />
+    <TextView android:layout_width="1dp" android:layout_height="32dp" android:background="#404655" />
+    <TextView android:id="@+id/diary" android:layout_width="0dp" android:layout_height="match_parent"
+        android:layout_weight="1" android:gravity="center" android:textStyle="bold"
+        android:textColor="#6EE2C2" android:text="@string/widget_diary" />
+</LinearLayout>

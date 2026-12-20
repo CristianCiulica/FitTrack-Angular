@@ -9,4 +9,6 @@
     <string name="scanner_torch_on">Turn flash on</string>
     <string name="scanner_torch_off">Turn flash off</string>
     <string name="scanner_close">Close scanner</string>
+    <string name="widget_training">Workouts</string>
+    <string name="widget_diary">Nutrition</string>
 </resources>

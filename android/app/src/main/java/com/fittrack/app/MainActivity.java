@@ -16,6 +16,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RunTrackingPlugin.class);
         registerPlugin(GoogleSignInPlugin.class);
         registerPlugin(FoodScannerPlugin.class);
+        registerPlugin(DeviceActivityPlugin.class);
         super.onCreate(savedInstanceState);
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
             .setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);

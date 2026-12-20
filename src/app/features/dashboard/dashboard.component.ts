@@ -1,3 +1,4 @@
+import { DeviceStepsComponent } from './device-steps.component';
 import { DiarySummaryComponent } from './diary-summary.component';
 import { WeekCalendarComponent } from '../../shared/components/week-calendar/week-calendar.component';
 import { CircularDialogMotion } from '../../shared/components/circular-dialog-motion';
@@ -33,6 +34,7 @@ import {
   standalone: true,
   imports: [
     DiarySummaryComponent,
+    DeviceStepsComponent,
     FitAction,
     CommonModule,
     TrainingPlannerComponent,
