@@ -106,6 +106,21 @@ try {
           await page.$eval('.main-actions button.primary', el => el.click());
           await page.waitForSelector('.photo-shortcut');
           await page.$eval('.photo-shortcut', el => el.click());
+          await page.waitForSelector('app-plate-review .quota .available');
+          assert.equal(await page.$$eval('.photo-meals button', buttons => buttons.length), 4);
+          await page.$eval('.photo-meals button:last-child', button => button.click());
+          await page.waitForSelector('.photo-meals button:last-child[aria-pressed=true]');
+          const photoLayout = await page.$eval('dialog.meal-photo', dialog => {
+            const rect = selector => dialog.querySelector(selector).getBoundingClientRect();
+            const photo = rect('.photo');
+            return {left: photo.left, top: photo.top, height: photo.height, width: photo.width,
+              overflow: dialog.scrollHeight - dialog.clientHeight, bottom: rect('.privacy').bottom};
+          });
+          console.log('Meal photo', width, JSON.stringify(photoLayout));
+          if (width <= 600) {
+            assert.ok(photoLayout.overflow <= 2 && photoLayout.bottom <= height + 1);
+            assert.ok(Math.abs(photoLayout.width - width) <= 1);
+          }
           await page.waitForSelector('app-plate-review input[type=file]');
           await page.$eval('app-plate-review input[type=file]', async el => {
             const canvas = document.createElement('canvas');
@@ -116,6 +131,8 @@ try {
             el.dispatchEvent(new Event('change', {bubbles:true}));
           });
           await page.waitForSelector('app-plate-review img');
+          const added = await page.$eval('app-plate-review img', image => image.getBoundingClientRect().height);
+          assert.ok(Math.abs(photoLayout.height - added) <= 1);
           await page.type('app-plate-review #meal-weight', '150');
           await page.$eval('app-plate-review button.primary', el => el.click());
           await page.waitForSelector('app-plate-review .total');

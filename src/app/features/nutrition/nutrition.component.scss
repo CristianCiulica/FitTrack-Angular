@@ -1170,10 +1170,40 @@ dialog.scanner-open {
 
 .add-meal {grid-column: 1 / -1;}
 
-.meal-photo .editor-heading {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.meal-photo .dialog-body {padding:14px 16px 8px}
-@media(max-width:600px){
+
+dialog.meal-photo {
+  --meal-blue:#2d50d5;
+  --meal-muted:#5d6576;
+  --meal-canvas:#f4f5fc;
+  --meal-line:#d5dced;
+  --meal-handle:#d8dbe5;
+  --meal-pad:clamp(16px,5.2vw,22px);
+  height:min(850px,calc(100dvh - 24px));
+  min-height:0;
+  color:#111524;
+  .dialog-head {padding:clamp(20px,4dvh,34px) var(--meal-pad) 0;align-items:center}
+  .dialog-head::before {background:var(--meal-handle);width:40px;height:5px}
+  .dialog-head h2 {margin:0;color:inherit;font-size:clamp(26px,7.8vw,31px);font-weight:750;letter-spacing:-.04em}
+  .dialog-head .icon-button {border:none;color:inherit;font:400 27px/1 system-ui;width:44px;height:44px;padding:0;margin-right:-10px}
+  .dialog-body {padding:0;flex:1 0 auto}
+  .notice {padding:6px var(--meal-pad)}
+}
+.photo-meals {
+  display:flex;justify-content:space-between;flex:none;
+  margin:clamp(2px,1.3dvh,12px) var(--meal-pad) clamp(8px,2dvh,17px);
+  border-bottom:1px solid var(--hairline);
+  button {
+    border:0;background:transparent;min-height:clamp(44px,5.7dvh,50px);
+    padding:0 2px;color:var(--meal-muted);font-size:clamp(14px,4.15vw,17px);font-weight:600;
+    position:relative;border-radius:0;
+    &::after {content:'';position:absolute;inset:auto 0 -1px;height:2.5px;background:currentColor;transform:scaleX(0)}
+    &[aria-pressed=true]{color:var(--meal-blue)}
+    &[aria-pressed=true]::after{transform:scaleX(1)}
+  }
+}
+:host-context(html[data-theme='dark']) dialog.meal-photo {
+  --meal-blue:#9badff;--meal-muted:#b8c2d5;--meal-canvas:#10131a;--meal-line:#384358;--meal-handle:#525866;color:var(--sheet-text);
+}
+@media(max-width:600px),(max-height:520px) {
   dialog.meal-photo {inset:0;margin:0;width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding-top:env(safe-area-inset-top)}
-  .meal-photo .dialog-head {padding:10px 16px;align-items:center;border-bottom:1px solid var(--sheet-line)}
-  .meal-photo .dialog-head::before {display:none}
 }

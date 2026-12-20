@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { Schema, model } from 'mongoose';
 import { z } from 'zod';
 
-// One document per UTC day. No images, prompts, account IDs or responses.
+// One document per Bucharest day. No images, prompts, account IDs or responses.
 const budget = new Schema({
   _id: {type:String, required:true},
   used: {type:Number, required:true},
@@ -25,11 +25,23 @@ export function budgetDay(now: Date) {
   return calendar.format(now);
 }
 
+function accountKey(day: string, uid: string) {
+  return createHash('sha256').update(day + ':' + uid).digest('hex');
+}
+
+export async function remainingPhotos(limit: number, uid: string) {
+  const day = budgetDay(new Date());
+  const id = accountKey(day, uid);
+  const row = await PlateBudget.findById(day).select('used accounts.' + id).lean();
+  const used = row?.accounts as Record<string, number> | undefined;
+  return Math.max(0, Math.min(3 - (used?.[id] ?? 0), limit - (row?.used ?? 0)));
+}
+
 export async function reserveAnalysis(limit: number, uid: string) {
   if (!uid || !Number.isSafeInteger(limit) || limit < 1) return false;
   const day = budgetDay(new Date());
   // A single atomic update reserves both quotas, even across server replicas.
-  const key = 'accounts.' + createHash('sha256').update(day + ':' + uid).digest('hex');
+  const key = 'accounts.' + accountKey(day, uid);
   try {
     await PlateBudget.findOneAndUpdate(
       {_id: day, used: {$lt: limit}, [key]: {$not: {$gte: 3}}},

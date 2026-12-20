@@ -365,7 +365,7 @@
           }
         }
       </h2>
-      @if ((pane() === 'find' || pane() === 'photo') && !scanning() && ingredientIndex === null) {
+      @if (pane() === 'find' && !scanning() && ingredientIndex === null) {
         <select aria-label="Meal" id="food-meal" [disabled]="busy()" [ngModel]="activeMeal()" (ngModelChange)="setMeal($event)">
           @for (meal of meals; track meal.id) { <option [value]="meal.id">{{ meal.name }}</option> }
         </select>
@@ -398,6 +398,14 @@
     }
   </div>
 
+  @if (pane() === 'photo') {
+    <div class="photo-meals" role="group" aria-label="Meal">
+      @for (meal of meals; track meal.id) {
+        <button type="button" [attr.aria-pressed]="activeMeal() === meal.id"
+          [disabled]="busy()" (click)="setMeal(meal.id)">{{ meal.name }}</button>
+      }
+    </div>
+  }
   <div class="dialog-body">
     @if (editorError()) {
       <p class="status notice" role="status">{{ editorError() }}</p>

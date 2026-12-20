@@ -9,30 +9,57 @@
   <button type="button" class="photo" [class.review]="items().length" (click)="picker.click()">
     @if (image()) {
       <img [src]="image()" alt="Your meal" />
-      <span class="change">Change photo</span>
+      <span class="change">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M2 7h4l2-3h8l2 3h4v14H2z" />
+          <circle cx="12" cy="13" r="4.3" /></svg
+        >Change photo
+      </span>
     } @else {
-      <svg
-        viewBox="0 0 24 24"
-        width="32"
-        height="32"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.7"
-        aria-hidden="true"
-      >
-        <path
-          d="M3 8a2 2 0 0 1 2-2h3l2-3h4l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+      <svg class="place-setting" viewBox="0 0 268 188" aria-hidden="true">
+        <g fill="var(--meal-line)">
+          <path
+            d="M0 32a2.3 2.3 0 0 1 4.6 0v21h5.6V32a2.3 2.3 0 0 1 4.6 0v21h5.6V32a2.3 2.3 0 0 1 4.6 0v27q0 12-10.7 14l1.8 79a3.6 3.6 0 0 1-7.2 0l1.8-79Q0 71 0 59Z"
+          />
+          <path d="M253 30q17 7 12 55h-2l.6 67a3.8 3.8 0 0 1-7.6 0l.6-67H253Z" />
+        </g>
+        <circle
+          cx="134"
+          cy="94"
+          r="92.5"
+          fill="var(--sheet-surface)"
+          stroke="var(--meal-line)"
+          stroke-width="2"
         />
-        <circle cx="12" cy="13" r="4" />
+        <circle
+          cx="134"
+          cy="94"
+          r="68.5"
+          fill="none"
+          stroke="var(--meal-line)"
+          opacity=".6"
+          stroke-width="1.5"
+        />
+        <g stroke="currentColor" stroke-width="3" stroke-linejoin="round" fill="none">
+          <path d="M119.5 86h6l3-4.5h11l3 4.5h6v20h-29Z" />
+          <circle cx="134" cy="95" r="6.7" />
+        </g>
       </svg>
       <strong>Take or choose a photo</strong>
-      <span>Fit the whole meal in the frame</span>
     }
   </button>
   <div class="weight">
     <label for="meal-weight"
-      >Food weight<small>{{
-        items().length ? 'Adjust without rescanning' : 'Optional · all foods together'
+      >Food weight<small id="scale-help">{{
+        items().length ? 'Adjust without rescanning' : 'Optional · zero the plate first'
       }}</small></label
     >
     <div>
@@ -50,10 +77,6 @@
       g
     </div>
   </div>
-  <p id="scale-help">
-    Zero the scale with the empty plate first. Enter only the food weight, or leave blank for an AI
-    estimate.
-  </p>
   @if (grams() < 0) {
     <p role="alert">Enter 0.1–5,000 g with up to one decimal place.</p>
   }
@@ -70,16 +93,40 @@
       class="primary"
       type="button"
       (click)="analyze()"
-      [disabled]="!image() || grams() < 0 || loading()"
+      [disabled]="!image() || grams() < 0 || loading() || remaining() === 0"
     >
       Estimate meal
     </button>
+    <div
+      class="quota"
+      role="status"
+      title="Resets at midnight in Bucharest. Failed requests count."
+    >
+      @if (remaining() !== null) {
+        <span aria-hidden="true">
+          @for (i of [1, 2, 3]; track i) {
+            <i [class.available]="i <= remaining()!"></i>
+          }
+        </span>
+        {{ remaining() }} left today
+      } @else {
+        Up to 3 per day
+      }
+    </div>
     <p class="privacy">
-      Up to 3 requests daily, including failed attempts. Resets at midnight in Bucharest.
-    </p>
-    <p class="privacy">
-      Estimate sends the resized photo and optional weight to OpenAI. Avoid personal details. Only
-      confirmed foods are saved.
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        aria-hidden="true"
+      >
+        <rect x="3.5" y="9" width="13" height="9" rx="1.4" />
+        <path d="M6.5 9V6a3.5 3.5 0 0 1 7 0v3" />
+      </svg>
+      Photo sent to OpenAI · avoid personal details
     </p>
   } @else {
     @if (valid()) {

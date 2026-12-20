@@ -1,4 +1,4 @@
-import { dailyLimit, estimatePlate, photoInput, reserveAnalysis } from '../services/plate-analysis';
+import { dailyLimit, estimatePlate, photoInput, remainingPhotos, reserveAnalysis } from '../services/plate-analysis';
 import { Router } from 'express';
 import { z } from 'zod';
 import { NutritionRecord } from '../models/nutrition-record.model';
@@ -89,6 +89,14 @@ router.get('/catalog', catalogSearchLimit, async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+});
+
+router.get('/plate', async (req, res, next) => {
+  try {
+    const limit = dailyLimit();
+    res.set('Cache-Control', 'private, no-store');
+    res.json({remaining: limit ? await remainingPhotos(limit, req.user!.uid) : 0});
+  } catch (error) { next(error); }
 });
 
 router.post('/plate', rateLimit({

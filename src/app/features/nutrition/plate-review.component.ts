@@ -1,4 +1,13 @@
-import { Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
@@ -79,6 +88,29 @@ export class PlateReviewComponent {
   readonly items = signal<Item[]>([]);
   readonly keys = nutrientKeys;
   readonly macros = ['protein', 'carbs', 'fat'] as const;
+  readonly remaining = signal<number | null>(null);
+  private quotaVersion = 0;
+  ngOnInit() {
+    this.refreshQuota();
+  }
+
+  @HostListener('document:visibilitychange')
+  refreshQuota() {
+    if (document.hidden) return;
+    const version = ++this.quotaVersion;
+    this.api
+      .getOnce<{ remaining: number }>('/nutrition/plate', { timeout: 8000 })
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: ({ remaining }) => {
+          if (version === this.quotaVersion)
+            this.remaining.set(Number.isInteger(remaining) ? remaining : null);
+        },
+        error: () => {
+          if (version === this.quotaVersion) this.remaining.set(null);
+        },
+      });
+  }
   readonly weight = signal('');
   readonly grams = computed(() => {
     const value = this.weight().trim().replace(',', '.');
@@ -122,7 +154,14 @@ export class PlateReviewComponent {
     }
   }
   analyze() {
-    if (!this.image() || this.loading() || this.saving() || this.grams() < 0 || this.items().length)
+    if (
+      this.remaining() === 0 ||
+      !this.image() ||
+      this.loading() ||
+      this.saving() ||
+      this.grams() < 0 ||
+      this.items().length
+    )
       return;
     this.loading.set(true);
     this.status.set('');
@@ -138,12 +177,14 @@ export class PlateReviewComponent {
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe({
         next: (result) => {
+          this.refreshQuota();
           this.loading.set(false);
           if (!result.items.length)
             this.status.set('No food recognized. Try another photo or log manually.');
           this.items.set(result.items.map((item) => ({ ...item, id: crypto.randomUUID() })));
         },
         error: (e: HttpErrorResponse) => {
+          this.refreshQuota();
           this.loading.set(false);
           this.status.set(
             e.status === 429

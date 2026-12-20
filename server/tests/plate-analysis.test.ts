@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {budgetDay, reserveAnalysis, dailyLimit, estimatePlate, photoInput, plateResult} from '../src/services/plate-analysis';
+import {budgetDay, remainingPhotos, reserveAnalysis, dailyLimit, estimatePlate, photoInput, plateResult} from '../src/services/plate-analysis';
 
 test('photo analysis is off unless configured with a positive daily maximum', () => {
   const previous = {...process.env};
@@ -40,10 +40,14 @@ test('concurrent photo reservations respect both caps', {skip: !process.env.PLAT
   const mongoose = (await import('mongoose')).default;
   await mongoose.connect(process.env.PLATE_TEST_MONGO!, {dbName:'plate_test_' + Date.now()});
   try {
+    assert.equal(await remainingPhotos(5, 'first'), 3);
     const attempts = await Promise.all(Array.from({length:20}, () => reserveAnalysis(5, 'first')));
     assert.equal(attempts.filter(Boolean).length, 3);
+    assert.equal(await remainingPhotos(5, 'first'), 0);
+    assert.equal(await remainingPhotos(5, 'second'), 2);
     assert.equal(await reserveAnalysis(5, 'second'), true);
     assert.equal(await reserveAnalysis(5, 'second'), true);
     assert.equal(await reserveAnalysis(5, 'third'), false);
+    assert.equal(await remainingPhotos(5, 'third'), 0);
   } finally { await mongoose.disconnect(); }
 });

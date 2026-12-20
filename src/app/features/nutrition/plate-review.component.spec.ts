@@ -12,7 +12,9 @@ function create(fail = false) {
       ? throwError(() => ({ status: 429 }))
       : of({ items: [rice], uncertainty: 'Check the portion.' }),
   );
-  TestBed.configureTestingModule({ providers: [{ provide: ApiService, useValue: { post } }] });
+  TestBed.configureTestingModule({
+    providers: [{ provide: ApiService, useValue: { post, getOnce: () => of({ remaining: 2 }) } }],
+  });
   const editor = TestBed.createComponent(PlateReviewComponent).componentInstance;
   const save = vi.fn();
   editor.confirmed.subscribe(save);
@@ -95,5 +97,14 @@ it('does not send invalid scale readings', () => {
     editor.weight.set(value);
     editor.analyze();
   }
+  expect(post).not.toHaveBeenCalled();
+});
+
+it('shows real quota on open and blocks an exhausted account', () => {
+  const { editor, post } = create();
+  editor.ngOnInit();
+  expect(editor.remaining()).toBe(2);
+  editor.remaining.set(0);
+  editor.analyze();
   expect(post).not.toHaveBeenCalled();
 });

@@ -34,7 +34,7 @@ const guest = location.pathname.startsWith('/auth/');
 appConfig.providers.push(
   { provide: Auth, useValue: { currentUser: guest ? null : user } },
   { provide: AuthService, useValue: { currentUser: signal(guest ? null : user), currentUserId: user.uid, isLoggedIn$: of(!guest) } },
-  { provide: ApiService, useValue: { get, getOnce: get, patch: get, post: (path: string) => path === '/nutrition/plate'
+  { provide: ApiService, useValue: { get, getOnce: (path: string) => path === '/nutrition/plate' ? of({remaining: 3}) : get(path), patch: get, post: (path: string) => path === '/nutrition/plate'
     ? of({ items: [{name:'Rice', grams:100, kcal:130, protein:3, carbs:28, fat:1}], uncertainty:'Check portion size.' })
     : get(), put: (path: string, data: object) => path.startsWith('/me/measurements/')
     ? of({entry:{...data,date:path.split('/').pop(),revision:1}}) : get(), delete: get } },
