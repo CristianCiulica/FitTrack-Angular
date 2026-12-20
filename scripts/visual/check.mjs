@@ -100,6 +100,27 @@ try {
           if (path === 'dashboard') await page.waitForSelector('ft-tab-bar .ft-blur-tabs');
           assert.equal(await page.evaluate(() => document.querySelectorAll('.lg-tab-bar-glass, .lg-glass').length), 0);
         }
+        if (path === 'workouts') {
+          const list = '.month-list';
+          await page.waitForSelector(list + ' > article + article', { timeout: 5000 });
+          const rows = await page.$eval(list, group => {
+            const [first, second] = group.querySelectorAll(':scope > article');
+            return {
+              gap: second.getBoundingClientRect().top - first.getBoundingClientRect().bottom,
+              count: group.previousElementSibling.querySelector('span').innerText,
+              expanded: first.querySelector('.entry-heading').getAttribute('aria-expanded'),
+              overflow: group.scrollWidth - group.clientWidth,
+            };
+          });
+          assert.equal(rows.gap, 0);
+          assert.match(rows.count, /^\d+ activities$/);
+          assert.equal(rows.expanded, 'true');
+          assert.ok(rows.overflow <= 1);
+          await page.$eval(list + ' .entry-heading', button => button.click());
+          await page.waitForSelector(list + ' article:first-child .entry-heading[aria-expanded="false"]');
+          await page.$eval(list + ' article:nth-child(2) .entry-heading', button => button.click());
+          await page.waitForSelector(list + ' article:nth-child(2) .more');
+        }
         if (path === 'progress') {
           await page.waitForSelector('app-activity-calendar', { timeout: 5000 });
           await page.waitForSelector('.month-overview', { visible: true, timeout: 5000 });

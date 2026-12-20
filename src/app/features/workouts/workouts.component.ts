@@ -109,6 +109,14 @@ export class WorkoutsComponent implements OnInit {
     return 30;
   });
   readonly hasMore = computed(() => this.timeline().length > this.visibleCount());
+  private readonly monthTotals = computed(() => {
+    const totals = new Map<string, number>();
+    for (const entry of this.timeline()) {
+      const month = activityDateKey(entry.date)?.slice(0, 7) ?? '';
+      totals.set(month, (totals.get(month) ?? 0) + 1);
+    }
+    return totals;
+  });
   readonly months = computed(() => {
     const entries = this.timeline().slice(0, this.visibleCount()).map(entry => ({
       ...entry, thumbnail: entry.run ? routeThumbnail(entry.run) : null,
@@ -119,7 +127,7 @@ export class WorkoutsComponent implements OnInit {
       if (!groups.has(month)) groups.set(month, []);
       groups.get(month)!.push(entry);
     }
-    return Array.from(groups, ([month, entries]) => ({ month, entries })).sort((a,b) =>
+    return Array.from(groups, ([month, entries]) => ({ month, entries, total: this.monthTotals().get(month) ?? entries.length })).sort((a,b) =>
       this.filter() === 'Workouts' && this.sortColumn() === 'date' && this.sortDirection() === 'ascend'
         ? a.month.localeCompare(b.month) : b.month.localeCompare(a.month));
   });

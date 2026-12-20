@@ -101,6 +101,8 @@ it('sorts within each calendar month before slicing the first page', () => {
   component.sortWorkouts(2);
   expect(component.months().map(group => group.month)).toEqual(['2026-10']);
   expect(component.months()[0].entries[0].workout?.name).toBe('Upper 60');
+  expect(component.months()[0].entries).toHaveLength(30);
+  expect(component.months()[0].total).toBe(31);
   component.visibleCount.set(60);
   expect(component.months().map(group => group.entries.length)).toEqual([31,4]);
   component.sortWorkouts(1);
