@@ -11,10 +11,12 @@
               <button [attr.aria-pressed]="unit() === u" (click)="unit.set(u)">{{u}}</button>
             }
           </div>
-          <button class="primary" [disabled]="busy()" (click)="open()">＋ Log measurements</button>
+          <button class="primary" [disabled]="busy()" (click)="open()">＋ Add measurements</button>
         </div>
         @if (message()) { <p role="status">{{message()}}</p> }
-        @if (logs().length) {
+        <div class="overview" [class.with-data]="logs().length">
+          <ng-container *ngTemplateOutlet="map; context: {editing: false}" />
+          @if (logs().length) {
           <section #trendTop class="panel trend" aria-label="Measurement trend">
             <select aria-label="Body area" [ngModel]="selected().key" (ngModelChange)="select($event)">
               @for (row of snapshot(); track row.site.key) {
@@ -51,10 +53,13 @@
               }
             </div>
           </section>
+          }
+        </div>
+        @if (logs().length) {
           <h2>Latest measurements</h2>
           <section class="panel list">
             @for (row of snapshot(); track row.site.key) {
-              <button class="reading" [attr.aria-pressed]="row.site.key === selected().key" (click)="selected.set(row.site); days.set(0); trendTop.scrollIntoView({block:'start'})">
+              <button class="reading" [attr.aria-pressed]="row.site.key === selected().key" (click)="selected.set(row.site); days.set(0); trendTop.nativeElement.scrollIntoView({block:'start'})">
                 <span>{{row.site.name}}<small>{{row.date | date:'d MMM y'}}</small></span>
                 <strong>{{display(row.value,unit()) | number:'1.1-1'}} {{unit()}} <span aria-hidden="true">›</span></strong>
               </button>
@@ -72,14 +77,6 @@
             }
           </section>
           @if (logs().length > limit()) {<button (click)="limit.set(limit()+8)">Show more</button>}
-        } @else {
-          <section class="panel empty">
-            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
-              <g transform="rotate(-32 32 32)"><rect x="4" y="20" width="56" height="24" rx="6"/><path d="M14 20v12m9-12v7m9-7v12m9-12v7m9-7v12"/></g>
-            </svg>
-            <h2>Start with one measurement</h2>
-            <p>Track up to 13 body areas at your own pace. Record both sides separately and compare changes over time.</p>
-          </section>
         }
         <details class="panel guide">
           <summary>How to measure</summary>
@@ -92,24 +89,85 @@
     </div>
   </nz-content>
 </nz-layout></nz-layout>
-<dialog #editor aria-labelledby="measure-title" (cancel)="busy() && $event.preventDefault()">
-  <form (ngSubmit)="save()" novalidate>
-    <div class="dialog-head">
-      <h2 id="measure-title">{{original ? 'Edit measurements' : 'Log measurements'}}</h2>
-      <button type="button" aria-label="Close" [disabled]="busy()" (click)="editor.close()">✕</button>
+<ng-template #map let-editing="editing">
+  @let zoom = editing ? focus() : null;
+  <section class="atlas" [class.zoomed]="zoom" aria-label="Body map">
+    <div class="map-heading">
+      @if (zoom) {
+        <button type="button" class="reset" (click)="choose(null)">‹ &nbsp; All areas</button>
+      } @else {
+        <span>Tap an area to measure</span>
+      }
     </div>
-    <fieldset [disabled]="busy()">
-      <label class="date">Date<input type="date" name="date" min="1900-01-01" [max]="today()" [disabled]="dirty" [ngModel]="date" (ngModelChange)="loadDay($event)"/></label>
-      <p>{{original ? 'Editing this date. Clear a field to remove that reading.' : 'Enter only the areas you measured.'}} Values in {{unit()}}.</p>
-      <div class="fields">
-        @for (site of sites; track site.key) {
-          <label>{{site.name}}
-            <input [id]="'measure-'+site.key" [name]="site.key" type="text" inputmode="decimal" maxlength="6" [placeholder]="unit()"
-              [(ngModel)]="draft[site.key]" (ngModelChange)="dirty=true" />
-          </label>
+    <div class="scene">
+      <div class="figure" [style.transform]="zoom?.transform">
+        <img src="images/measurement-body.webp" alt="Front view of the muscular system" draggable="false" />
+        @for (pin of pins; track pin.site.key) {
+          <button type="button" class="pin" [style.left.%]="pin.x" [style.top.%]="pin.y"
+            [class.logged]="editing && draft[pin.site.key]?.trim()"
+            [attr.aria-label]="pin.site.name" [disabled]="!!zoom || busy()"
+            (click)="editing ? choose(pin.site) : open(undefined, pin.site)">
+            @if (captions[pin.site.key]; as caption) {
+              <span class="caption" [class.east]="pin.x > 50"
+                [style.--shift]="(pin.x > 50 ? pin.x - 50 : 50 - pin.x) / 100">{{caption}}</span>
+            }
+            <span class="tooltip">{{pin.site.name}}</span>
+          </button>
+        }
+        @if (zoom) {
+          <div class="tape" [style.width.%]="zoom.width" [style.top.%]="zoom.y"
+            [style.left.%]="zoom.x"></div>
         }
       </div>
-    </fieldset>
+    </div>
+    @if (zoom) {
+      <strong class="area-title">{{area()?.name}}</strong>
+    } @else {
+      <div class="orientation" aria-hidden="true"><span>Right</span><span>Left</span></div>
+    }
+  </section>
+</ng-template>
+
+<dialog #editor class="measurement-editor" (close)="area.set(null)" aria-labelledby="measure-title" (cancel)="busy() && $event.preventDefault()">
+  <form (ngSubmit)="save()" novalidate>
+    <div class="dialog-head">
+      <h2 id="measure-title">{{original ? 'Edit measurements' : 'Add measurements'}}</h2>
+      <button type="button" aria-label="Close" [disabled]="busy()" (click)="editor.close()">✕</button>
+    </div>
+    <div class="workspace" [class.detail]="area()">
+      <ng-container *ngTemplateOutlet="map; context: {editing: true}" />
+      <fieldset [disabled]="busy()">
+        <label class="date">Date<input type="date" name="date" min="1900-01-01" [max]="today()" [disabled]="dirty" [ngModel]="date" (ngModelChange)="loadDay($event)"/></label>
+        @if (area(); as active) {
+          <div class="instructions" aria-live="polite">
+            <h2>{{active.name}}</h2>
+            <p>{{active.tip}}</p>
+          </div>
+        } @else {
+          <h2>Body areas</h2>
+          <p>Choose an area to zoom in or enter values below.</p>
+        }
+        <div class="fields">
+          @for (site of sites; track site.key) {
+            <div class="field" [hidden]="area() && area()?.key !== site.key">
+              @if (!area()) {
+                <button type="button" (click)="choose(site)">{{site.name}} <span aria-hidden="true">›</span></button>
+              }
+              <label>
+                <input [id]="'measure-'+site.key" [name]="site.key" type="text" inputmode="decimal" maxlength="6"
+                  [attr.aria-label]="site.name + ' in ' + unit()" placeholder="—"
+                  [(ngModel)]="draft[site.key]" (ngModelChange)="dirty=true; formError.set('')" />
+                {{unit()}}
+              </label>
+            </div>
+          }
+        </div>
+        @if (area()) {
+          <button type="button" class="another" (click)="choose(null)">＋ Measure another area</button>
+        }
+        @if (original) { <p>Clear a value to remove it from this log.</p> }
+      </fieldset>
+    </div>
     <footer>
       @if (formError()) { <p role="alert">{{formError()}}</p> }
       <button class="primary" type="submit" [disabled]="busy() || !dirty">{{busy() ? 'Saving…' : 'Save measurements'}}</button>
