@@ -101,16 +101,17 @@ try {
           assert.equal(await page.evaluate(() => document.querySelectorAll('.lg-tab-bar-glass, .lg-glass').length), 0);
         }
         if (path === 'progress') {
-          await page.click('.progress-tabs button:last-child');
+          const tap = selector => page.locator(selector).setTimeout(8000).click();
+          await tap('.progress-tabs button:last-child');
           await page.waitForSelector('.training-days', { timeout: 5000 });
           assert.equal(await page.$$eval('.training-days i', days => days.length), 7);
-          await page.click('.muscle-groups button');
-          await page.click('.check-in button:last-child');
-          assert.equal(await page.$eval('.check-in button:last-child', button => button.getAttribute('aria-pressed')), 'true');
-          await page.click('.record-card summary');
+          await tap('.muscle-groups button');
+          await tap('.check-in button:last-child');
+          await page.waitForSelector('.check-in button:last-child[aria-pressed="true"]', { timeout: 5000 });
+          await tap('.record-card summary');
           await page.waitForSelector('.trend polyline', { timeout: 5000 });
           assert.equal(await page.$('.trend p'), null);
-          await page.click('.check-in button:first-child');
+          await tap('.check-in button:first-child');
           await page.waitForSelector('.trend p', { timeout: 5000 });
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
         }
