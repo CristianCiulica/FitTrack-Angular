@@ -77,7 +77,6 @@ export class PlateReviewComponent {
   readonly status = signal('');
   readonly loading = signal(false);
   readonly items = signal<Item[]>([]);
-  readonly note = signal('');
   readonly keys = nutrientKeys;
   readonly macros = ['protein', 'carbs', 'fat'] as const;
   readonly weight = signal('');
@@ -112,7 +111,6 @@ export class PlateReviewComponent {
     if (this.image()) this.weight.set('');
     this.image.set('');
     this.status.set('');
-    this.note.set('');
     this.items.set([]);
     this.loading.set(true);
     try {
@@ -141,7 +139,6 @@ export class PlateReviewComponent {
       .subscribe({
         next: (result) => {
           this.loading.set(false);
-          this.note.set(result.uncertainty);
           if (!result.items.length)
             this.status.set('No food recognized. Try another photo or log manually.');
           this.items.set(result.items.map((item) => ({ ...item, id: crypto.randomUUID() })));
