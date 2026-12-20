@@ -1,5 +1,7 @@
+import { AppMenuComponent } from '../../shared/components/app-menu/app-menu.component';
 import { CommonModule } from '@angular/common';
 import {
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   ElementRef,
@@ -43,7 +45,7 @@ import {
 @Component({
   selector: 'app-workout-library',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AppMenuComponent],
   templateUrl: './workout-library.component.html',
   styleUrls: ['./workout-library.component.scss', './workout-program-detail.scss'],
 })
@@ -66,6 +68,9 @@ export class WorkoutLibraryComponent {
   private pendingEnrollment: ProgramEnrollment | null = null;
   readonly tab = signal<'mine' | 'sessions'>('sessions');
   readonly query = signal('');
+  readonly searchOpen = signal(false);
+  private readonly changes = inject(ChangeDetectorRef);
+  @ViewChild('searchField') private searchField?: ElementRef<HTMLInputElement>;
   private readonly confirmation = inject(ConfirmationService);
   private readonly message = inject(NzMessageService);
   readonly blockPage = signal(0);
@@ -203,6 +208,19 @@ export class WorkoutLibraryComponent {
       if (this.dialog?.nativeElement.open) this.dialog.nativeElement.close();
     });
   }
+  toggleSearch(trigger: HTMLButtonElement) {
+    if (this.searchOpen()) {
+      this.searchOpen.set(false);
+      this.search('');
+      trigger.focus({ preventScroll: true });
+      return;
+    }
+    this.searchOpen.set(true);
+    // Focus during the tap so mobile Safari can show the keyboard.
+    this.changes.detectChanges();
+    this.searchField?.nativeElement.focus({ preventScroll: true });
+  }
+
   setTab(tab: 'mine' | 'sessions') {
     this.tab.set(tab);
     this.query.set('');

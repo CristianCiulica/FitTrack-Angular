@@ -32,7 +32,6 @@ import { ProfileService } from '../../core/services/profile.service';
 import { DropSetLog, MuscleGroup, Workout } from '../../core/models/workout.model';
 import { estimateSessionCalories, estimateSessionMinutes } from '../../core/utils/workout-calories';
 import { WorkoutModalComponent } from '../../shared/components/workout-modal/workout-modal.component';
-import { AppMenuComponent } from '../../shared/components/app-menu/app-menu.component';
 
 const HOME_ROUTINES: Routine[] = [
   {
@@ -453,7 +452,6 @@ import { NzModalModule } from 'ng-zorro-antd/modal';
     NzDrawerModule,
     NzModalModule,
     WorkoutModalComponent,
-    AppMenuComponent,
   ],
   templateUrl: './start-workout.component.html',
   styleUrls: ['./start-workout.component.scss', './workout-live-layout.scss', './gym-plan.scss', './create-workout-action.scss', './treadmill-session.scss', './legends-collection.scss', './load-comparison.scss']

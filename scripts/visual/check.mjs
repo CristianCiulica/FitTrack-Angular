@@ -100,6 +100,32 @@ try {
           if (path === 'dashboard') await page.waitForSelector('ft-tab-bar .ft-blur-tabs');
           assert.equal(await page.evaluate(() => document.querySelectorAll('.lg-tab-bar-glass, .lg-glass').length), 0);
         }
+        if (path === 'start-workout') {
+          const field = '.library-heading input[type="search"]';
+          const toggle = '.library-heading .search-toggle';
+          const offset = () => page.$eval('.library-tabs', tabs => {
+            const heading = document.querySelector('.library-toolbar + .library-section-heading');
+            return heading.getBoundingClientRect().top - tabs.getBoundingClientRect().bottom;
+          });
+          assert.equal(await page.$(field), null);
+          const gap = await offset();
+          assert.ok(gap >= 0 && gap <= 21, 'Unexpected space below the library tabs: ' + gap);
+          await page.locator(toggle).click();
+          await page.waitForSelector(field + ':focus', { timeout: 5000 });
+          assert.equal(await offset(), gap);
+          await page.keyboard.type('zznoresults');
+          await page.waitForSelector('.preset-row', { hidden: true, timeout: 5000 });
+          assert.equal(await page.$('.preset-row'), null);
+          await page.keyboard.press('Escape');
+          await page.waitForSelector(toggle + ':focus', { timeout: 5000 });
+          await page.waitForSelector('.preset-row', { timeout: 5000 });
+          assert.equal(await page.$(field), null);
+          await page.locator('.library-tabs button:last-child').click();
+          await page.locator(toggle).click();
+          await page.waitForSelector(field + '[placeholder="Search plans"]:focus', { timeout: 5000 });
+          await page.locator(toggle).click();
+          await page.waitForSelector(field, { hidden: true, timeout: 5000 });
+        }
         if (path === 'workouts') {
           const list = '.month-list';
           await page.waitForSelector(list + ' > article + article', { timeout: 5000 });

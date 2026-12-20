@@ -6,10 +6,6 @@
 
         <!-- SETUP STATE -->
         <ng-container *ngIf="state() === 'setup'">
-          <header class="page-heading">
-            <app-menu />
-            <h1>Workout</h1>
-          </header>
           <app-workout-library
             [gymRoutines]="gymRoutines"
             [homeRoutines]="homeRoutines"

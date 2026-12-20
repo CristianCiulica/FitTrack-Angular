@@ -1,3 +1,31 @@
+<header class="page-heading library-heading" [class.searching]="searchOpen()"
+  (keydown.escape)="searchOpen() && toggleSearch(searchToggle)">
+  <app-menu />
+  <h1>Workout</h1>
+  @if (searchOpen()) {
+    <label class="library-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5" />
+      </svg>
+      <input #searchField type="search" enterkeyhint="search" autocomplete="off"
+        [ngModel]="query()" (ngModelChange)="search($event)"
+        (keydown.enter)="searchField.blur()"
+        [placeholder]="tab() === 'mine' ? 'Search plans' : 'Search workouts'"
+        aria-label="Search training library" />
+    </label>
+  }
+  <button #searchToggle type="button" class="search-toggle"
+    [attr.aria-label]="searchOpen() ? 'Close search' : 'Search training library'"
+    [attr.aria-expanded]="searchOpen()" (click)="toggleSearch(searchToggle)">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      @if (searchOpen()) {
+        <path d="M6 6l12 12M18 6 6 18" />
+      } @else {
+        <circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5" />
+      }
+    </svg>
+  </button>
+</header>
 @if (tab() === 'mine' && activeSummary(); as active) {
   <section class="active-program">
     <div class="active-program-copy">
@@ -40,17 +68,6 @@
     <button type="button" [class.active]="tab() === 'sessions'" [attr.aria-pressed]="tab() === 'sessions'" (click)="setTab('sessions')">Single sessions</button>
     <button type="button" [class.active]="tab() === 'mine'" [attr.aria-pressed]="tab() === 'mine'" (click)="setTab('mine')">Plans</button>
   </div>
-  <label class="library-search"
-    ><svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="10" cy="10" r="6" />
-      <path d="m15 15 5 5" /></svg
-    ><input
-      type="search"
-      [ngModel]="query()"
-      (ngModelChange)="search($event)"
-      placeholder="Search workouts"
-      aria-label="Search training library"
-  /></label>
 </div>
 @if (tab() === 'mine') {
   @if (filteredSaved().length) {
