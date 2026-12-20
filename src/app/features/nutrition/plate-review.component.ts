@@ -7,42 +7,65 @@ import { ApiService } from '../../core/services/api.service';
 import { FoodEntry, nutrientKeys, Nutrients } from '../../core/models/nutrition.model';
 import { summarize } from './nutrition-math';
 
-type Item = {name:string; grams:number; id:string} & Record<keyof Nutrients,number>;
-type Estimate = {items:Omit<Item,'id'>[];uncertainty:string};
-export type PlateRow = Pick<FoodEntry,'id'|'amount'|'food'>;
+type Item = { name: string; grams: number; id: string } & Record<keyof Nutrients, number>;
+type Estimate = { items: Omit<Item, 'id'>[]; uncertainty: string };
+export type PlateRow = Pick<FoodEntry, 'id' | 'amount' | 'food'>;
 
-export function portions(items:Item[]):PlateRow[] {
-  return items.map(({id,name,grams,kcal,protein,carbs,fat}) => ({
-    id, amount:grams,
-    food:{name:name.trim(),origin:'manual',basis:'g',brand:'Photo estimate',values:{kcal,protein,carbs,fat}},
+export function portions(items: Item[]): PlateRow[] {
+  return items.map(({ id, name, grams, kcal, protein, carbs, fat }) => ({
+    id,
+    amount: grams,
+    food: {
+      name: name.trim(),
+      origin: 'manual',
+      basis: 'g',
+      brand: 'Photo estimate',
+      values: { kcal, protein, carbs, fat },
+    },
   }));
 }
 
-async function preparePhoto(file:File) {
-  if (!file.type.startsWith('image/') || file.type.includes('svg') || file.size > 16*1024*1024)
+// Allocate tenths of a gram by largest remainder. Always start from the
+// original estimates so repeated weight changes cannot accumulate rounding.
+export function distributeWeight(items: Item[], grams: number): Item[] {
+  const sum = items.reduce((n, item) => n + item.grams, 0);
+  if (!sum || !grams) return items;
+  const target = Math.round(grams * 10);
+  const exact = items.map((i) => (target * i.grams) / sum);
+  const units = exact.map(Math.floor);
+  const extra = target - units.reduce((a, b) => a + b, 0);
+  const order = items.map((_, i) => i).sort((a, b) => exact[b] - units[b] - (exact[a] - units[a]));
+  for (const index of order.slice(0, extra)) units[index]++;
+  return items.map((item, i) => ({ ...item, grams: units[i] / 10 }));
+}
+
+async function preparePhoto(file: File) {
+  if (!file.type.startsWith('image/') || file.type.includes('svg') || file.size > 16 * 1024 * 1024)
     throw new Error('Unsupported photo');
   const source = new Image();
   const url = URL.createObjectURL(file);
   try {
     source.src = url;
     await source.decode();
-    const scale = Math.min(1,768/Math.max(source.naturalWidth,source.naturalHeight));
+    const scale = Math.min(1, 768 / Math.max(source.naturalWidth, source.naturalHeight));
     const canvas = document.createElement('canvas');
-    canvas.width = Math.round(source.naturalWidth*scale);
-    canvas.height = Math.round(source.naturalHeight*scale);
+    canvas.width = Math.round(source.naturalWidth * scale);
+    canvas.height = Math.round(source.naturalHeight * scale);
     const context = canvas.getContext('2d');
     if (!context || !canvas.width || !canvas.height) throw new Error('Invalid image');
-    context.drawImage(source,0,0,canvas.width,canvas.height);
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
     // Only the rendered pixels are sent, never the original or its EXIF metadata.
-    return canvas.toDataURL('image/jpeg',.78);
-  } finally { URL.revokeObjectURL(url); }
+    return canvas.toDataURL('image/jpeg', 0.78);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 @Component({
-  selector:'app-plate-review',
-  imports:[FormsModule,DecimalPipe],
-  templateUrl:'./plate-review.component.html',
-  styleUrl:'./plate-review.component.scss',
+  selector: 'app-plate-review',
+  imports: [FormsModule, DecimalPipe],
+  templateUrl: './plate-review.component.html',
+  styleUrl: './plate-review.component.scss',
 })
 export class PlateReviewComponent {
   private readonly api = inject(ApiService);
@@ -56,47 +79,92 @@ export class PlateReviewComponent {
   readonly items = signal<Item[]>([]);
   readonly note = signal('');
   readonly keys = nutrientKeys;
-  readonly totals = computed(() => summarize(portions(this.items())).values);
-  readonly valid = computed(() => this.items().length > 0 && this.items().every(item =>
-    item.name.trim() && item.grams > 0 && item.grams <= 5000 && nutrientKeys.every(key =>
-      Number.isFinite(item[key]) && item[key] >= 0 && item[key] <= (key === 'kcal' ? 950 : 100))));
-  hint = '';
+  readonly macros = ['protein', 'carbs', 'fat'] as const;
+  readonly weight = signal('');
+  readonly grams = computed(() => {
+    const value = this.weight().trim().replace(',', '.');
+    if (!value) return 0;
+    return /^\d{1,4}(?:\.\d)?$/.test(value) && +value > 0 && +value <= 5000 ? +value : -1;
+  });
+  readonly rows = computed(() => distributeWeight(this.items(), Math.max(0, this.grams())));
+  readonly totalWeight = computed(() => this.rows().reduce((sum, item) => sum + item.grams, 0));
+  readonly totals = computed(() => summarize(portions(this.rows())).values);
+  readonly valid = computed(
+    () =>
+      this.grams() >= 0 &&
+      this.rows().length > 0 &&
+      this.rows().every(
+        (item) =>
+          item.name.trim() &&
+          item.grams > 0 &&
+          item.grams <= 5000 &&
+          nutrientKeys.every(
+            (key) =>
+              Number.isFinite(item[key]) &&
+              item[key] >= 0 &&
+              item[key] <= (key === 'kcal' ? 950 : 100),
+          ),
+      ),
+  );
 
-  async choose(file?:File) {
-    if (!file || this.loading()) return;
+  async choose(file?: File) {
+    if (!file || this.loading() || this.saving()) return;
+    if (this.image()) this.weight.set('');
     this.image.set('');
     this.status.set('');
     this.note.set('');
     this.items.set([]);
     this.loading.set(true);
-    try { this.image.set(await preparePhoto(file)); }
-    catch { this.status.set('Choose a readable photo smaller than 16 MB. Try JPEG or PNG.'); }
-    finally { this.loading.set(false); }
+    try {
+      this.image.set(await preparePhoto(file));
+    } catch {
+      this.status.set('Choose a readable photo smaller than 16 MB. Try JPEG or PNG.');
+    } finally {
+      this.loading.set(false);
+    }
   }
   analyze() {
-    if (!this.image() || this.loading() || this.saving()) return;
+    if (!this.image() || this.loading() || this.saving() || this.grams() < 0 || this.items().length)
+      return;
     this.loading.set(true);
     this.status.set('');
-    this.api.post<Estimate>('/nutrition/plate',{image:this.image(),hint:this.hint.trim()})
-      .pipe(takeUntilDestroyed(this.destroy)).subscribe({
-        next: result => {
+    this.api
+      .post<Estimate>('/nutrition/plate', {
+        image: this.image(),
+        hint: this.grams()
+          ? 'The combined net weight of all food is ' +
+            this.grams() +
+            ' g. Identify the foods and divide this total among them by estimated mass, considering density.'
+          : '',
+      })
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe({
+        next: (result) => {
           this.loading.set(false);
           this.note.set(result.uncertainty);
-          if (!result.items.length) this.status.set('No food recognized. Try another photo or log manually.');
-          this.items.set(result.items.map(item => ({...item,id:crypto.randomUUID()})));
+          if (!result.items.length)
+            this.status.set('No food recognized. Try another photo or log manually.');
+          this.items.set(result.items.map((item) => ({ ...item, id: crypto.randomUUID() })));
         },
-        error: (e:HttpErrorResponse) => {
+        error: (e: HttpErrorResponse) => {
           this.loading.set(false);
-          this.status.set(e.status === 429 ? 'Daily photo limit reached. Try again tomorrow.' :
-            'Could not estimate this meal. Try again or enter it manually.');
+          this.status.set(
+            e.status === 429
+              ? 'Daily photo limit reached. Try again tomorrow.'
+              : 'Could not estimate this meal. Try again or enter it manually.',
+          );
         },
       });
   }
-  update(row:Item,key:keyof Omit<Item,'id'>,value:string|number) {
-    this.items.update(items => items.map(item => item.id === row.id ? {...item,[key]:value} : item));
+  update(row: Item, key: keyof Omit<Item, 'id'>, value: string | number) {
+    this.items.update((items) =>
+      items.map((item) => (item.id === row.id ? { ...item, [key]: value } : item)),
+    );
   }
-  remove(row:Item) { this.items.update(items => items.filter(item => item !== row)); }
+  remove(row: Item) {
+    this.items.update((items) => items.filter((item) => item.id !== row.id));
+  }
   confirm() {
-    if (this.valid() && !this.saving()) this.confirmed.emit(portions(this.items()));
+    if (this.valid() && !this.saving()) this.confirmed.emit(portions(this.rows()));
   }
 }

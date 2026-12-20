@@ -324,9 +324,10 @@
   #editor
   class="nutrition-editor"
   [class.food-browser]="pane() === 'find' && !scanning() && ingredientIndex === null"
+  [class.meal-photo]="pane() === 'photo'"
   [class.scanner-open]="scanning()"
   [class.portion-sheet]="
-    pane() === 'portion' || pane() === 'library' || (pane() === 'find' && !scanning())
+    pane() === 'photo' || pane() === 'portion' || pane() === 'library' || (pane() === 'find' && !scanning())
   "
   [class.find-sheet]="pane() === 'library' || (pane() === 'find' && !scanning())"
   aria-labelledby="editor-title"

@@ -7,34 +7,46 @@ import { PlateReviewComponent } from './plate-review.component';
 const rice = { name: 'Rice', grams: 100, kcal: 130, protein: 3, carbs: 28, fat: 1 };
 
 function create(fail = false) {
-  const post = vi.fn(() => fail ? throwError(() => ({status: 429})) :
-    of({ items: [rice], uncertainty: 'Check the portion.' }));
-  TestBed.configureTestingModule({providers: [{provide: ApiService, useValue: {post}}]});
+  const post = vi.fn(() =>
+    fail
+      ? throwError(() => ({ status: 429 }))
+      : of({ items: [rice], uncertainty: 'Check the portion.' }),
+  );
+  TestBed.configureTestingModule({ providers: [{ provide: ApiService, useValue: { post } }] });
   const editor = TestBed.createComponent(PlateReviewComponent).componentInstance;
   const save = vi.fn();
   editor.confirmed.subscribe(save);
   editor.image.set('data:image/jpeg;base64,/9j/AAAA');
-  return {editor, post, save};
+  return { editor, post, save };
 }
 
 it('only sends the image on request and only logs the corrected portions on confirmation', () => {
-  const {editor, post, save} = create();
+  const { editor, post, save } = create();
   expect(post).not.toHaveBeenCalled();
   editor.analyze();
   expect(post).toHaveBeenCalledOnce();
   const row = editor.items()[0];
   editor.update(row, 'grams', 200);
-  expect(editor.totals()).toEqual({kcal: 260, protein: 6, carbs: 56, fat: 2});
+  expect(editor.totals()).toEqual({ kcal: 260, protein: 6, carbs: 56, fat: 2 });
   expect(save).not.toHaveBeenCalled();
   editor.confirm();
-  expect(save.mock.calls[0][0]).toEqual([{
-    id: row.id, amount: 200, food: {name: 'Rice', basis: 'g', origin: 'manual',
-      brand: 'Photo estimate', values: {kcal: 130, protein: 3, carbs: 28, fat: 1}},
-  }]);
+  expect(save.mock.calls[0][0]).toEqual([
+    {
+      id: row.id,
+      amount: 200,
+      food: {
+        name: 'Rice',
+        basis: 'g',
+        origin: 'manual',
+        brand: 'Photo estimate',
+        values: { kcal: 130, protein: 3, carbs: 28, fat: 1 },
+      },
+    },
+  ]);
 });
 
 it('blocks invalid and removed items', () => {
-  const {editor, save} = create();
+  const { editor, save } = create();
   editor.analyze();
   editor.update(editor.items()[0], 'grams', 0);
   editor.confirm();
@@ -44,10 +56,44 @@ it('blocks invalid and removed items', () => {
 });
 
 it('handles the daily cap without automatically resending a photo', () => {
-  const {editor, post, save} = create(true);
+  const { editor, post, save } = create(true);
   editor.analyze();
   expect(editor.status()).toContain('Daily photo limit');
   expect(post).toHaveBeenCalledOnce();
   expect(editor.loading()).toBe(false);
   expect(save).not.toHaveBeenCalled();
+});
+
+it('splits one scale reading across foods, recalculates offline and logs the adjusted grams', () => {
+  const { editor, post, save } = create();
+  editor.weight.set('450');
+  editor.analyze();
+  expect(post.mock.calls[0]).toEqual([
+    '/nutrition/plate',
+    expect.objectContaining({ hint: expect.stringContaining('450 g') }),
+  ]);
+  editor.items.set([
+    { ...rice, id: 'a', grams: 170 },
+    { ...rice, id: 'b', name: 'Chicken', grams: 280, kcal: 145, protein: 15 },
+  ]);
+  editor.weight.set('225');
+  expect(editor.rows().map((r) => r.grams)).toEqual([85, 140]);
+  expect(editor.totals()).toEqual({ kcal: 313.5, protein: 23.55, carbs: 63, fat: 2.25 });
+  editor.weight.set('225,5');
+  expect(editor.totalWeight()).toBeCloseTo(225.5);
+  editor.weight.set('225');
+  editor.confirm();
+  expect(save.mock.calls[0][0].map((r: { amount: number }) => r.amount)).toEqual([85, 140]);
+  editor.remove(editor.rows()[0]);
+  expect(editor.rows()[0].grams).toBe(225);
+  expect(post).toHaveBeenCalledOnce();
+});
+
+it('does not send invalid scale readings', () => {
+  const { editor, post } = create();
+  for (const value of ['0', '-5', '100kg', '1.25', '5001']) {
+    editor.weight.set(value);
+    editor.analyze();
+  }
+  expect(post).not.toHaveBeenCalled();
 });

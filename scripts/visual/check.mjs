@@ -116,10 +116,11 @@ try {
             el.dispatchEvent(new Event('change', {bubbles:true}));
           });
           await page.waitForSelector('app-plate-review img');
+          await page.type('app-plate-review #meal-weight', '150');
           await page.$eval('app-plate-review button.primary', el => el.click());
           await page.waitForSelector('app-plate-review .total');
-          assert.ok(await page.$eval('app-plate-review .total', el => el.textContent.includes('130 kcal')));
-          await page.$eval('app-plate-review .item input[type=number]', el => {
+          assert.ok(await page.$eval('app-plate-review .total', el => el.textContent.includes('195 kcal')));
+          await page.$eval('app-plate-review #meal-weight', el => {
             el.value = '200';
             el.dispatchEvent(new Event('input', {bubbles:true}));
           });
