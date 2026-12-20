@@ -47,6 +47,7 @@ async function preparePhoto(file:File) {
 export class PlateReviewComponent {
   private readonly api = inject(ApiService);
   private readonly destroy = inject(DestroyRef);
+  readonly meal = input('');
   readonly saving = input(false);
   readonly confirmed = output<PlateRow[]>();
   readonly image = signal('');

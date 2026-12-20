@@ -175,3 +175,21 @@ it('copies a day with fresh IDs and keeps each food in its original meal', async
   expect(new Set(saved.map(row => row.id)).size).toBe(2);
   expect(saved.some(row => ['0', '1'].includes(row.id))).toBe(false);
 });
+
+it('logs a corrected photo meal once with all macros in the selected meal and day', async () => {
+  const {diary, api} = await fixture();
+  await diary.load(diary.today);
+  api.put.mockClear();
+  diary.photoEnabled.set(true);
+  diary.activeMeal.set('lunch');
+  const before = diary.totals().values;
+  const items = [
+    {id:crypto.randomUUID(),amount:150,food:{...food,values:{kcal:130,protein:3,carbs:28,fat:1}}},
+    {id:crypto.randomUUID(),amount:100,food:{...food,name:'Chicken',values:{kcal:165,protein:31,carbs:0,fat:4}}},
+  ];
+  await Promise.all([diary.savePlate(items), diary.savePlate(items)]);
+  expect(api.put).toHaveBeenCalledOnce();
+  expect(diary.entriesFor(diary.today,'lunch').map(e=>e.id).sort()).toEqual(items.map(i=>i.id).sort());
+  expect(diary.totals().values).toEqual({kcal:before.kcal+360,protein:before.protein+35.5,
+    carbs:before.carbs+42,fat:before.fat+5.5});
+});

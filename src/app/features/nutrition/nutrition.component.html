@@ -85,6 +85,10 @@
     }
     <ft-macro-summary [total]="loaded() ? totals() : null" />
   </section>
+  <ng-template #mealPhotoIcon><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M3 8a2 2 0 0 1 2-2h3l2-3h4l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg></ng-template>
   <div class="main-actions">
     <button
       type="button"
@@ -102,6 +106,11 @@
     >
       <ng-container [ngTemplateOutlet]="scanIcon" /> Scan barcode
     </button>
+    @if (photoEnabled()) {
+      <button type="button" class="quiet scan-button add-meal" [disabled]="!loaded() || busy()" (click)="addMealPhoto()">
+        <ng-container [ngTemplateOutlet]="mealPhotoIcon" /> Add meal from photo
+      </button>
+    }
   </div>
   @if (error()) {
     <div class="status notice" role="status">
@@ -407,7 +416,7 @@
     </div>
     @switch (pane()) {
       @case ('photo') {
-        <app-plate-review [saving]="busy()" (confirmed)="savePlate($event)" />
+        <app-plate-review [meal]="activeMeal()" [saving]="busy()" (confirmed)="savePlate($event)" />
       }
       @case ('find') {
         <div class="find-panel" [hidden]="scanning()">
@@ -433,10 +442,7 @@
           </form>
           @if (photoEnabled() && ingredientIndex === null) {
             <button type="button" class="photo-shortcut" (click)="openPhoto()">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                <path d="M3 8a2 2 0 0 1 2-2h3l2-3h4l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                <circle cx="12" cy="13" r="4"/>
-              </svg>
+              <ng-container [ngTemplateOutlet]="mealPhotoIcon" />
               Estimate from photo
             </button>
           }

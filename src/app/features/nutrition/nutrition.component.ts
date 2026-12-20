@@ -413,6 +413,10 @@ export class NutritionComponent {
     this.activeMeal.set(meal);
   }
 
+  addMealPhoto() {
+    if (this.photoEnabled()) this.open(this.suggestedMeal(), 'photo');
+  }
+
   openPhoto() {
     this.invalidateCatalog();
     this.editorError.set('');

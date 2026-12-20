@@ -38,6 +38,7 @@
         <span>{{totals().protein | number:'1.0-1'}} g protein · {{totals().carbs | number:'1.0-1'}} g carbs · {{totals().fat | number:'1.0-1'}} g fat</span>
       </div>
     } @else { <p role="alert">Check names, grams and nutrition per 100 g for each food.</p> }
-    <button type="button" class="primary" [disabled]="!valid()" (click)="confirm()">Add to diary</button>
+    <p>Calories, protein, carbs and fat will be added to {{meal()}}. You can edit each food separately.</p>
+    <button type="button" class="primary" [disabled]="!valid() || saving()" (click)="confirm()">{{saving() ? 'Adding meal…' : 'Add meal'}}</button>
   }
 </fieldset>
