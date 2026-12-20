@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Schema, model } from 'mongoose';
 import { z } from 'zod';
 
@@ -5,6 +6,7 @@ import { z } from 'zod';
 const budget = new Schema({
   _id: {type:String, required:true},
   used: {type:Number, required:true},
+  accounts: {type:Map, of:Number},
   expires: {type:Date, expires:0},
 });
 const PlateBudget = model('PlateBudget',budget);
@@ -15,13 +17,23 @@ export function dailyLimit() {
     ? value : 0;
 }
 
-export async function reserveAnalysis(limit: number) {
-  if (limit < 1) return false;
-  const day = new Date().toISOString().slice(0,10);
+const calendar = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Bucharest', year:'numeric', month:'2-digit', day:'2-digit',
+});
+
+export function budgetDay(now: Date) {
+  return calendar.format(now);
+}
+
+export async function reserveAnalysis(limit: number, uid: string) {
+  if (!uid || !Number.isSafeInteger(limit) || limit < 1) return false;
+  const day = budgetDay(new Date());
+  // A single atomic update reserves both quotas, even across server replicas.
+  const key = 'accounts.' + createHash('sha256').update(day + ':' + uid).digest('hex');
   try {
     await PlateBudget.findOneAndUpdate(
-      {_id: day, used: {$lt: limit}},
-      {$inc: {used: 1}, $setOnInsert: {expires: new Date(Date.now()+3*86400000)}},
+      {_id: day, used: {$lt: limit}, [key]: {$not: {$gte: 3}}},
+      {$inc: {used: 1, [key]: 1}, $setOnInsert: {expires: new Date(Date.now()+3*86400000)}},
       {upsert:true, returnDocument:'after'},
     );
     return true;

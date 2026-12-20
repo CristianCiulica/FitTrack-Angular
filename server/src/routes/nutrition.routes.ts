@@ -92,14 +92,14 @@ router.get('/catalog', catalogSearchLimit, async (req, res, next) => {
 });
 
 router.post('/plate', rateLimit({
-  windowMs: 86400000, limit: 5, keyGenerator: req => req.user!.uid,
+  windowMs: 60000, limit: 12, keyGenerator: req => req.user!.uid,
 }), async (req, res, next) => {
   const limit = dailyLimit();
   if (!limit) { res.status(503).json({error:'Photo estimates are off.'}); return; }
   const input = photoInput.safeParse(req.body);
   if (!input.success) { res.status(400).json({error:'Choose a smaller JPEG.'}); return; }
   try {
-    if (!await reserveAnalysis(limit)) {
+    if (!await reserveAnalysis(limit, req.user!.uid)) {
       res.status(429).json({error:'Daily photo budget reached.'});
       return;
     }

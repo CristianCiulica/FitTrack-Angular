@@ -8,6 +8,7 @@
     <label>What’s on your plate? (optional)
       <input [(ngModel)]="hint" maxlength="200" placeholder="e.g. 150 g rice, 1 tsp olive oil" />
     </label>
+    <p>Up to 3 photo requests per account each day. Resets at midnight (Bucharest time). Failed attempts count.</p>
     <p>Include the whole plate and mention sauces or oils. Avoid faces and personal details.</p>
     <p>By tapping Estimate, you send the resized image and note to OpenAI. FitTrack only saves the foods you confirm.</p>
     <button class="primary" type="button" (click)="analyze()" [disabled]="!image()">Estimate meal</button>

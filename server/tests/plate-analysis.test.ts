@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {dailyLimit, estimatePlate, photoInput, plateResult} from '../src/services/plate-analysis';
+import {budgetDay, reserveAnalysis, dailyLimit, estimatePlate, photoInput, plateResult} from '../src/services/plate-analysis';
 
 test('photo analysis is off unless configured with a positive daily maximum', () => {
   const previous = {...process.env};
@@ -28,4 +28,22 @@ test('photo input and provider output have bounded fields', async () => {
   });
   assert.deepEqual(data,result);
   await assert.rejects(estimatePlate(input,async () => Response.json({status:'incomplete'})));
+});
+
+test('daily photo quotas reset at Romanian midnight in winter and summer', () => {
+  assert.equal(budgetDay(new Date('2026-12-20T21:59:59Z')), '2026-12-20');
+  assert.equal(budgetDay(new Date('2026-12-20T22:00:00Z')), '2026-12-21');
+  assert.equal(budgetDay(new Date('2026-06-20T21:00:00Z')), '2026-06-21');
+});
+
+test('concurrent photo reservations respect both caps', {skip: !process.env.PLATE_TEST_MONGO}, async () => {
+  const mongoose = (await import('mongoose')).default;
+  await mongoose.connect(process.env.PLATE_TEST_MONGO!, {dbName:'plate_test_' + Date.now()});
+  try {
+    const attempts = await Promise.all(Array.from({length:20}, () => reserveAnalysis(5, 'first')));
+    assert.equal(attempts.filter(Boolean).length, 3);
+    assert.equal(await reserveAnalysis(5, 'second'), true);
+    assert.equal(await reserveAnalysis(5, 'second'), true);
+    assert.equal(await reserveAnalysis(5, 'third'), false);
+  } finally { await mongoose.disconnect(); }
 });
