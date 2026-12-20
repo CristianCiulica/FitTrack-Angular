@@ -10,7 +10,7 @@ Evaluare locală din 17 decembrie 2026. Recomand o versiune de test internă. Pu
 - Android. Build local debug și AAB nesemnat, 10 teste Java. Verifică pe Android 14+ accesul la pași din Health Connect și declarația de utilizare în Play Console. Pe versiuni mai vechi, controlul de citire trebuie să lipsească. Verifică adăugarea widgetului, ambele acțiuni și deschiderea cu aplicația oprită sau în fundal.
 - iOS. Activează HealthKit în profilul de distribuție pentru com.fittrack.app și pregătește semnarea extensiei com.fittrack.app.QuickActions. Testează widgetul mediu pe iOS 17+, ambele linkuri și revenirea din fundal.
 - Confidențialitate. Citirea pașilor are loc doar la apăsare. Testează permisiune respinsă, revocată, lipsă de date și zero real. Verifică să nu se dubleze totalurile și să nu apară datele dispozitivului în API, analytics, stocare persistentă sau pe widget.
-- Progress. În Exercises verifică săptămâna la trecerea dintre luni, două ședințe în aceeași zi, seturile fără greutăți și opțiunile de recuperare. Tired și Sore ascund sugestiile de progresie. Selecția nu se sincronizează.
+- Progress. Verifică deschiderea directă a calendarului și a statisticilor lunare, fără selector de taburi.
 
 ## Actualizare din 19 decembrie 2026
 
@@ -22,7 +22,7 @@ Firebase a servit pachetul main-GCPH63DV.js pe /nutrition, iar Render a raportat
 - API. Build și 32 de teste trecute, inclusiv agregarea evenimentelor pe minut. Auditul a rămas cu 11 rezultate (2 critice, 1 ridicat și 8 moderate). Revizuiește migrarea MongoDB/Mongoose, Zod și lanțul de dependențe uuid înainte de lansarea generală.
 - Verifică în logurile Render mesajul `[api-minute]` după instalarea versiunii. Contoarele sunt locale fiecărui proces. Configurează alerte externe pentru indisponibilitate, răspunsuri 5xx, cereri de peste două secunde și limitări repetate. Oprirea procesului poate pierde ultimul interval.
 - Android CI rulează fără OAuth doar în debug. În acest caz testul de pornire nu verifică Google Sign-In, iar bundle-ul de release este omis. Configurează secretul ANDROID_GOOGLE_SERVICES_JSON pentru build-ul complet.
-- Verifică pe un cont de test copierea unei zile cu două mese, apoi redeschide jurnalul pe alt dispozitiv. Confirmă că porțiile deja existente rămân intacte și că fiecare porție apare o singură dată. Compară graficul din Progress cu ultimele 12 sesiuni în kg și lb.
+- Verifică pe un cont de test copierea unei zile cu două mese, apoi redeschide jurnalul pe alt dispozitiv. Confirmă că porțiile deja existente rămân intacte și că fiecare porție apare o singură dată.
 
 ### Încărcare locală după actualizarea dependențelor
 

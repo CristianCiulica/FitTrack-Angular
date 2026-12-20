@@ -101,30 +101,9 @@ try {
           assert.equal(await page.evaluate(() => document.querySelectorAll('.lg-tab-bar-glass, .lg-glass').length), 0);
         }
         if (path === 'progress') {
-          const tap = async selector => {
-            await page.waitForSelector(selector, { visible: true, timeout: 8000 });
-            await page.$eval(selector, button => button.scrollIntoView({block: 'center', behavior: 'instant'}));
-            await page.waitForFunction(target => {
-              const button = document.querySelector(target);
-              if (!button) return false;
-              const bounds = button.getBoundingClientRect();
-              return button.contains(document.elementFromPoint(
-                bounds.left + bounds.width / 2, bounds.top + bounds.height / 2));
-            }, { timeout: 5000 }, selector);
-            await page.locator(selector).setTimeout(8000).click();
-          };
-          await tap('.progress-tabs button:last-child');
-          await page.waitForSelector('.training-days', { timeout: 5000 });
-          assert.equal(await page.$$eval('.training-days i', days => days.length), 7);
-          await tap('.muscle-groups button');
-          await tap('.check-in button:last-child');
-          await page.waitForSelector('.check-in button:last-child[aria-pressed="true"]', { timeout: 5000 });
-          await tap('.record-card summary');
-          await page.waitForSelector('.trend polyline', { timeout: 5000 });
-          assert.equal(await page.$('.trend p'), null);
-          await tap('.check-in button:first-child');
-          await page.waitForSelector('.trend p', { timeout: 5000 });
-          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+          await page.waitForSelector('app-activity-calendar', { timeout: 5000 });
+          await page.waitForSelector('.month-overview', { visible: true, timeout: 5000 });
+          assert.equal(await page.$('.progress-tabs, app-exercise-records, .check-in'), null);
         }
         assert.deepEqual(errors, []);
       } catch (error) {

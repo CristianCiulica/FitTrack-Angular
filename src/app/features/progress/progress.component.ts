@@ -1,6 +1,5 @@
 import { ActivatedRoute } from '@angular/router';
 import { FitAction } from '../../shared/glisse/controls';
-import { ExerciseRecordsComponent } from './exercise-records/exercise-records.component';
 import {
   Component,
   computed,
@@ -34,7 +33,6 @@ import { trainingProgress } from '../../core/utils/training-progress';
   imports: [
     FitAction,
     CommonModule,
-    ExerciseRecordsComponent,
     NzLayoutModule,
     NzIconModule,
     AppMenuComponent,
@@ -99,7 +97,6 @@ export class ProgressComponent implements OnInit {
       (event.shiftKey ? last : first).focus();
     }
   }
-  readonly tab = signal<'overview' | 'exercises'>('overview');
   readonly today = signal(new Date());
   readonly initialDay = this.calendarDay(inject(ActivatedRoute).snapshot.queryParamMap.get('date'));
   readonly period = signal(new Date(this.initialDay.getFullYear(), this.initialDay.getMonth(), 1));

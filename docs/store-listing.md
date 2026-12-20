@@ -14,12 +14,12 @@ Log sets, track runs and scan foods. See your training and meals in one place.
 
 ## Full description
 
-Start your next workout with a record of what you did last time. Log weight and reps as you train, then open Progress to compare your best sets across your last 12 sessions.
+Start your next workout with a record of what you did last time. Log weight and reps as you train, then open Progress to review your calendar and monthly totals.
 
 Plan your week
 
 - Pick a day on the calendar to see your activity and nutrition.
-- Review your workout history and see when you last trained each muscle group.
+- Review your workout history and track your weekly goal.
 - Record a run and revisit the route, distance and time.
 
 Keep a food diary
@@ -36,7 +36,7 @@ Barcode coverage varies by product. The scanner uses the camera. Route recording
 
 Use a dedicated review account with synthetic history. Supply credentials through the store review form only. Include two sessions of the same exercise and an earlier day with breakfast and dinner.
 
-1. Open Home and tap the calendar icon to open Progress. Select the trained muscle group and expand the exercise history.
+1. Open Home and tap the calendar icon to open Progress. Check that the calendar and monthly summary are visible.
 2. Open Nutrition on a later date. Use the meal menu to copy the earlier day. Confirm both meals appear under their original headings.
 3. Open barcode scanning on a physical phone. Allow camera access, toggle the torch on supported devices and close the scanner. Repeat with camera access denied and use manual entry.
 4. Start a workout and use the close button to cancel. Then complete a short session and inspect its summary.
