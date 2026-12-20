@@ -328,3 +328,25 @@ details[open] summary svg {
   p { margin: 12px 0 0; line-height: 1.5; }
 }
 .muscle-groups button small { display: block; }
+.week-note, .check-in small { font-size: 13px; color: var(--ink-secondary); line-height: 1.5; }
+.muscle-groups button > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.training-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  margin: 12px 0 8px;
+  max-width: 150px;
+  i { height: 9px; background: var(--hairline); border-radius: 3px; }
+  .trained { background: var(--accent); }
+}
+.check-in {
+  margin-bottom: 16px;
+  font-size: 15px;
+  div { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
+  button { color: inherit; background: var(--surface-strong); border: 1px solid var(--hairline);
+    min-height: 44px; padding: 0 16px; border-radius: 22px; cursor: pointer; font: inherit; }
+  [aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+}
+@media (max-width: 370px) {
+  .muscle-groups { grid-template-columns: 1fr; }
+}

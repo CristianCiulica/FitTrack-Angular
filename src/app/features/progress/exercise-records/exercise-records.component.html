@@ -24,6 +24,9 @@
     }
   </div>
   @if (!activeGroup()) {
+    @if (groups().length) {
+      <p class="week-note">Last 7 days · Filled blocks show training days. Today is on the right.</p>
+    }
     <div class="muscle-groups">
       @for (group of groups(); track group.name) {
         <button type="button" (click)="chooseGroup(group.name)">
@@ -32,12 +35,36 @@
             ><small
               >{{ group.count }} {{ group.count === 1 ? 'exercise' : 'exercises' }}</small
             >
+              <span class="training-days" aria-hidden="true">
+                @for (day of week(); track day) {
+                  <i [class.trained]="trainingDays().get(group.name)?.has(day)"></i>
+                }
+              </span>
+              <small>{{ trainingDays().get(group.name)?.size }} / 7 days trained</small>
               <small>Last trained · {{ lastTrained().get(group.name) | date:'MMM d' }}</small>
             </span
           ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5" /></svg>
         </button>
       }
     </div>
+  }
+  @if (activeGroup(); as muscle) {
+    <section class="check-in" aria-label="Recovery check-in">
+      <strong>How does this group feel today?</strong>
+      <div>
+        @for (option of feelings; track option) {
+          <button type="button" [attr.aria-pressed]="feeling() === option" (click)="checkIn(option)">{{ option }}</button>
+        }
+      </div>
+      <small aria-live="polite">
+        @switch (feeling()) {
+          @case ('Sore') { Consider a rest day or a different muscle group. }
+          @case ('Tired') { Keep the session easy and skip load increases. }
+          @case ('Fresh') { Review your recent sets before choosing your next target. }
+          @default { Optional · Your selection stays on this screen. }
+        }
+      </small>
+    </section>
   }
   @if (!records().length && !loading()) {
     <div class="records-empty">
@@ -64,7 +91,9 @@
           <div>
             <span>Starting point</span
             ><strong>
-              @if (!record.timed) {
+              @if (!record.timed && !record.initial.weight) {
+                {{ record.initial.reps }} <small>reps</small>
+              } @else if (!record.timed) {
                 {{ load(record.initial.weight) | number: '1.0-1' }} <small>{{ unit() }}</small>
               } @else {
                 {{ record.initial.reps }} <small>sec</small>
@@ -72,7 +101,7 @@
             </strong>
             <p>
               @if (!record.timed) {
-                {{ record.initial.reps }} reps
+                {{ record.initial.weight ? record.initial.reps + ' reps' : 'Bodyweight' }}
               } @else {
                 Timed hold
               }
@@ -80,16 +109,18 @@
             <time>{{ record.initial.date | date: 'MMM d, y' }}</time>
           </div>
           <div class="record-best">
-            <span>{{ record.timed ? 'Longest hold' : 'Weight PR' }}</span
+            <span>{{ record.timed ? 'Longest hold' : record.bestWeight.weight ? 'Weight PR' : 'Reps PR' }}</span
             ><strong>
-              @if (!record.timed) {
+              @if (!record.timed && !record.bestWeight.weight) {
+                {{ record.bestReps.reps }} <small>reps</small>
+              } @else if (!record.timed) {
                 {{ load(record.bestWeight.weight) | number: '1.0-1' }} <small>{{ unit() }}</small>
               } @else {
                 {{ record.bestReps.reps }} <small>sec</small>
               }
             </strong>
             <p>
-              @if (!record.timed) {
+              @if (!record.timed && record.bestWeight.weight) {
                 {{ record.bestWeight.reps }} reps at this weight
               } @else {
                 Personal best
@@ -100,7 +131,7 @@
             }}</time>
           </div>
         </div>
-        @if (!record.timed) {
+        @if (!record.timed && record.bestWeight.weight) {
           <div class="rep-record">
             <span>Reps PR</span
             ><strong
@@ -131,7 +162,9 @@
                     }
                   </svg>
                   <div><span>{{ trend.points[0].value }} {{ trend.unit }}</span><strong>{{ trend.points.at(-1)?.value }} {{ trend.unit }}</strong></div>
-                  <p>Next session · {{ trend.suggestion }}</p>
+                  @if (feeling() !== 'Tired' && feeling() !== 'Sore') {
+                    <p>Next session · {{ trend.suggestion }}</p>
+                  }
                 </figure>
               }
             }
@@ -143,7 +176,7 @@
                     ><small>{{ session.workout }}</small></span
                   ><strong>
                     @if (!record.timed) {
-                      {{ load(session.best.weight) | number: '1.0-1' }} {{ unit() }} ·
+                      @if (session.best.weight) { {{ load(session.best.weight) | number: '1.0-1' }} {{ unit() }} · }
                       {{ session.best.reps }} reps
                     } @else {
                       {{ session.best.reps }} sec

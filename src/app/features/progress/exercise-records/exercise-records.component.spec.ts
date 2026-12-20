@@ -30,6 +30,23 @@ describe('Exercise muscle group selection', () => {
     });
     component = TestBed.runInInjectionContext(() => new ExerciseRecordsComponent());
   });
+  it('counts unique days and excludes sessions outside the rolling week', () => {
+    const week = component.week();
+    expect(week).toHaveLength(7);
+    workouts.update(([first]) => [week[0], week[6], week[6], '2000-01-01'].map(date => ({...first, date})));
+    expect([...component.trainingDays().get('Arms')!]).toEqual(expect.arrayContaining([week[0],week[6]]));
+    expect(component.trainingDays().get('Arms')?.size).toBe(2);
+  });
+  it('keeps recovery selections separate for each muscle group and allows clearing them', () => {
+    component.chooseGroup('Chest');
+    component.checkIn('Sore');
+    component.chooseGroup('Arms');
+    expect(component.feeling()).toBe('');
+    component.chooseGroup('Chest');
+    expect(component.feeling()).toBe('Sore');
+    component.checkIn('Sore');
+    expect(component.feeling()).toBe('');
+  });
   it('charts a flat training history in chronological order', () => {
     workouts.update(([first]) => [{ ...first, date: '2026-10-04' }, first]);
     component.chooseGroup('Chest');

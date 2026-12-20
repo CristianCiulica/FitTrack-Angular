@@ -100,6 +100,20 @@ try {
           if (path === 'dashboard') await page.waitForSelector('ft-tab-bar .ft-blur-tabs');
           assert.equal(await page.evaluate(() => document.querySelectorAll('.lg-tab-bar-glass, .lg-glass').length), 0);
         }
+        if (path === 'progress') {
+          await page.click('.progress-tabs button:last-child');
+          await page.waitForSelector('.training-days', { timeout: 5000 });
+          assert.equal(await page.$$eval('.training-days i', days => days.length), 7);
+          await page.click('.muscle-groups button');
+          await page.click('.check-in button:last-child');
+          assert.equal(await page.$eval('.check-in button:last-child', button => button.getAttribute('aria-pressed')), 'true');
+          await page.click('.record-card summary');
+          await page.waitForSelector('.trend polyline', { timeout: 5000 });
+          assert.equal(await page.$('.trend p'), null);
+          await page.click('.check-in button:first-child');
+          await page.waitForSelector('.trend p', { timeout: 5000 });
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+        }
         assert.deepEqual(errors, []);
       } catch (error) {
         await mkdir('__screenshots__', { recursive: true });

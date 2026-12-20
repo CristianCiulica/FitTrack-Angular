@@ -11,7 +11,9 @@ if (directory) {
   copyFileSync('node_modules/@angular/service-worker/safety-worker.js', join(directory, 'ngsw-worker.js'));
 }
 
-if (process.env.CAPACITOR_PLATFORM_NAME === 'android') {
+// The isolated Actions emulator uses web Firebase config and has no OAuth client.
+const debugEmulator = process.env.GITHUB_ACTIONS === 'true' && process.env.FITTRACK_DEBUG_NO_OAUTH === '1';
+if (process.env.CAPACITOR_PLATFORM_NAME === 'android' && !debugEmulator) {
   const assets = 'android/app/src/main/assets';
   const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
   const configPath = join(assets, 'capacitor.config.json');

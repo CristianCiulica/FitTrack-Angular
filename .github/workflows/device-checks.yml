@@ -68,6 +68,7 @@ jobs:
             printf '%s' "$ANDROID_CLIENT" >android/app/google-services.json
           else
             echo "::warning::No Android OAuth configuration. Testing debug startup only, skipping sign-in and release bundle."
+            echo "FITTRACK_DEBUG_NO_OAUTH=1" >> "$GITHUB_ENV"
             mkdir -p android/app/src/debug/res/values
             echo '<resources><string name="default_web_client_id" translatable="false"></string></resources>' >android/app/src/debug/res/values/ci.xml
           fi
@@ -117,5 +118,7 @@ jobs:
           xcrun simctl boot "$simulator" || xcrun simctl bootstatus "$simulator" -b
           xcrun simctl bootstatus "$simulator"
           app="$RUNNER_TEMP/BuildCheck/Build/Products/Debug-iphonesimulator/App.app"
+          test -x "$app/PlugIns/QuickActions.appex/QuickActions"
           xcrun simctl install "$simulator" "$app"
           xcrun simctl launch "$simulator" "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")"
+          xcrun simctl openurl "$simulator" "fittrack-action://nutrition"
