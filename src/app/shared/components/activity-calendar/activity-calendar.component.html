@@ -108,6 +108,18 @@
         <span><i class="legend-active"></i>Trained</span
         ><span><i class="legend-today"></i>Today</span>
       </div>
+      @if (!failed() && !loading()) {
+        @let trend = sessionTrend();
+        <figure class="session-trend">
+          <figcaption>Sessions to date <strong>{{trend.total}}</strong></figcaption>
+          <svg viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M4 54H316M4 30H316M4 6H316" stroke="var(--hairline)" stroke-dasharray="3 4"/>
+            <path class="curve" [attr.d]="trend.path" fill="none" stroke="currentColor" stroke-width="2.5"
+              vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
+          </svg>
+          <div><span>Day 1</span><span>Day {{trend.last}}</span></div>
+        </figure>
+      }
     </div>
     <aside class="day-detail" aria-live="polite" aria-atomic="true">
       @let day = selectedDay();

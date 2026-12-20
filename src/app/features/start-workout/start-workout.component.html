@@ -54,7 +54,7 @@
               }
             </div>
             <dialog #details aria-label="Workout details">
-              <button (click)="details.close()">Close</button>
+              <button (click)="details.close()" aria-label="Close workout details" data-window="close"></button>
               <h2>{{ currentRoutine().name }}</h2>
               <ng-container [ngTemplateOutlet]="sessionDetails" />
               @for (exercise of finishedExercises(); track $index) {
@@ -95,7 +95,7 @@
           <div class="log-scroll">
             <header class="athlete-cover">
               <img class="legend-art" [src]="'legends/' + plan.id + '.webp'" alt="" />
-              <button type="button" class="log-back" aria-label="Back to legends" (click)="backToLegends()"><span nz-icon nzType="left"></span></button>
+              <button type="button" class="log-back" aria-label="Back to legends" (click)="backToLegends()" data-window="back"></button>
               <div><h1>{{ plan.athlete }}</h1><p class="log-title">{{ plan.title }}</p></div>
             </header>
             <div class="log-tabs" role="group" aria-label="Legend plan sessions">
@@ -129,7 +129,7 @@
     } @else {
       <div class="lc-index">
         <header class="lc-intro">
-          <button class="legends-back" type="button" aria-label="Back to workouts" (click)="closePlan()"><span nz-icon nzType="left"></span></button>
+          <button class="legends-back" type="button" aria-label="Back to workouts" (click)="closePlan()" data-window="back"></button>
           <h1>Discover new<br />workouts</h1>
         </header>
         <div class="lc-grid">
@@ -194,7 +194,7 @@
     <div class="live-progress-track" aria-hidden="true">
       <span [style.width.%]="progressPercent()"></span>
     </div>
-    <div class="live-progress-ring"><strong>{{ completedSets() }}</strong><span>/ {{ totalSets() }} {{ hasTreadmill() ? 'steps' : 'sets' }}</span></div>
+    <div class="live-progress-ring">@for (count of [completedSets()]; track count) { <strong>{{ count }}</strong> }<span>/ {{ totalSets() }} {{ hasTreadmill() ? 'steps' : 'sets' }}</span></div>
   </div>
 
   <!-- ACTIVE -->

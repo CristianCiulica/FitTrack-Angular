@@ -31,6 +31,7 @@
                 @let first = chart()[0];
                 @let delta = display(latest.value-first.value,unit());
                 <p class="delta">{{delta > 0 ? '+' : ''}}{{delta | number:'1.1-1'}} {{unit()}} since {{first.date | date:'d MMM y'}}</p>
+                @for (chartKey of [selected().key + days()]; track chartKey) {
                 <svg class="plot" viewBox="0 0 320 100" role="img" [attr.aria-label]="selected().name + ' trend, ' + chart().length + ' readings'">
                   <defs><linearGradient id="tint" x1="0" x2="0" y1="0" y2="1">
                     <stop stop-color="currentColor" stop-opacity=".2" /><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
@@ -44,6 +45,7 @@
                     </circle>
                   }
                 </svg>
+                }
                 <div class="axis"><span>{{first.date | date:'d MMM'}}</span><span>{{latest.date | date:'d MMM'}}</span></div>
               } @else { <p>Add another reading on a different day to see your trend.</p> }
             } @else { <p>No readings in this period. Choose a wider range.</p> }
@@ -92,19 +94,13 @@
 <ng-template #map let-editing="editing">
   @let zoom = editing ? focus() : null;
   <section class="atlas" [class.zoomed]="zoom" aria-label="Body map">
-    <div class="map-heading">
-      @if (zoom) {
-        <button type="button" class="reset" (click)="choose(null)">‹ &nbsp; All areas</button>
-      } @else {
-        <span>Tap an area to measure</span>
-      }
-    </div>
+    @if (!zoom) { <div class="map-heading"><span>Tap an area to measure</span></div> }
     <div class="scene">
       <div class="figure" [style.transform]="zoom?.transform">
         <img src="images/measurement-body.webp" alt="Front view of the muscular system" draggable="false" />
         @for (pin of pins; track pin.site.key) {
           <button type="button" class="pin" [style.left.%]="pin.x" [style.top.%]="pin.y"
-            [class.logged]="editing && draft[pin.site.key]?.trim()"
+            [class.logged]="editing && validReading(pin.site.key)"
             [attr.aria-label]="pin.site.name" [disabled]="!!zoom || busy()"
             (click)="editing ? choose(pin.site) : open(undefined, pin.site)">
             @if (captions[pin.site.key]; as caption) {
@@ -124,9 +120,7 @@
         }
       </div>
     </div>
-    @if (zoom) {
-      <strong class="area-title">{{area()?.name}}</strong>
-    } @else {
+    @if (!zoom) {
       <div class="orientation" aria-hidden="true"><span>Right</span><span>Left</span></div>
     }
   </section>
@@ -135,8 +129,11 @@
 <dialog #editor class="measurement-editor" (close)="area.set(null)" aria-labelledby="measure-title" (cancel)="busy() && $event.preventDefault()">
   <form (ngSubmit)="save()" novalidate>
     <div class="dialog-head">
+      @if (area()) {
+        <button type="button" class="another" data-window="back" aria-label="All areas" [disabled]="busy()" (click)="choose(null)"></button>
+      }
       <h2 id="measure-title">{{original ? 'Edit measurements' : 'Add measurements'}}</h2>
-      <button type="button" aria-label="Close" [disabled]="busy()" (click)="editor.close()">✕</button>
+      <button type="button" aria-label="Close" [disabled]="busy()" (click)="editor.close()" data-window="close"></button>
     </div>
     <div class="workspace" [class.detail]="area()">
       <ng-container *ngTemplateOutlet="map; context: {editing: true}" />
@@ -146,6 +143,17 @@
           <div class="instructions" aria-live="polite">
             <h2>{{active.name}}</h2>
             <p>{{active.tip}}</p>
+            @let pair = comparison(active.key);
+            @if (pair.latest; as latest) {
+              <div class="comparison">
+                <div><small>Previous</small><strong>{{pair.before ? display(pair.before.value,unit()) : '—'}}</strong>
+                  <small>{{pair.before ? (pair.before.date | date:'d MMM y') : 'First log'}}</small></div>
+                <div><small>{{pair.preview ? 'New' : 'Latest'}}</small><strong>{{display(latest.value,unit())}} {{unit()}}</strong>
+                  <small>{{latest.date | date:'d MMM y'}}</small></div>
+                <div><small>Change</small><strong>{{pair.delta == null ? '—' : (pair.delta > 0 ? '+' : '') + pair.delta}}</strong>
+                  <small>{{unit()}}</small></div>
+              </div>
+            } @else { <p>No earlier measurements for this area.</p> }
           </div>
         } @else {
           <h2>Body areas</h2>
@@ -166,9 +174,6 @@
             </div>
           }
         </div>
-        @if (area()) {
-          <button type="button" class="another" (click)="choose(null)">＋ Measure another area</button>
-        }
         @if (original) { <p>Clear a value to remove it from this log.</p> }
       </fieldset>
     </div>

@@ -61,7 +61,7 @@
         <div>
           <dt>Logged</dt>
           <dd class="energy">
-            <strong>{{ loaded() ? (totals().values.kcal | number: '1.0-1') : '—' }}</strong> kcal
+            <strong>{{ loaded() ? ((animatedCalories() ?? totals().values.kcal) | number: '1.0-1') : '—' }}</strong> kcal
           </dd>
         </div>
       </dl>
@@ -214,7 +214,7 @@
                   <strong>{{
                     summary.incomplete.kcal && !summary.values.kcal
                       ? '—'
-                      : (summary.values.kcal | number: '1.0-1')
+                      : ((animatedMeal()?.meal === meal.id ? animatedMeal()?.kcal : summary.values.kcal) | number: '1.0-1')
                   }}</strong
                   ><small>kcal</small>
                 </div>
@@ -240,7 +240,7 @@
           }
           @for (entry of items; track entry.id) {
             @let nutrients = portionNutrients(entry);
-            <button type="button" class="entry" (click)="openEdit(entry)" [disabled]="busy()">
+            <button type="button" class="entry" [attr.data-food-id]="entry.id" (click)="openEdit(entry)" [disabled]="busy()">
               <span
                 ><b>{{ entry.food.name }}</b
                 ><small>{{ amountText(entry) }}</small>
@@ -379,11 +379,7 @@
       }
     </div>
     @if (scanning()) {
-      <button type="button" class="scan-control scan-close" aria-label="Close scanner" (click)="stopCamera()">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      </button>
+      <button type="button" class="scan-control scan-close" aria-label="Close scanner" (click)="stopCamera()" data-window="close"></button>
       @if (torchTrack()) {
         <button type="button" class="scan-control flash" [disabled]="torchPending()"
           [attr.aria-label]="torchOn() ? 'Turn flash off' : 'Turn flash on'"
@@ -394,7 +390,7 @@
         </button>
       }
     } @else {
-      <button type="button" class="icon-button" aria-label="Close" [disabled]="busy()" (click)="close()">×</button>
+      <button type="button" class="icon-button" aria-label="Close" [disabled]="busy()" (click)="close()" data-window="close"></button>
     }
   </div>
 
@@ -964,7 +960,7 @@
 </dialog>
 
 <dialog #quantity class="quantity-sheet portion-sheet" aria-labelledby="quantity-title" (cancel)="busy() && $event.preventDefault()">
-  <header><h2 id="quantity-title">{{ food().name }}</h2><button aria-label="Close portion" [disabled]="busy()" (click)="quantity.close()">×</button></header>
+  <header><h2 id="quantity-title">{{ food().name }}</h2><button aria-label="Close portion" [disabled]="busy()" (click)="quantity.close()" data-window="close"></button></header>
   <div class="quantity-links">
     <button (click)="editFoodDetails()" [disabled]="busy()">Food details</button>
     @if (food().origin !== 'recipe') { <button (click)="favorite()" [disabled]="busy()">♡ Save food</button> }

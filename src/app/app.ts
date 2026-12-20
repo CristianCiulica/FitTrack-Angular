@@ -19,10 +19,10 @@ import { FT_ICONS } from './shared/glisse/icons';
     <app-liquid-glass />
     <div class="route-shell">
       <router-outlet />
-      <div class="loading-overlay" *ngIf="loadingService.isLoading()">
+      <div class="loading-overlay" role="status" *ngIf="loadingService.isLoading()">
         <div class="loading-card">
-          <div class="spinner" aria-hidden="true"></div>
-          <div class="loading-text">Loading...</div>
+          <div class="startup-brand">FitTrack<span>.</span></div>
+          <div class="loading-text">Loading…</div>
         </div>
       </div>
     </div>

@@ -122,6 +122,29 @@ export class MeasurementsComponent {
     return sites.filter(site => log.cm[site.key] != null)
       .map(site => site.name + ' ' + display(log.cm[site.key]!, this.unit()) + ' ' + this.unit());
   }
+  validReading(key: Key) {
+    return parseLength(this.draft[key] ?? '', this.unit()) !== null;
+  }
+
+  comparison(key: Key) {
+    const unit = this.unit();
+    const input = parseLength(this.draft[key] ?? '', unit);
+    const saved = this.original?.cm[key];
+    const preview = input !== null && (saved == null || display(saved, unit) !== display(input, unit));
+    // Logs run newest first. Historical edits must never include a later day.
+    const readings: {date: string; value: number}[] = [];
+    if (preview) readings.push({date: this.date, value: input});
+    for (const log of this.logs()) {
+      if (log.date > this.date || (preview && log.date === this.date)) continue;
+      const value = log.cm[key];
+      if (value != null) readings.push({date: log.date, value});
+      if (readings.length === 2) break;
+    }
+    const [latest, before] = readings;
+    const delta = before ? Math.round((display(latest.value, unit) - display(before.value, unit)) * 10) / 10 : null;
+    return {latest, before, preview, delta};
+  }
+
   choose(site: Site | null) {
     this.area.set(site);
     this.formError.set('');

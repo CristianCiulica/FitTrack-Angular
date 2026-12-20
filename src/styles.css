@@ -1075,3 +1075,34 @@ html[data-effects='blur'][data-theme='dark'] ft-navigation .ft-blur-tabs { backg
     background: light-dark(#fff, #19191d);
   }
 }
+
+/* Keep placement and focus management with the host window. */
+button:is([data-window], .ant-modal-close, .ant-drawer-close) {
+  display: inline-grid !important;
+  place-items: center;
+  width: 44px !important; height: 44px !important;
+  min-width: 44px; min-height: 44px; flex: 0 0 44px;
+  padding: 0 !important; border: 0 !important; border-radius: 50% !important;
+  color: var(--ink) !important;
+  background: color-mix(in srgb, var(--ink) 8%, var(--bg)) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+button:is([data-window], .ant-modal-close, .ant-drawer-close)::before {
+  content: '';
+  width: 22px; height: 22px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6L18 18M6 18L18 6' stroke='black' stroke-width='2.3' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+button[data-window="back"]::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 5L8 12L15 19' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+button:is([data-window], .ant-modal-close, .ant-drawer-close):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  button:is([data-window], .ant-modal-close, .ant-drawer-close) { transition: scale .2s ease; }
+  button:is([data-window], .ant-modal-close, .ant-drawer-close):enabled:active { scale: .88; }
+  dialog[open] button:is([data-window], .ant-modal-close, .ant-drawer-close)::before { animation: window-icon .36s ease-out; }
+  @keyframes window-icon { from { opacity: 0; transform: scale(.65) rotate(-35deg); } }
+}
+button:is(.ant-modal-close, .ant-drawer-close) > * { display:none; }
+.session-image-sheet .ant-modal-close { top:12px; right:12px; }

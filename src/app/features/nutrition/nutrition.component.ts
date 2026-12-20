@@ -258,6 +258,7 @@ export class NutritionComponent {
       .subscribe({ error: () => {} });
     this.destroy.onDestroy(() => {
       this.alive = false;
+      cancelAnimationFrame(this.calorieFrame);
       this.stopCamera();
       this.invalidateCatalog();
     });
@@ -739,7 +740,48 @@ export class NutritionComponent {
         name: food.name,
         food,
       });
-    if (await this.write(rows)) this.close();
+    const previous = this.totals().values.kcal;
+    const mealBefore = summarize(this.entriesFor(entry.date, entry.meal)).values.kcal;
+    if (await this.write(rows)) {
+      this.close();
+      this.animateEntry(entry, previous, mealBefore);
+    }
+  }
+
+  readonly animatedCalories = signal<number | null>(null);
+  private calorieFrame = 0;
+  readonly animatedMeal = signal<{meal: FoodEntry['meal']; kcal: number} | null>(null);
+  private animateEntry(entry: FoodEntry, previous: number, mealBefore: number) {
+    if (!this.alive || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    cancelAnimationFrame(this.calorieFrame);
+    const start = performance.now();
+    const total = this.totals().values.kcal;
+    const mealTotal = summarize(this.entriesFor(entry.date, entry.meal)).values.kcal;
+    this.animatedCalories.set(previous);
+    const tick = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - start) / 700));
+      if (t === 1 || entry.date !== this.date() || total !== this.totals().values.kcal) {
+        this.animatedCalories.set(null);
+        this.animatedMeal.set(null);
+        return;
+      }
+      const fraction = 1 - (1 - t) ** 3;
+      this.animatedCalories.set(previous + (total - previous) * fraction);
+      this.animatedMeal.set({meal:entry.meal, kcal:mealBefore + (mealTotal - mealBefore) * fraction});
+      this.calorieFrame = requestAnimationFrame(tick);
+    };
+    this.calorieFrame = requestAnimationFrame(now => {
+      tick(now);
+      const row = document.querySelector<HTMLElement>('[data-food-id="' + CSS.escape(entry.id) + '"]');
+      if (!row) return;
+      row.scrollIntoView({block:'nearest', behavior:'instant'});
+      const bounds = row.getBoundingClientRect();
+      row.animate([
+        {translate:'0 ' + (innerHeight / 2 - bounds.top - bounds.height / 2) + 'px', scale:1.08, opacity:0},
+        {opacity:1, offset:.32},
+        {translate:'0 0', scale:1, opacity:1},
+      ], {duration:550, easing:'cubic-bezier(.2,.8,.25,1)'});
+    });
   }
   async favorite() {
     const food = this.food();

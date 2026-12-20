@@ -12,9 +12,7 @@
 >
   <ng-template #titleTpl>
     <div class="wm-title">
-      <button type="button" class="wm-back" [disabled]="saving" aria-label="Back" (click)="onCancel()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg>
-      </button>
+      <button type="button" class="wm-back" [disabled]="saving" aria-label="Back" (click)="onCancel()" data-window="back"></button>
       <div class="wm-title-copy">
         <strong>{{ title }}</strong>
         <small>{{ subtitle }}</small>

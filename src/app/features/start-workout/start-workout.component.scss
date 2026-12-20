@@ -185,3 +185,10 @@ button:disabled { cursor: default; opacity: .45; }
   p { color: var(--muted); font-size: 13px; }
   p[role="alert"] { color: #ff453a; }
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .live-progress-ring strong { animation:set-pop .46s ease-out; }
+  .rest-next, .live-stat:first-child .value { animation:next-set .48s .08s backwards; }
+  @keyframes set-pop { 40% { scale:1.28; color:var(--accent); } }
+  @keyframes next-set { from { opacity:0; translate:0 10px; } }
+}

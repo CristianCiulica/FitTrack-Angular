@@ -33,9 +33,7 @@
       aria-label="Navigation menu"
       [attr.aria-hidden]="!open()"
     >
-      <button type="button" class="close-btn" aria-label="Close menu" (click)="close()">
-        <span nz-icon nzType="close"></span>
-      </button>
+      <button type="button" class="close-btn" aria-label="Close menu" (click)="close()" data-window="close"></button>
 
       <button type="button" class="menu-hero" aria-label="View your profile" (click)="go('/account')">
         <span class="hero-avatar">

@@ -2,9 +2,7 @@
   <div class="onboarding-card">
     <header class="onboarding-head">
       <div class="head-row">
-        <button type="button" class="back-button" [class.hidden]="(stepIndex() === 0 && !editing())" [disabled]="saving() || (stepIndex() === 0 && !editing())" [attr.aria-label]="editing() ? 'Cancel changes' : 'Back'" (click)="back()">
-          <span nz-icon nzType="arrow-left" aria-hidden="true"></span>
-        </button>
+        <button type="button" class="back-button" [class.hidden]="(stepIndex() === 0 && !editing())" [disabled]="saving() || (stepIndex() === 0 && !editing())" [attr.aria-label]="editing() ? 'Cancel changes' : 'Back'" (click)="back()" [attr.data-window]="editing() ? 'close' : 'back'"></button>
         <span class="brand">FitTrack<span>.</span></span>
         <span class="step-count" *ngIf="editing()">Editing</span>
         <span class="step-count" *ngIf="!editing()">{{ stepIndex() + 1 }} <span>/ {{ totalSteps }}</span></span>

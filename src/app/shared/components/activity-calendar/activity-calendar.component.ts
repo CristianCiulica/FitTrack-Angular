@@ -49,6 +49,18 @@ export class ActivityCalendarComponent implements OnInit {
       this.today(),
     ),
   );
+  // Use 32 vertices even for short months so the browser can interpolate the two curves.
+  readonly sessionTrend = computed(() => {
+    const days = this.month().days.filter(day => day.state !== 'future');
+    let total = 0;
+    const counts = [0, ...days.map(day => total += day.sessions.length)];
+    const peak = Math.max(4, total);
+    const path = Array.from({length: 32}, (_, i) => {
+      const day = Math.min(i, days.length);
+      return (i ? 'L' : 'M') + (4 + 312 * day / Math.max(1, days.length)) + ' ' + (54 - 48 * counts[day] / peak);
+    }).join(' ');
+    return {path, total, last: days.length};
+  });
   readonly month = computed(() => this.calendar().months[this.period().getMonth()]);
   readonly selectedDay = computed(
     () => this.month().days.find((day) => day.key === this.selectedKey()) ?? this.month().days[0],
