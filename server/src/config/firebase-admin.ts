@@ -1,6 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import admin from 'firebase-admin';
+import { cert, initializeApp, type ServiceAccount } from 'firebase-admin/app';
+import { getAuth as firebaseAuth } from 'firebase-admin/auth';
 import { env } from './env';
 
 let initialized = false;
@@ -9,8 +10,8 @@ export function initFirebaseAdmin(): void {
   if (initialized) return;
 
   const credentials = resolveServiceAccount();
-  admin.initializeApp({
-    credential: admin.credential.cert(credentials),
+  initializeApp({
+    credential: cert(credentials),
     projectId: env.firebaseProjectId || credentials.project_id,
   });
   initialized = true;
@@ -18,10 +19,10 @@ export function initFirebaseAdmin(): void {
 
 export function getAuth() {
   if (!initialized) initFirebaseAdmin();
-  return admin.auth();
+  return firebaseAuth();
 }
 
-function resolveServiceAccount(): admin.ServiceAccount & { project_id?: string } {
+function resolveServiceAccount(): ServiceAccount & { project_id?: string } {
   if (env.firebaseServiceAccountJson) {
     try {
       return JSON.parse(env.firebaseServiceAccountJson);

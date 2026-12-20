@@ -6,7 +6,7 @@ export async function createOnce(model: any, userId: string, body: { clientId?: 
     return await model.findOneAndUpdate(
       filter,
       { $setOnInsert: { ...body, userId } },
-      { upsert: true, new: true, runValidators: true },
+      { upsert: true, returnDocument: 'after', runValidators: true },
     );
   } catch (error: any) {
     if (error.code !== 11000) throw error;

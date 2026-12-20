@@ -59,7 +59,7 @@ router.get('/', async (req, res, next) => {
       profile = await UserProfile.findOneAndUpdate(
         { uid: user.uid },
         { $setOnInsert: { email: user.email, displayName: user.displayName } },
-        { upsert: true, new: true },
+        { upsert: true, returnDocument: 'after' },
       ).select('-following');
     } else if (profile.email !== user.email) {
       profile.email = user.email ?? '';
@@ -96,7 +96,7 @@ async function weightResponse(uid: string) {
     ? await UserProfile.findOneAndUpdate(
         { uid },
         { $set: { weightKg: latest.weightKg } },
-        { new: true },
+        { returnDocument: 'after' },
       ).select('-following')
     : await UserProfile.findOne({ uid }).select('-following');
   return { entries, profile };
@@ -172,7 +172,7 @@ router.patch('/', async (req, res, next) => {
     const profile = await UserProfile.findOneAndUpdate(
       { uid: user.uid },
       { $set: update },
-      { new: true, upsert: true },
+      { returnDocument: 'after', upsert: true },
     ).select('-following');
     res.json({ profile });
   } catch (err) {

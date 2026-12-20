@@ -58,7 +58,7 @@ router.put('/:id', async (req, res, next) => {
     const updated = await Workout.findOneAndUpdate(
       { _id: req.params.id, userId: req.user!.uid },
       { $set: body },
-      { new: true },
+      { returnDocument: 'after' },
     );
     if (!updated) {
       res.status(404).json({ error: 'Workout not found' });
