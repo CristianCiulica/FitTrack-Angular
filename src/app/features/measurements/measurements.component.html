@@ -115,8 +115,12 @@
           </button>
         }
         @if (zoom) {
-          <div class="tape" [style.width.%]="zoom.width" [style.top.%]="zoom.y"
-            [style.left.%]="zoom.x"></div>
+          <svg class="muscle-highlight" [class.hips]="zoom.hips" viewBox="0 0 887 1774" aria-hidden="true">
+            @if (!zoom.mirrored) { <path [attr.d]="zoom.contour" /> }
+            @if (zoom.mirrored || zoom.both) {
+              <path [attr.d]="zoom.contour" transform="translate(887 0) scale(-1 1)" />
+            }
+          </svg>
         }
       </div>
     </div>

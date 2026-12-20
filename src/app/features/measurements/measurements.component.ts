@@ -11,21 +11,30 @@ import { ConfirmationService } from '../../shared/components/confirmation';
 import { localDateKey } from '../../core/utils/weight-progress';
 import { display, parseLength, series, sites, Key, Log, Site, Unit, Values } from './measurements';
 
-// Percentages in the front-view illustration. The person's left is on screen right.
-const landmarks: Record<Key, {x: number; y: number; width: number}> = {
-  neck: {x: 50, y: 14, width: 15},
-  shoulders: {x: 73, y: 19, width: 57},
-  chest: {x: 44, y: 23, width: 37},
-  waist: {x: 50, y: 34, width: 31},
-  hips: {x: 37, y: 45, width: 43},
-  leftArm: {x: 74, y: 28, width: 11},
-  rightArm: {x: 26, y: 28, width: 11},
-  leftForearm: {x: 81, y: 36, width: 11},
-  rightForearm: {x: 19, y: 36, width: 11},
-  leftThigh: {x: 62, y: 58, width: 20},
-  rightThigh: {x: 38, y: 58, width: 20},
-  leftCalf: {x: 65, y: 75, width: 16},
-  rightCalf: {x: 35, y: 75, width: 16},
+// Contours follow the 887 × 1774 illustration. Reuse the right side for paired muscles.
+const arm = 'M195 444 Q244 436 275 402 C300 444 255 539 205 578 Q174 542 195 444Z';
+const forearm = 'M172 536 Q194 574 226 570 C242 620 174 719 141 777 L99 764 C114 666 111 608 172 536Z';
+const thigh = 'M250 976 L425 994 C409 1063 402 1126 372 1156 Q343 1111 295 1123 Q244 1077 250 976Z';
+const calf = 'M274 1212 Q314 1256 354 1214 C404 1363 342 1403 330 1500 L283 1497 C257 1380 214 1325 274 1212Z';
+
+const landmarks: Record<Key, {x: number; y: number; width: number; contour: string; both?: boolean}> = {
+  neck: {x: 50, y: 14, width: 15, contour: 'M383 182 Q443 231 501 182 L500 224 L531 262 Q443 299 356 262 L383 224Z'},
+  shoulders: {x: 73, y: 19, width: 57, both: true,
+    contour: 'M191 418 C174 328 235 276 317 282 Q265 334 279 400 Q242 432 211 448Z'},
+  chest: {x: 44, y: 23, width: 37, both: true,
+    contour: 'M439 307 Q370 294 318 303 Q274 344 283 398 C315 460 406 467 439 415Z'},
+  waist: {x: 50, y: 34, width: 31,
+    contour: 'M310 542 Q443 578 576 542 Q557 600 576 667 Q444 705 309 667 Q325 599 310 542Z'},
+  hips: {x: 37, y: 45, width: 43,
+    contour: 'M299 708 Q443 741 587 708 Q611 778 627 855 Q443 816 258 855 Q274 778 299 708Z'},
+  leftArm: {x: 74, y: 28, width: 11, contour: arm},
+  rightArm: {x: 26, y: 28, width: 11, contour: arm},
+  leftForearm: {x: 81, y: 36, width: 11, contour: forearm},
+  rightForearm: {x: 19, y: 36, width: 11, contour: forearm},
+  leftThigh: {x: 62, y: 58, width: 20, contour: thigh},
+  rightThigh: {x: 38, y: 58, width: 20, contour: thigh},
+  leftCalf: {x: 65, y: 75, width: 16, contour: calf},
+  rightCalf: {x: 35, y: 75, width: 16, contour: calf},
 };
 
 const endpoint = '/me/measurements';
@@ -54,10 +63,16 @@ export class MeasurementsComponent {
     const site = this.area();
     if (!site) return null;
     const point = landmarks[site.key];
-    // Center full-width tape guides on the torso, even for an off-center pin.
+    // Center wide areas on the torso, even for an off-center pin.
     const x = point.width >= 30 ? 50 : point.x;
     const scale = Math.min(4.2, 1.12 / (point.width / 100));
-    return { x, y: point.y, width: point.width, transform: `scale(${scale}) translate(${50-x}%, ${50-point.y}%)` };
+    return {
+      contour: point.contour,
+      mirrored: site.key.startsWith('left'),
+      both: point.both,
+      hips: site.key === 'hips',
+      transform: `scale(${scale}) translate(${50-x}%, ${50-point.y}%)`,
+    };
   });
   readonly units = ['cm','in'] as const;
   readonly sites = sites;
