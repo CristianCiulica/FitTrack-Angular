@@ -1147,6 +1147,10 @@ html.theme-wipe *, html.theme-wipe *::before, html.theme-wipe *::after {
 /* Each mask is painted by the real component, so grid reflow and safe areas
    are shared with the loaded state. No detached rectangles or copied sizes. */
 :where([data-skeleton]) { position:relative; }
+:where(.arriving [data-skeleton="block"], .data-pending [data-skeleton="block"], .data-pending[data-skeleton="block"]) { border-radius:16px; }
+@media (prefers-reduced-motion:no-preference) {
+  html:has(ft-navigation) { overscroll-behavior-y:none; }
+}
 [data-skeleton]::after {
   content:"";
   position:absolute; inset:0; z-index:4;
@@ -1157,19 +1161,27 @@ html.theme-wipe *, html.theme-wipe *::before, html.theme-wipe *::after {
     light-dark(#e1e4eb,#25262c) 32%,light-dark(#f5f6fa,#373943) 50%,
     light-dark(#e1e4eb,#25262c) 68%) 100% 0 / 300% 100%;
 }
-/* Keep text and button edges inside the rounded group during loading. */
-:is(.arriving, .data-pending) [data-skeleton="block"] > :not(.map-credit),
-.data-pending[data-skeleton="block"] > :not(.map-credit) {
+/* Paint the border box itself, including padding and translucent glass edges. */
+:is(.arriving,.data-pending) [data-skeleton], .data-pending[data-skeleton] {
+  background:light-dark(#e1e4eb,#25262c) !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  color:transparent !important;
+  isolation:isolate;
+  opacity:1 !important;
+  transition:none !important;
+}
+:is(.arriving,.data-pending) [data-skeleton] > *,
+.data-pending[data-skeleton] > *,
+:is(.arriving,.data-pending) [data-skeleton]::before,
+.data-pending[data-skeleton]::before {
   opacity:0 !important;
   transition:none !important;
 }
-[data-skeleton="line"]::after { border-radius:8px; }
-[data-skeleton="block"]::after { border-radius:16px; }
-[data-skeleton="round"]::after { border-radius:50%; }
-[data-skeleton="pill"]::after { border-radius:999px; }
-:where(.arriving, .data-pending) [data-skeleton]::after,
+:is(.arriving,.data-pending) [data-skeleton]::after,
 .data-pending[data-skeleton]::after {
-  visibility:visible; opacity:1;
+  display:block; visibility:visible; opacity:1;
+  border-radius:inherit;
 }
 @media (prefers-reduced-motion:no-preference) {
   [data-skeleton]::after { transition:opacity .24s ease-out,visibility 0s .24s; }
@@ -1179,15 +1191,6 @@ html.theme-wipe *, html.theme-wipe *::before, html.theme-wipe *::after {
     animation:ft-shimmer 1.15s ease-in-out infinite;
   }
   @keyframes ft-shimmer { to { background-position:0 0; } }
-}
-
-.activity-rings circle { transition:stroke .24s ease-out; }
-:is(.arriving, .data-pending) .activity-rings circle {
-  stroke:light-dark(#d1d6e0,#565763);
-  transition:none;
-}
-@media (prefers-reduced-motion:reduce) {
-  .activity-rings circle { transition:none; }
 }
 
 /* Shared press and spring motion for binary choices. */

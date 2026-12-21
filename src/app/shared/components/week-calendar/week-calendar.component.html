@@ -36,7 +36,7 @@
       </button>
     </div>
   </div>
-  <div class="calendar-days">
+  <div class="calendar-days" data-skeleton="block">
     @for (day of days(); track day.key) {
       <button
         type="button"
@@ -51,7 +51,7 @@
       >
         @if (dayValues()) {
           <small>{{ day.date | date: 'EEE' }}</small>
-          <span class="day-ring" data-skeleton="round">
+          <span class="day-ring">
             <svg viewBox="0 0 44 44" aria-hidden="true">
               <circle cx="22" cy="22" r="20" />
               @if (progress(day.key)) {

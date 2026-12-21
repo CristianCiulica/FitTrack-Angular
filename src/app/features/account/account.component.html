@@ -161,7 +161,7 @@
           }}</span>
         </details>
         </div>
-        <section class="profile-form-card" aria-labelledby="profile-form-title">
+        <section class="profile-form-card" data-skeleton="block" [class.data-pending]="loading()" aria-labelledby="profile-form-title">
           <div class="form-heading">
             <div>
               <h2 id="profile-form-title">Personal details</h2>
@@ -178,7 +178,7 @@
             </div>
           }
           @if (loaded() || loading()) {
-            <form class="profile-form" data-skeleton="block" [class.data-pending]="!loaded()" [attr.inert]="!loaded() ? '' : null"
+            <form class="profile-form" [class.data-pending]="!loaded()" [attr.inert]="!loaded() ? '' : null"
               [attr.aria-busy]="!loaded()" (ngSubmit)="save()">
               <fieldset [disabled]="saving() || uploading()">
                 <legend class="sr-only">Personal details</legend>

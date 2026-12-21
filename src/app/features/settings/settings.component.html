@@ -4,7 +4,7 @@
     <nz-content role="main" class="app-content mobile-menu-content">
       <div class="settings-wrap">
         <header class="page-heading"><app-menu /><h1>Settings</h1></header>
-        <nz-card class="settings-card">
+        <nz-card class="settings-card" data-skeleton="block">
           <section class="appearance-section" aria-labelledby="appearance-title">
             <div class="setting-copy">
               <strong id="appearance-title">Appearance</strong>
@@ -20,7 +20,7 @@
                   (click)="appearance.setPreference(option, $event.currentTarget)"
                 >
                   <span
-                    class="appearance-preview" data-skeleton=""
+                    class="appearance-preview"
                     [class]="'appearance-preview preview-' + option"
                     aria-hidden="true"
                   >
@@ -54,7 +54,7 @@
                 <button type="button" class="appearance-option" [class.selected]="appearance.effectStyle() === option"
                   [disabled]="appearance.isAndroid && option === 'glass'"
                   [attr.aria-pressed]="appearance.effectStyle() === option" (click)="appearance.setEffectStyle(option)">
-                  <span class="appearance-preview effect-preview" data-skeleton="">
+                  <span class="appearance-preview effect-preview">
                     <img [src]="'images/effects-' + appearance.theme() + '-' + (option === 'glass' ? 'glass' : 'opaque') + '.webp'"
                       width="756" height="286" alt="" decoding="async" />
                   </span>
@@ -71,7 +71,7 @@
               <strong>Units</strong>
               <small>How weight and height are shown across the app.</small>
             </div>
-            <div class="segmented" data-skeleton="block">
+            <div class="segmented">
               <button
                 type="button"
                 [class.selected]="units() === 'metric'"

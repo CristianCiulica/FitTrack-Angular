@@ -808,7 +808,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
 
   canLeaveWorkout(): boolean {
     if (!this.workoutInProgress()) return true;
-    this.message.warning('Stop the current workout before leaving this page.');
+    this.requestWorkoutExit();
     return false;
   }
 
@@ -859,7 +859,14 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
     });
   }
 
+  @HostListener('window:fittrack-workout-back')
+  requestWorkoutExit(): void {
+    if (!this.workoutInProgress() || this.saving() || document.querySelector('.app-confirmation')) return;
+    this.confirmStopWorkout();
+  }
+
   confirmStopWorkout(): void {
+    if (this.saving()) return;
     this.modalService.confirm({
       nzTitle: 'End this workout?',
       nzContent: this.completedSets() ? `You have ${this.completedSets()} unsaved ${this.completedSets() === 1 ? 'set' : 'sets'}. Finish and save to keep them, or discard the workout.` : 'You can keep training or discard this workout.',

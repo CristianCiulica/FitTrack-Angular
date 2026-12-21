@@ -1,3 +1,4 @@
+import { installEdgeScroll } from '../edge-scroll';
 import { Component, DestroyRef, ElementRef, HostListener, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -54,6 +55,7 @@ export class NavigationComponent {
     ['/nutrition-goals', 'Nutrition goals', 'ft:nutrition'],
   ];
   constructor() {
+    installEdgeScroll();
     const resize = () => { this.desktop.set(this.wide.matches); this.closeMenu(); };
     this.wide.addEventListener('change', resize);
     inject(DestroyRef).onDestroy(() => this.wide.removeEventListener('change', resize));

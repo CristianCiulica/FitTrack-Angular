@@ -34,12 +34,12 @@
               <span>{{ loading() ? '—' : (goalPercent() | number: '1.0-0') + '%' }}</span>
             </div>
           </section>
-          <section class="month-overview" aria-labelledby="month-overview-title">
+          <section class="month-overview" data-skeleton="block" aria-labelledby="month-overview-title">
             <div class="section-caption">
               <h2 id="month-overview-title">This month</h2>
               <span>{{ monthLabel() }}</span>
             </div>
-            <div class="progress-stats" data-skeleton="block" [attr.aria-busy]="loading()">
+            <div class="progress-stats" [attr.aria-busy]="loading()">
               <div class="stat-card">
                 <span>Training days</span
                 ><strong>{{ loading() ? '—' : summary().activeDays }}</strong
@@ -90,12 +90,12 @@
       }
       @if (!error() && achievementsOpen()) {
         <div class="collection" [class.data-pending]="loading()" [attr.inert]="loading() ? '' : null" [attr.aria-busy]="loading()">
-          <div class="showcase" aria-live="polite" aria-atomic="true">
+          <div class="showcase" data-skeleton="block" aria-live="polite" aria-atomic="true">
             @for (badge of [featuredBadge()]; track badge.id) {
-              <div class="medal-stage" data-skeleton="block" [attr.data-id]="badge.id" [class.locked]="!badge.earned">
+              <div class="medal-stage" [attr.data-id]="badge.id" [class.locked]="!badge.earned">
                 <app-achievement-badge [badge]="badge.id" [earned]="badge.earned" />
               </div>
-              <div class="award-copy" data-skeleton="block">
+              <div class="award-copy">
                 <span class="award-state">{{ badge.earned ? 'Unlocked' : 'In progress' }}</span>
                 <h3>{{badge.label}}</h3>
                 <p>{{badge.detail}}</p>
@@ -108,13 +108,13 @@
               </div>
             }
           </div>
-          <section aria-labelledby="collection-title" class="medal-list">
+          <section aria-labelledby="collection-title" class="medal-list" data-skeleton="block">
             <div class="collection-heading">
               <h3 id="collection-title">Collection</h3>
               <span>{{earnedAchievements()}} of {{summary().milestones.length}} unlocked</span>
             </div>
             @for (item of summary().milestones; track item.id) {
-              <button type="button" class="medal-row" [attr.data-skeleton]="loading() ? 'block' : null" [attr.aria-pressed]="featuredBadge().id === item.id"
+              <button type="button" class="medal-row" [attr.aria-pressed]="featuredBadge().id === item.id"
                 (click)="selectBadge(item.id)" [style.--order]="$index">
                 <app-achievement-badge [badge]="item.id" [earned]="item.earned" />
                 <span class="medal-copy">

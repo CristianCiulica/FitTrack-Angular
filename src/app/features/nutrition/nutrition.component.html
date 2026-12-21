@@ -31,7 +31,7 @@
       <button type="button" class="text-button" [disabled]="busy()" (click)="load(date())">Sync now</button>
     </div>
   }
-  <section class="overview" [class.data-pending]="!loaded() && !error()" [attr.aria-busy]="!loaded() && !error()" aria-labelledby="daily-nutrition">
+  <section class="overview" data-skeleton="block" [class.data-pending]="!loaded() && !error()" [attr.aria-busy]="!loaded() && !error()" aria-labelledby="daily-nutrition">
     <div class="daily-heading">
       <div>
         <small>{{ date() === today ? 'Today' : (date() | date:'EEEE') }} · {{ date() | date:'d MMM' }}</small>
@@ -48,7 +48,7 @@
         {{ reportOpen() ? 'Hide report' : 'Report' }}
       </button>
     </div>
-    <div class="daily-content" data-skeleton="block">
+    <div class="daily-content">
       <div #dailySummary class="daily-summary">
         <dl class="daily-numbers">
           <div>
