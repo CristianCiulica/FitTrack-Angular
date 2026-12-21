@@ -1,4 +1,4 @@
-<header class="page-heading nutrition-header">
+<header #diaryTop class="page-heading nutrition-header">
   <app-menu />
   <h1>Nutrition</h1>
   <button
@@ -32,7 +32,7 @@
     </div>
   }
   <section class="overview" [class.data-pending]="!loaded() && !error()" [attr.aria-busy]="!loaded() && !error()" aria-labelledby="daily-nutrition">
-    <div class="daily-heading" data-skeleton="line">
+    <div class="daily-heading">
       <div>
         <small>{{ date() === today ? 'Today' : (date() | date:'EEEE') }} · {{ date() | date:'d MMM' }}</small>
         <h2 id="daily-nutrition">Daily summary</h2>
@@ -48,51 +48,53 @@
         {{ reportOpen() ? 'Hide report' : 'Report' }}
       </button>
     </div>
-    <div class="daily-summary">
-      <dl class="daily-numbers" data-skeleton="line">
-        <div>
-          <dt>Daily goal</dt>
-          <dd>
-            <a routerLink="/nutrition-goals">{{
-              target() === null ? 'Set goal' : (target() | number: '1.0-0') + ' kcal'
-            }}</a>
-          </dd>
-        </div>
-        <div>
-          <dt>Logged</dt>
-          <dd class="energy">
-            <strong>{{ loaded() ? ((animatedCalories() ?? totals().values.kcal) | number: '1.0-1') : '—' }}</strong> kcal
-          </dd>
-        </div>
-      </dl>
-      <div
-        class="calorie-ring" data-skeleton="round"
-        [class.over-goal]="loaded() && !totals().incomplete.kcal && remaining() < 0"
-        [style.--progress]="calorieProgress() + '%'"
-      >
-        <div>
-          @if (loaded() && target() !== null && !totals().incomplete.kcal) {
-            <strong>{{ (remaining() >= 0 ? remaining() : -remaining()) | number: '1.0-0' }}</strong>
-            <small>{{ remaining() >= 0 ? 'kcal left' : 'kcal over' }}</small>
-          } @else {
-            <strong>—</strong><small>kcal left</small>
-          }
+    <div class="daily-content" data-skeleton="block">
+      <div #dailySummary class="daily-summary">
+        <dl class="daily-numbers">
+          <div>
+            <dt>Daily goal</dt>
+            <dd>
+              <a routerLink="/nutrition-goals">{{
+                target() === null ? 'Set goal' : (target() | number: '1.0-0') + ' kcal'
+              }}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>Logged</dt>
+            <dd class="energy">
+              <strong>{{ loaded() ? (displayedKcal() | number: '1.0-1') : '—' }}</strong> kcal
+            </dd>
+          </div>
+        </dl>
+        <div
+          class="calorie-ring"
+          [class.over-goal]="loaded() && !totals().incomplete.kcal && remaining() < 0"
+          [style.--progress]="calorieProgress() + '%'"
+        >
+          <div>
+            @if (loaded() && target() !== null && !totals().incomplete.kcal) {
+              <strong>{{ (remaining() >= 0 ? remaining() : -remaining()) | number: '1.0-0' }}</strong>
+              <small>{{ remaining() >= 0 ? 'kcal left' : 'kcal over' }}</small>
+            } @else {
+              <strong>—</strong><small>kcal left</small>
+            }
+          </div>
         </div>
       </div>
+      @if (loaded() && totals().incomplete.kcal) {
+        <p class="status">Add calories to older entries to complete this total.</p>
+      }
+      <ft-macro-summary [total]="loaded() ? totals() : null" />
     </div>
-    @if (loaded() && totals().incomplete.kcal) {
-      <p class="status">Add calories to older entries to complete this total.</p>
-    }
-    <ft-macro-summary data-skeleton="block" [total]="loaded() ? totals() : null" />
   </section>
   <ng-template #mealPhotoIcon><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
                 <path d="M3 8a2 2 0 0 1 2-2h3l2-3h4l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
                 <circle cx="12" cy="13" r="4"/>
               </svg></ng-template>
-  <div class="main-actions" [class.data-pending]="!loaded() && !error()">
+  <div class="main-actions" data-skeleton="block" [class.data-pending]="!loaded() && !error()">
     <button
       type="button"
-      class="primary" data-skeleton=""
+      class="primary"
       [disabled]="!loaded() || busy()"
       (click)="openAdd(suggestedMeal())"
     >
@@ -100,14 +102,14 @@
     </button>
     <button
       type="button"
-      class="quiet scan-button" data-skeleton=""
+      class="quiet scan-button"
       [disabled]="!loaded() || busy()"
       (click)="openAdd(suggestedMeal(), true)"
     >
       <ng-container [ngTemplateOutlet]="scanIcon" /> Scan barcode
     </button>
     @if (photoEnabled() || (!loaded() && !error())) {
-      <button type="button" class="quiet scan-button add-meal" data-skeleton="" [disabled]="!loaded() || busy()" (click)="addMealPhoto()">
+      <button type="button" class="quiet scan-button add-meal" [disabled]="!loaded() || busy()" (click)="addMealPhoto()">
         <ng-container [ngTemplateOutlet]="mealPhotoIcon" /> Add meal from photo
       </button>
     }
@@ -185,8 +187,8 @@
       @for (meal of (loaded() ? meals : meals.slice(0, 1)); track meal.id) {
         @let items = entriesFor(date(), meal.id);
         @let summary = summarize(items);
-        <section class="meal">
-          <div class="meal-heading" data-skeleton="line">
+        <section class="meal" data-skeleton="block">
+          <div class="meal-heading">
             <h2>{{ meal.name }}</h2>
             <button
               type="button"
@@ -200,7 +202,7 @@
           </div>
           @if (loaded()) {
           @if (items.length) {
-            <div class="meal-summary" data-skeleton="block">
+            <div class="meal-summary">
               <div
                 class="meal-calorie"
                 [style.--protein-stop]="macroShare(summary.values, 'protein') + '%'"
@@ -237,11 +239,11 @@
               }
             </div>
           } @else {
-            <p class="empty-meal" data-skeleton="line">Nothing logged yet</p>
+            <p class="empty-meal">Nothing logged yet</p>
           }
           @for (entry of items; track entry.id) {
             @let nutrients = portionNutrients(entry);
-            <button type="button" class="entry" data-skeleton="line" [attr.data-food-id]="entry.id" (click)="openEdit(entry)" [disabled]="busy()">
+            <button type="button" class="entry" [attr.data-food-id]="entry.id" (click)="openEdit(entry)" [disabled]="busy()">
               <span
                 ><b>{{ entry.food.name }}</b
                 ><small>{{ amountText(entry) }}</small>
@@ -260,7 +262,7 @@
               }
             </button>
           }
-          <div class="meal-tools" data-skeleton="block">
+          <div class="meal-tools">
             <button
               type="button"
               class="text-button"
@@ -338,7 +340,7 @@
 >
   <div class="dialog-head">
     <div class="editor-heading">
-      <h2 id="editor-title">
+      <h2 id="editor-title" tabindex="-1" autofocus>
         @switch (pane()) {
           @case ('find') {
             {{
@@ -439,32 +441,34 @@
             <button #catalogToggle type="button" class="catalog-toggle"
               [attr.aria-label]="searchOpen() ? 'Close search' : 'Search by name or barcode'"
               [attr.aria-expanded]="searchOpen()" (click)="toggleSearch(catalogToggle)">
-              @if (!searchOpen()) { <span>Search by name or barcode</span> }
+              @if (!searchOpen()) { <span>Search foods or barcode</span> }
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 @if (searchOpen()) { <path d="M6 6l12 12M18 6 6 18" /> }
                 @else { <circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5" /> }
               </svg>
             </button>
           </div>
-          @if (photoEnabled() && ingredientIndex === null) {
-            <button type="button" class="photo-shortcut" (click)="openPhoto()">
-              <ng-container [ngTemplateOutlet]="mealPhotoIcon" />
-              Estimate from photo
-            </button>
-          }
-          <div class="food-shortcuts">
-            @if (ingredientIndex === null) {
-              <button type="button" (click)="quickAdd()"><b aria-hidden="true">＋</b>Quick calories</button>
-              <button type="button" (click)="manual(query)"><b aria-hidden="true">✎</b>Create food</button>
-            }
-            <button type="button" (click)="startCamera()"><ng-container [ngTemplateOutlet]="scanIcon" />Scan barcode</button>
-          </div>
-          @if (ingredientIndex === null) {
-            <div class="food-tabs" role="group" aria-label="Browse foods">
-              @for (tab of foodFilters; track tab) {
-                <button type="button" [attr.aria-pressed]="foodFilter() === tab" (click)="selectFoodFilter(tab)">{{ tab }}</button>
+          @if (!searchOpen() || !query) {
+            <div class="food-shortcuts">
+              <button type="button" aria-label="Scan barcode" (click)="startCamera()">
+                <ng-container [ngTemplateOutlet]="scanIcon" />Scan
+              </button>
+              @if (ingredientIndex === null) {
+                @if (photoEnabled()) {
+                  <button type="button" class="photo-shortcut" aria-label="Estimate from photo" (click)="openPhoto()">
+                    <ng-container [ngTemplateOutlet]="mealPhotoIcon" />Photo
+                  </button>
+                }
+                <button type="button" aria-label="Quick calories" (click)="quickAdd()">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>Calories
+                </button>
+                <button type="button" aria-label="Create food" (click)="manual(query)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create
+                </button>
               }
             </div>
+          } @else if (ingredientIndex === null && !searching()) {
+            <button type="button" class="text-button" (click)="manual(query)">Create “{{query}}”</button>
           }
           @if (searching()) {
             <p class="status" role="status">
@@ -504,7 +508,14 @@
           @if (ingredientIndex === null) {
             @if (!results().length && !searching()) {
               <section class="food-rows">
-                <h3>{{ foodFilter() === 'Recent' ? 'Recent foods' : foodFilter() }}</h3>
+                <label class="food-source">
+                  <select aria-label="Browse foods" [ngModel]="foodFilter()" (ngModelChange)="selectFoodFilter($event)">
+                    @for (tab of foodFilters; track tab) {
+                      <option [value]="tab">{{ tab === 'Recent' || tab === 'Common' ? tab + ' foods' : tab }}</option>
+                    }
+                  </select>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+                </label>
                 @if (foodFilter() === 'Common') {
                   @for (item of commonFoods; track item.food.name) {
                     <button class="food-row" (click)="chooseFood(item.food)">

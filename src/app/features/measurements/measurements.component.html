@@ -53,7 +53,7 @@
               <svg class="plot" viewBox="0 0 320 100" aria-hidden="true"></svg>
               <div class="axis"><span>—</span></div>
             } @else { <p>No readings in this period. Choose a wider range.</p> }
-            <div class="segments" data-skeleton="pill" role="group" aria-label="Time range">
+            <div class="segments" role="group" aria-label="Time range">
               @for (range of ranges; track range) {
                 <button (click)="days.set(range)" [attr.aria-pressed]="days() === range">{{ range === 365 ? '1Y' : range ? range + 'D' : 'All' }}</button>
               }
@@ -63,16 +63,16 @@
         </div>
         @if (logs().length) {
           <h2>Latest measurements</h2>
-          <section class="panel list">
+          <section class="panel list" data-skeleton="block">
             @for (row of snapshot(); track row.site.key) {
-              <button class="reading" data-skeleton="block" [attr.aria-pressed]="row.site.key === selected().key" (click)="selected.set(row.site); days.set(0); trendTop.nativeElement.scrollIntoView({block:'start'})">
+              <button class="reading" [attr.aria-pressed]="row.site.key === selected().key" (click)="selected.set(row.site); days.set(0); trendTop.nativeElement.scrollIntoView({block:'start'})">
                 <span>{{row.site.name}}<small>{{row.date | date:'d MMM y'}}</small></span>
                 <strong>{{display(row.value,unit()) | number:'1.1-1'}} {{unit()}} <span aria-hidden="true">›</span></strong>
               </button>
             }
           </section>
           <h2>History</h2>
-          <section class="panel list">
+          <section class="panel list" data-skeleton="block">
             @for (log of logs().slice(0,limit()); track log.date) {
               <details>
                 <summary>{{log.date | date:'EEE, d MMM y'}} · {{describe(log).length}} {{describe(log).length === 1 ? 'area' : 'areas'}}</summary>

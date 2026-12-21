@@ -42,11 +42,11 @@ summary {
   overflow: hidden;
   padding: 0;
   background: var(--meal-canvas);
-  color: var(--meal-blue);
+  color: var(--meal-accent);
   container-type: inline-size;
 }
 .photo:focus-visible {
-  outline: 3px solid var(--meal-blue);
+  outline: 3px solid var(--meal-accent);
   outline-offset: -3px;
 }
 .place-setting {
@@ -146,20 +146,20 @@ small {
   opacity: 0.87;
 }
 .weight > div:focus-within {
-  outline: 2px solid var(--meal-blue);
+  outline: 2px solid var(--meal-accent);
 }
 .primary {
   width: 100%;
-  background: #2d50d5;
-  color: white;
+  background: var(--meal-accent);
+  color: var(--sheet-surface);
   font-size: 17px;
   font-weight: 600;
   min-height: clamp(50px, 7dvh, 59px);
   border-radius: 19px;
 }
 .primary:disabled {
-  background: color-mix(in srgb, var(--meal-blue) 16%, var(--sheet-surface));
-  color: color-mix(in srgb, var(--meal-muted) 80%, var(--meal-blue));
+  background: color-mix(in srgb, var(--meal-accent) 16%, var(--sheet-surface));
+  color: color-mix(in srgb, var(--meal-muted) 80%, var(--meal-accent));
 }
 .quota,
 .privacy,
@@ -184,7 +184,7 @@ small {
   background: var(--meal-line);
 }
 .quota .available {
-  background: var(--meal-blue);
+  background: var(--meal-accent);
 }
 .privacy {
   font-size: clamp(11px, 3vw, 12px);

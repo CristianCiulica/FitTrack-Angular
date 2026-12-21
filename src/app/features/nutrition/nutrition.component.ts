@@ -117,6 +117,8 @@ export class NutritionComponent {
   }
   private readonly weight = inject(WeightService);
   private readonly destroy = inject(DestroyRef);
+  private readonly dailySummary = viewChild<ElementRef<HTMLElement>>('dailySummary');
+  private readonly diaryTop = viewChild<ElementRef<HTMLElement>>('diaryTop');
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('editor');
   readonly quantity = viewChild.required<ElementRef<HTMLDialogElement>>('quantity');
   readonly foodFilter = signal<'Common' | 'Recent' | 'Favorites' | 'Recipes' | 'Saved meals'>('Recent');
@@ -158,11 +160,12 @@ export class NutritionComponent {
   readonly foodDates = computed(
     () => new Set(this.records().flatMap((row) => (row.kind === 'entry' ? [row.date] : []))),
   );
+  readonly displayedKcal = computed(() => this.animatedCalories() ?? this.totals().values.kcal);
   readonly calorieProgress = computed(() => {
     const target = this.target();
-    return this.loaded() && target ? Math.min(100, (this.totals().values.kcal / target) * 100) : 0;
+    return this.loaded() && target ? Math.min(100, (this.displayedKcal() / target) * 100) : 0;
   });
-  readonly remaining = computed(() => (this.target() ?? 0) - this.totals().values.kcal);
+  readonly remaining = computed(() => (this.target() ?? 0) - this.displayedKcal());
   readonly dayCalories = computed(() => {
     const totals = new Map<string, number>();
     for (const row of this.records()) {
@@ -455,7 +458,7 @@ export class NutritionComponent {
     const entries: FoodEntry[] = rows.map(row => ({
       ...row, kind: 'entry', meal: this.activeMeal(), date: this.date(),
     }));
-    if (await this.write(entries)) this.close();
+    await this.logEntries(entries);
   }
 
   quickAdd() {
@@ -766,6 +769,12 @@ export class NutritionComponent {
         name: food.name,
         food,
       });
+    await this.logEntries(rows);
+  }
+
+  private async logEntries(rows: NutritionRecord[]) {
+    const entry = rows[0];
+    if (entry?.kind !== 'entry') return;
     const previous = this.totals().values.kcal;
     const mealBefore = summarize(this.entriesFor(entry.date, entry.meal)).values.kcal;
     if (await this.write(rows)) {
@@ -778,10 +787,23 @@ export class NutritionComponent {
   private calorieFrame = 0;
   readonly animatedMeal = signal<{meal: FoodEntry['meal']; kcal: number} | null>(null);
   private animateEntry(entry: FoodEntry, previous: number, mealBefore: number) {
-    if (!this.alive || !window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches ||
-        typeof Element.prototype.animate !== 'function') return;
+    if (!this.alive) return;
     cancelAnimationFrame(this.calorieFrame);
-    const start = performance.now();
+    this.animatedCalories.set(null);
+    this.animatedMeal.set(null);
+    // Closing a native dialog can restore focus to the button at the bottom of the diary.
+    const top = this.diaryTop()?.nativeElement;
+    const energy = this.dailySummary()?.nativeElement;
+    const showSummary = () => {
+      top?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+      if (energy && energy.getBoundingClientRect().bottom > window.innerHeight - 80) {
+        energy.scrollIntoView?.({ block: 'center', behavior: 'instant' });
+      }
+    };
+    showSummary();
+    if (!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches ||
+        typeof Element.prototype.animate !== 'function') return;
+    let start = 0;
     const total = this.totals().values.kcal;
     const mealTotal = summarize(this.entriesFor(entry.date, entry.meal)).values.kcal;
     this.animatedCalories.set(previous);
@@ -798,16 +820,18 @@ export class NutritionComponent {
       this.calorieFrame = requestAnimationFrame(tick);
     };
     this.calorieFrame = requestAnimationFrame(now => {
+      if (!this.alive) return;
+      showSummary();
+      start = now;
       tick(now);
+      energy?.animate([
+        { transform: 'scale(1)' }, { transform: 'scale(1.035)', offset: .36 }, { transform: 'scale(1)' }
+      ], { duration: 580, easing: 'ease-out' });
       const row = document.querySelector<HTMLElement>('[data-food-id="' + CSS.escape(entry.id) + '"]');
-      if (!row) return;
-      row.scrollIntoView({block:'nearest', behavior:'instant'});
-      const bounds = row.getBoundingClientRect();
-      row.animate([
-        {translate:'0 ' + (innerHeight / 2 - bounds.top - bounds.height / 2) + 'px', scale:1.08, opacity:0},
-        {opacity:1, offset:.32},
-        {translate:'0 0', scale:1, opacity:1},
-      ], {duration:550, easing:'cubic-bezier(.2,.8,.25,1)'});
+      if (row && row.getBoundingClientRect().top < innerHeight) {
+        row.animate([{ translate: '0 12px', opacity: 0 }, { translate: '0 0', opacity: 1 }],
+          { duration: 420, easing: 'ease-out' });
+      }
     });
   }
   async favorite() {
@@ -866,7 +890,7 @@ export class NutritionComponent {
         ),
       };
     }
-    if (await this.write(this.transfer.records)) this.close();
+    await this.logEntries(this.transfer.records);
   }
 
   async copyMeal() {

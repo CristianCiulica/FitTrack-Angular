@@ -155,6 +155,10 @@ try {
           assert.ok(await page.$eval('dialog[open]', dialog => dialog.scrollWidth <= dialog.clientWidth + 1));
           await page.$eval('app-plate-review button.primary', el => el.click());
           await page.waitForSelector('app-plate-review', {hidden: true});
+          await page.waitForFunction(() => {
+            const summary = document.querySelector('.daily-summary').getBoundingClientRect();
+            return summary.top >= 0 && summary.bottom < innerHeight;
+          });
         }
         if (path === 'progress') {
           await page.locator('.progress-intro button[aria-label="Achievements"]').click();

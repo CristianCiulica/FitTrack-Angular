@@ -16,13 +16,13 @@ import { summarize } from '../nutrition/nutrition-math';
   host: { '[class.data-pending]': '!entries() && !unavailable()' },
   imports: [DatePipe, DecimalPipe, RouterLink, MacroSummaryComponent],
   template: `
-    <div class="line" data-skeleton="line">
+    <div class="line">
       <h2>Nutrition</h2>
       <a routerLink="/nutrition" [queryParams]="{ date: date() }"
         >{{ entries()?.length ? 'View diary' : 'Add food' }} ›</a
       >
     </div>
-    <div role="status" data-skeleton="block">
+    <div role="status">
       <span>{{ date() | date: 'EEE, d MMM' }}</span>
       @if (entries(); as items) {
         @if (items.length) {

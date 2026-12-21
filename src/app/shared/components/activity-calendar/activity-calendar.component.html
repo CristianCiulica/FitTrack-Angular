@@ -80,11 +80,11 @@
           <span>{{ weekday[0] }}</span>
         }
       </div>
-      <div class="days-grid">
+      <div class="days-grid" data-skeleton="block">
         @for (day of month().days; track day.key) {
           <button
             type="button"
-            class="day" data-skeleton=""
+            class="day"
             [class.active]="day.state === 'active'"
             [class.inactive]="day.state === 'inactive'"
             [class.future]="day.state === 'future'"
@@ -121,7 +121,7 @@
         </figure>
       }
     </div>
-    <aside class="day-detail" data-skeleton="" aria-live="polite" aria-atomic="true">
+    <aside class="day-detail" data-skeleton="block" aria-live="polite" aria-atomic="true">
       @let day = selectedDay();
       <div class="journal-label">{{ day.today ? 'Today' : 'Selected day' }}</div>
       <h2 class="day-title">{{ day.label.split(',')[0] }}, {{ day.number }} {{ monthLabel().slice(0, 3) }}</h2>

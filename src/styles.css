@@ -1157,6 +1157,12 @@ html.theme-wipe *, html.theme-wipe *::before, html.theme-wipe *::after {
     light-dark(#e1e4eb,#25262c) 32%,light-dark(#f5f6fa,#373943) 50%,
     light-dark(#e1e4eb,#25262c) 68%) 100% 0 / 300% 100%;
 }
+/* Keep text and button edges inside the rounded group during loading. */
+:is(.arriving, .data-pending) [data-skeleton="block"] > :not(.map-credit),
+.data-pending[data-skeleton="block"] > :not(.map-credit) {
+  opacity:0 !important;
+  transition:none !important;
+}
 [data-skeleton="line"]::after { border-radius:8px; }
 [data-skeleton="block"]::after { border-radius:16px; }
 [data-skeleton="round"]::after { border-radius:50%; }
@@ -1182,4 +1188,25 @@ html.theme-wipe *, html.theme-wipe *::before, html.theme-wipe *::after {
 }
 @media (prefers-reduced-motion:reduce) {
   .activity-rings circle { transition:none; }
+}
+
+/* Shared press and spring motion for binary choices. */
+.switch-track {
+  flex:none; width:47px; height:28px; padding:3px; box-sizing:border-box; border-radius:20px;
+  background:#64728a; box-shadow:inset 0 1px 3px #0002; pointer-events:none;
+}
+.switch-track::before {
+  content:''; display:block; width:22px; height:22px; border-radius:50%;
+  background:white; box-shadow:0 2px 5px #0e162a4d,0 1px 1px #0002;
+}
+:is(.remember-row input:checked + .switch-track, .badge-choice[aria-checked=true] .switch-track) { background:#3277ff; }
+:is(.remember-row input:checked + .switch-track, .badge-choice[aria-checked=true] .switch-track)::before { transform:translateX(19px); }
+.remember-row input:focus-visible + .switch-track { outline:2px solid white; outline-offset:3px; }
+@media (prefers-reduced-motion:no-preference) {
+  .switch-track { transition:background .22s; }
+  .switch-track::before { transition:transform .39s cubic-bezier(.24,1.58,.44,1), border-radius .28s; }
+  :is(.remember-row, .badge-choice:enabled):active .switch-track::before {
+    transform:translateX(3.5px) scale(1.32,.90); border-radius:38% / 50%; transition-duration:.09s;
+  }
+  :is(.remember-row:active input:checked + .switch-track, .badge-choice[aria-checked=true]:active .switch-track)::before { transform:translateX(15.5px) scale(1.32,.90); }
 }

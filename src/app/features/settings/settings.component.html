@@ -6,7 +6,7 @@
         <header class="page-heading"><app-menu /><h1>Settings</h1></header>
         <nz-card class="settings-card">
           <section class="appearance-section" aria-labelledby="appearance-title">
-            <div class="setting-copy" data-skeleton="line">
+            <div class="setting-copy">
               <strong id="appearance-title">Appearance</strong>
               <small>Make FitTrack feel at home on your device.</small>
             </div>
@@ -35,7 +35,7 @@
                 </button>
               }
             </div>
-            <p class="appearance-note" data-skeleton="line">
+            <p class="appearance-note">
               {{
                 appearance.preference() === 'system'
                   ? 'Auto follows your device’s appearance.'
@@ -45,7 +45,7 @@
           </section>
 
           <section class="appearance-section effects-section" aria-labelledby="effects-title">
-            <div class="setting-copy" data-skeleton="line">
+            <div class="setting-copy">
               <strong id="effects-title">Navigation style</strong>
               <small>{{ appearance.isAndroid ? 'Default uses a solid background without blur.' : 'Glass is translucent. Opaque uses a solid background without blur.' }}</small>
             </div>
@@ -67,11 +67,11 @@
           </section>
 
           <div class="setting-row">
-            <div class="setting-copy" data-skeleton="line">
+            <div class="setting-copy">
               <strong>Units</strong>
               <small>How weight and height are shown across the app.</small>
             </div>
-            <div class="segmented" data-skeleton="">
+            <div class="segmented" data-skeleton="block">
               <button
                 type="button"
                 [class.selected]="units() === 'metric'"
@@ -90,9 +90,9 @@
           </div>
         </nz-card>
 
-        <nz-card class="settings-card info-card" style="margin-bottom: 24px">
+        <nz-card class="settings-card info-card" data-skeleton="block" style="margin-bottom: 24px">
           <div class="setting-row">
-            <div class="setting-copy" data-skeleton="line">
+            <div class="setting-copy">
               <strong>Export data</strong>
               <small>Download your profile, workouts, runs, weight entries and nutrition data.</small>
             </div>
@@ -101,7 +101,7 @@
             </ft-action>
           </div>
           <div class="setting-row">
-            <div class="setting-copy" data-skeleton="line">
+            <div class="setting-copy">
               <strong>Achievements report</strong
               ><small
                 >Activity, badges and personal records. Choose Save as PDF in the print
@@ -114,10 +114,10 @@
           </div>
         </nz-card>
 
-        <nz-card class="settings-card danger-card">
+        <nz-card class="settings-card danger-card" data-skeleton="block">
           <div class="setting-row"><a href="privacy-policy.html">Privacy policy</a></div>
           <div class="setting-row">
-            <div class="setting-copy" data-skeleton="line">
+            <div class="setting-copy">
               <strong>Delete account</strong>
               <small
                 >Permanently removes your account and its saved data.</small

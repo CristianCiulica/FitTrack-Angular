@@ -39,17 +39,17 @@
               <h2 id="month-overview-title">This month</h2>
               <span>{{ monthLabel() }}</span>
             </div>
-            <div class="progress-stats" [attr.aria-busy]="loading()">
-              <div class="stat-card" data-skeleton="block">
+            <div class="progress-stats" data-skeleton="block" [attr.aria-busy]="loading()">
+              <div class="stat-card">
                 <span>Training days</span
                 ><strong>{{ loading() ? '—' : summary().activeDays }}</strong
                 >
               </div>
-              <div class="stat-card" data-skeleton="block">
+              <div class="stat-card">
                 <span>Sessions</span><strong>{{ loading() ? '—' : summary().totalSessions }}</strong
                 >
               </div>
-              <div class="stat-card" data-skeleton="block">
+              <div class="stat-card">
                 <span>Consistency</span
                 ><strong>{{ loading() ? '—' : summary().consistency }}<small>%</small></strong
                 >

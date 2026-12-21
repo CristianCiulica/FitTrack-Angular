@@ -30,7 +30,7 @@
               </button>
             </div>
 
-            <div class="settings-card" *ngIf="goal() !== 'maintain'">
+            <div class="settings-card" data-skeleton="block" *ngIf="goal() !== 'maintain'">
               <div class="calc-row pace-row">
                 <div class="pace-header">
                   <label for="nutrition-pace">Weekly pace</label>
@@ -41,18 +41,18 @@
             </div>
           </div>
 
-          <div class="result-grid">
-            <div class="metric" data-skeleton="block">
+          <div class="result-grid" data-skeleton="block">
+            <div class="metric">
               <span>BMI</span>
               <strong>{{ bmi() }}</strong>
               <span class="bmi-category" [attr.data-tone]="bmiCategory().color">{{ bmiCategory().text }}</span>
             </div>
-            <div class="metric" data-skeleton="block">
+            <div class="metric">
               <span>Maintenance</span>
               <strong>{{ maintenanceCalories() }}</strong>
               <small>kcal</small>
             </div>
-            <div class="metric" data-skeleton="block">
+            <div class="metric">
               <span>Basal Met.</span>
               <strong>{{ basalCalories() }}</strong>
               <small>kcal</small>
@@ -61,13 +61,13 @@
 
           <div class="settings-group">
             <div class="settings-header">PERSONAL INFO</div>
-            <div class="settings-card">
-              <label class="calc-row" data-skeleton="block" *ngIf="!isImperial()">
+            <div class="settings-card" data-skeleton="block">
+              <label class="calc-row" *ngIf="!isImperial()">
                 <span>Height (cm)</span>
                 <nz-input-number [ngModel]="height()" (ngModelChange)="onHeightCm($event)" [nzMin]="120" [nzMax]="230" [nzStep]="1" nzBorderless></nz-input-number>
               </label>
 
-              <div class="calc-row" data-skeleton="block" *ngIf="isImperial()">
+              <div class="calc-row" *ngIf="isImperial()">
                 <span>Height (ft/in)</span>
                 <div class="split-inputs">
                   <label class="sr-only" for="nutrition-feet">Height in feet</label>
@@ -79,21 +79,21 @@
 
               <div class="divider"></div>
 
-              <label class="calc-row" data-skeleton="block">
+              <label class="calc-row">
                 <span>Weight ({{ weightUnit() }})</span>
                 <nz-input-number [ngModel]="weightInput()" (ngModelChange)="onWeightInput($event)" [nzMin]="isImperial() ? 66.1 : 30" [nzMax]="isImperial() ? 661.4 : 300" [nzStep]="0.1" nzBorderless></nz-input-number>
               </label>
 
               <div class="divider"></div>
 
-              <label class="calc-row" data-skeleton="block">
+              <label class="calc-row">
                 <span>Age</span>
                 <nz-input-number [ngModel]="age()" (ngModelChange)="onAge($event)" [nzMin]="12" [nzMax]="100" [nzStep]="1" nzBorderless></nz-input-number>
               </label>
 
               <div class="divider"></div>
 
-              <label class="calc-row" data-skeleton="block">
+              <label class="calc-row">
                 <span>Gender</span>
                 <select [ngModel]="sex()" (ngModelChange)="onSex($event)">
                   <option value="male">Male</option>
@@ -105,8 +105,8 @@
 
           <div class="settings-group">
             <div class="settings-header">TRAINING</div>
-            <div class="settings-card">
-              <label class="calc-row" data-skeleton="block">
+            <div class="settings-card" data-skeleton="block">
+              <label class="calc-row">
                 <span>Strength sessions / week</span>
                 <nz-input-number [ngModel]="strengthTrainingDays()" (ngModelChange)="onStrengthDays($event)" [nzMin]="0" [nzMax]="7" [nzStep]="1" nzBorderless></nz-input-number>
               </label>

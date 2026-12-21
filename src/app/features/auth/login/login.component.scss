@@ -15,7 +15,40 @@
   color: var(--ink);
 }
 
-/* ===== Background image ===== */
+/* A running track leads back to the sunrise. */
+.login-shell.ft-gradient-theme {
+  --zenith:light-dark(#96c9ff,#0b1230);
+  --sky:light-dark(#ebdcfa,#3e458a);
+  --horizon:light-dark(#ffe0b9,#f89983);
+  --ridge:light-dark(#9497db,#474381);
+  --near:light-dark(#757ed1,#232756);
+  --ground:light-dark(#eef1fc,#0a0c17);
+  --scene-height:clamp(225px,42dvh,480px);
+  background:radial-gradient(ellipse at 92% 84%,light-dark(#fbdede99,#20173e88),transparent 65%),var(--ground);
+  isolation:isolate;
+}
+.login-shell.ft-gradient-theme::before { content:none; }
+.summit {
+  position:absolute; inset:0 0 auto; height:var(--scene-height); overflow:hidden;
+  pointer-events:none; mask-image:linear-gradient(#000 72%,transparent);
+  background:linear-gradient(var(--zenith),var(--sky) 38%,var(--horizon) 66%,var(--ground));
+}
+.summit svg {
+  display:block; margin:auto; width:min(100%,calc(var(--scene-height) * 1.42)); height:100%; overflow:visible;
+}
+
+.login-brand p {
+  margin:0; color:var(--ink-secondary); font-size:14px; text-align:center;
+  text-wrap:balance; line-height:1.45; max-width:245px;
+}
+.login-shell:has(.login-email-form) .summit {height:35dvh;opacity:.34}
+.login-shell:has(.login-email-form) .login-brand p {display:none}
+@media (prefers-reduced-motion:no-preference) {
+  .summit {transition:height .45s ease,opacity .32s ease}
+  .summit svg {animation:arrival .95s cubic-bezier(.15,.72,.26,1) both}
+  @keyframes arrival {from {transform:scale(1.055)} to {transform:scale(1)}}
+}
+
 /* ===== Content layer ===== */
 .login-content {
   position: relative;
@@ -38,7 +71,7 @@
   flex-direction: column;
   align-items: center;
   width: min(100%, 348px);
-  margin-top: clamp(140px, 31dvh, 270px);
+  margin-top:calc(var(--scene-height) - 36px);
   margin-bottom: auto;
 }
 
@@ -48,7 +81,7 @@
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  margin-bottom: 36px;
+  margin-bottom: 28px;
 }
 .login-bars {
   display: flex;
@@ -73,7 +106,7 @@
   line-height: 1;
   font-weight: 760;
   letter-spacing: -0.045em;
-  text-shadow: 0 2px 18px rgba(10, 15, 30, 0.5);
+  text-shadow:0 3px 18px #25357514;
   span { color: #2563eb; }
 }
 
@@ -222,26 +255,6 @@
   user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
 }
 .remember-row input { position:absolute; width:100%; height:100%; inset:0; margin:0; opacity:0; cursor:pointer; }
-.switch-track {
-  flex:none; width:47px; height:28px; padding:3px; box-sizing:border-box; border-radius:20px;
-  background:#64728a; box-shadow:inset 0 1px 3px #0002; pointer-events:none;
-}
-.switch-track::before {
-  content:''; display:block; width:22px; height:22px; border-radius:50%;
-  background:white; box-shadow:0 2px 5px #0e162a4d,0 1px 1px #0002;
-}
-.remember-row input:checked + .switch-track { background:#3277ff; }
-.remember-row input:checked + .switch-track::before { transform:translateX(19px); }
-.remember-row input:focus-visible + .switch-track { outline:2px solid white; outline-offset:3px; }
-@media (prefers-reduced-motion:no-preference) {
-  .switch-track { transition:background .22s; }
-  .switch-track::before { transition:transform .39s cubic-bezier(.24,1.58,.44,1), border-radius .28s; }
-  .remember-row:active .switch-track::before {
-    transform:translateX(3.5px) scale(1.32,.90); border-radius:38% / 50%; transition-duration:.09s;
-  }
-  .remember-row:active input:checked + .switch-track::before { transform:translateX(15.5px) scale(1.32,.90); }
-}
-
 .forgot-link {
   min-height: 44px;
   padding: 4px 0 4px 8px;
@@ -311,12 +324,14 @@
 
 /* ===== Short viewports ===== */
 @media (max-height: 680px) {
-  .login-center { margin-top: auto; }
+  .login-shell.ft-gradient-theme {--scene-height:30dvh}
+  .login-brand p {display:none}
   .login-brand { margin-bottom: 24px; gap: 10px; }
   .login-wordmark { font-size: 32px; }
 }
 
 .login-center:has(.login-email-form) { margin-block: auto; }
+@media (max-height:500px) { .summit {opacity:.25} .login-center {margin-top:auto} }
 @media (max-height: 500px) and (min-width: 600px) {
   .login-content { max-width: 800px; }
   .login-center { width: 100%; display: grid; grid-template-columns: 1fr minmax(290px, 348px); gap: 18px; }

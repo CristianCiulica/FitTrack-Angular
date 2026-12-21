@@ -464,6 +464,8 @@ fieldset {
   font-size: .6875rem;
   color: var(--ink-secondary);
 }
+.badge-choice[role=switch] .badge-selection { flex-direction:column; }
+.badge-choice:disabled:not(.selected) .switch-track {opacity:.5}
 .selected .badge-selection {
   color: var(--accent);
 }
