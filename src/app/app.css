@@ -16,9 +16,4 @@
   min-height: 100dvh;
 }
 
-.loading-overlay {
-  position: fixed; inset: 0; z-index: 9999;
-  padding: max(28px,env(safe-area-inset-top)) 24px 24px; overflow:auto;
-  background: var(--bg); color: var(--ink);
-}
-.loading-text { margin-top: 16px; font-size: 15px; color: var(--ink-secondary); }
+.loading-overlay { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }

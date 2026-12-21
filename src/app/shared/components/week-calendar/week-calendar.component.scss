@@ -179,7 +179,7 @@ button:disabled {
     &[aria-pressed='true'] .day-ring {
       color: light-dark(#006779,#74dce8);
       b { transform: translateY(-2px); font-weight: 750; }
-      &::after { content: ''; position: absolute; bottom: 14%; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+      &::before { content: ''; position: absolute; bottom: 14%; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
     }
   }
   .day-ring {

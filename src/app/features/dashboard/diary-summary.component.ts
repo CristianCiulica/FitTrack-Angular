@@ -13,15 +13,16 @@ import { summarize } from '../nutrition/nutrition-math';
 
 @Component({
   selector: 'app-diary-summary',
+  host: { '[class.data-pending]': '!entries() && !unavailable()' },
   imports: [DatePipe, DecimalPipe, RouterLink, MacroSummaryComponent],
   template: `
-    <div class="line">
+    <div class="line" data-skeleton="line">
       <h2>Nutrition</h2>
       <a routerLink="/nutrition" [queryParams]="{ date: date() }"
         >{{ entries()?.length ? 'View diary' : 'Add food' }} ›</a
       >
     </div>
-    <div role="status">
+    <div role="status" data-skeleton="block">
       <span>{{ date() | date: 'EEE, d MMM' }}</span>
       @if (entries(); as items) {
         @if (items.length) {
@@ -29,8 +30,14 @@ import { summarize } from '../nutrition/nutrition-math';
         } @else {
           · No meals logged yet
         }
-        <div class="line energy">
-          @if (total().incomplete.kcal) {
+      } @else if (!unavailable()) {
+        · Loading diary…
+      }
+      @if (entries() || !unavailable()) {
+        <div class="line energy" [attr.aria-hidden]="entries() ? null : true">
+          @if (!entries()) {
+            <strong>—</strong>
+          } @else if (total().incomplete.kcal) {
             <span>Partial calories</span>
           } @else if (balance(); as delta) {
             <div class="balance" [class.over]="delta.over">
@@ -38,15 +45,15 @@ import { summarize } from '../nutrition/nutrition-math';
               kcal {{ delta.over ? 'over' : 'left' }}
             </div>
           }
-          <span class="consumed">
-            {{ total().values.kcal | number: '1.0-1' }}{{ total().incomplete.kcal ? '+' : '' }} kcal logged
-          </span>
+          @if (entries()) {
+            <span class="consumed">
+              {{ total().values.kcal | number: '1.0-1' }}{{ total().incomplete.kcal ? '+' : '' }} kcal logged
+            </span>
+          }
         </div>
-        @if (items.length) {
-          <ft-macro-summary [total]="total()" />
+        @if (!entries() || entries()?.length) {
+          <ft-macro-summary [total]="entries() ? total() : null" />
         }
-      } @else if (!unavailable()) {
-        · Loading diary…
       }
       @if (pending()) {
         · Waiting to sync
@@ -106,7 +113,7 @@ import { summarize } from '../nutrition/nutrition-math';
     }
     .balance.over { color: light-dark(#a33a19, #ffae83); }
     .consumed { font-weight: 500; }
-    .balance strong {
+    .energy strong {
       color: inherit;
       font-size: clamp(2rem, 8vw, 2.4rem);
       line-height: 1.2;

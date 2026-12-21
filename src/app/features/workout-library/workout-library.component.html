@@ -64,18 +64,18 @@
   </section>
 }
 <div class="library-toolbar">
-  <div class="library-tabs" role="group" aria-label="Workout library">
+  <div class="library-tabs" data-skeleton="block" role="group" aria-label="Workout library">
     <button type="button" [class.active]="tab() === 'sessions'" [attr.aria-pressed]="tab() === 'sessions'" (click)="setTab('sessions')">Single sessions</button>
     <button type="button" [class.active]="tab() === 'mine'" [attr.aria-pressed]="tab() === 'mine'" (click)="setTab('mine')">Plans</button>
   </div>
 </div>
 @if (tab() === 'mine') {
   @if (filteredSaved().length) {
-    <div class="library-section-heading"><h2>Your plans</h2></div>
+    <div class="library-section-heading" data-skeleton="line"><h2>Your plans</h2></div>
     <div class="library-group">
       @for (item of visibleSaved(); track item.plan.id) {
         <article class="library-row plan-row">
-          <span class="session-mark" aria-hidden="true">
+          <span class="session-mark" data-skeleton="round" aria-hidden="true">
            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6m4-9v12m0-6h10m0-6v12m4-9v6"/></svg>
         </span>
           <button type="button" class="library-row-open" (click)="viewSavedPlan(item.plan.id)">
@@ -136,10 +136,10 @@
       }
     </details>
   }
-  <div class="library-section-heading" [class.collections-spaced]="filteredSaved().length > 0"><h2>Collections</h2></div>
+  <div class="library-section-heading" data-skeleton="line" [class.collections-spaced]="filteredSaved().length > 0"><h2>Collections</h2></div>
   <div class="library-group">
-    <button type="button" class="legends-row" (click)="openLegends.emit()">
-      <span class="session-mark" aria-hidden="true">
+    <button type="button" class="legends-row" data-skeleton="block" (click)="openLegends.emit()">
+      <span class="session-mark" data-skeleton="round" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5"/></svg>
       </span>
       <strong>Legends collection</strong>
@@ -152,31 +152,31 @@
     </button>
   </div>
 } @else {
-  <div class="library-section-heading"><h2>Single sessions</h2></div>
+  <div class="library-section-heading" data-skeleton="line"><h2>Single sessions</h2></div>
   <div class="library-group">
     @for (routine of filteredSessions(); track routine.name) {
       <button type="button" class="library-row preset-row" (click)="viewRoutine(routine)">
-        <span class="session-mark" aria-hidden="true">
+        <span class="session-mark" data-skeleton="round" aria-hidden="true">
            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6m4-9v12m0-6h10m0-6v12m4-9v6"/></svg>
         </span>
-        <span class="library-row-open">
+        <span class="library-row-open" data-skeleton="line">
           <strong>{{ routine.name }}</strong>
           <small>{{ routine.exercises.length }} {{ routine.exercises.length === 1 ? 'exercise' : 'exercises' }} · ~{{ minuteEstimate(routine) }} min</small>
         </span>
         <span aria-hidden="true">→</span>
       </button>
     } @empty {
-      <div class="library-empty"><p>No matching preset sessions.</p></div>
+      <div class="library-empty" data-skeleton="block"><p>No matching preset sessions.</p></div>
     }
   </div>
-  <div class="library-section-heading compact">
+  <div class="library-section-heading compact" data-skeleton="line">
     <h2>Custom sessions</h2>
     <span>{{ customRoutines().length }} saved</span>
   </div>
   <div class="library-group">
     @for (routine of visibleCustom(); track routine.id) {
-      <article class="library-row">
-        <span class="session-mark" aria-hidden="true">
+      <article class="library-row" data-skeleton="block">
+        <span class="session-mark" data-skeleton="round" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6m4-9v12m0-6h10m0-6v12m4-9v6"/></svg>
         </span>
         <button type="button" class="library-row-open" (click)="viewRoutine(routine)">
@@ -186,7 +186,7 @@
         <button type="button" class="library-trash" [disabled]="deletingIds.has(routine.id!)" [attr.aria-label]="'Delete ' + routine.name" (click)="deleteRoutine.emit(routine.id!)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg></button>
       </article>
     } @empty {
-      <div class="library-empty">
+      <div class="library-empty" data-skeleton="block">
         <h3>Your sessions live here.</h3>
         <p>
           Create a custom workout with your own exercises.
@@ -208,7 +208,7 @@
       </button>
     </div>
   }
-  <button type="button" class="create-workout-card" (click)="createWorkout.emit()">
+  <button type="button" class="create-workout-card" data-skeleton="block" (click)="createWorkout.emit()">
     <span class="create-card-copy">
       <span class="library-eyebrow">CUSTOM TRAINING</span>
       <strong>Create your own workout</strong>

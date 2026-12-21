@@ -4,7 +4,7 @@
       <h1 class="sr-only">Dashboard</h1>
       <header class="dashboard-mobile-header">
         <app-menu />
-        <span class="dashboard-brand">FitTrack<span>.</span></span>
+        <span class="dashboard-brand" data-skeleton="line">FitTrack<span>.</span></span>
         <a class="dashboard-account" routerLink="/account" aria-label="My account">
           <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <circle cx="12" cy="7" r="4.5" />
@@ -17,10 +17,10 @@
         (selectedChange)="selectCalendarDate($event)" />
 
       <div class="planner-actions">
-        <a routerLink="/start-workout" [queryParams]="{ view: 'sessions', date: toKey(selectedDate()) }" class="start-cta">
+        <a routerLink="/start-workout" [queryParams]="{ view: 'sessions', date: toKey(selectedDate()) }" class="start-cta" data-skeleton="">
           <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1v14l12-7Z" /></svg> Start workout
         </a>
-        <div class="assistant-pair" role="group" aria-label="Assistants">
+        <div class="assistant-pair" data-skeleton="block" role="group" aria-label="Assistants">
           <app-training-planner />
           <ft-action #assistantTrigger dialogId="nutrition-assistant-screen" [expanded]="isChatOpen()" (activated)="toggleChat()">Nutrition Assistant</ft-action>
         </div>
@@ -32,7 +32,7 @@
 
         <section class="dash-card activity-panel" aria-labelledby="activity-title">
           <div class="dash-card-header"><h2 id="activity-title">Activity</h2><app-activity-goals /></div>
-          <div class="activity-pair">
+          <div class="activity-pair" [class.data-pending]="loadingWorkouts() || loadingRuns()">
             <svg class="activity-rings" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
               @for (ring of activityRings(); track ring.name) {
                 <circle cx="80" cy="80" [attr.r]="ring.radius" class="ring-track" [attr.stroke]="ring.color" />
@@ -42,7 +42,7 @@
             </svg>
             <div class="activity-values">
               @for (ring of activityRings(); track ring.name) {
-                <div class="ring-measure">
+                <div class="ring-measure" data-skeleton="line">
                   <span>{{ ring.name === 'Workouts' ? 'Workouts this week' : ring.name }}</span>
                   <div><strong>{{ ring.value | number:'1.0-0' }}</strong><b>/{{ ring.goal }}</b>
                     @if (ring.name !== 'Workouts') { <small>{{ ring.unit }}</small> }
@@ -52,14 +52,14 @@
             </div>
           </div>
           <section class="steps-row" aria-labelledby="steps-title">
-            <div class="steps-readout">
+            <div class="steps-readout" data-skeleton="line">
               <h3 id="steps-title">Steps</h3>
               <div class="steps-values">
                 <strong class="step-count">{{ stepsForDay() | number }}</strong>
                 <span>{{ activityDistance() | number:'1.2-2' }} {{ activityDistanceUnit() | lowercase }} recorded</span>
               </div>
             </div>
-            <a routerLink="/running" class="record-steps">Record activity</a>
+            <a routerLink="/running" class="record-steps" data-skeleton="pill">Record activity</a>
           </section>
           @if (selectedDateKey() === todayKey) { <app-device-steps /> }
         </section>
@@ -67,8 +67,8 @@
       @if (selectedDateKey() >= '1900-01-01' && selectedDateKey() <= todayKey) {
         <app-diary-summary class="dash-card nutrition-card" [date]="selectedDateKey()" />
       }
-      <section class="recent-section dash-card" aria-labelledby="recent-workouts-title">
-        <div class="recent-heading">
+      <section class="recent-section dash-card" [class.data-pending]="loadingWorkouts()" aria-labelledby="recent-workouts-title">
+        <div class="recent-heading" data-skeleton="line">
           <div>
             <span class="recent-eyebrow">Training log</span>
             <h3 id="recent-workouts-title">Recent workouts</h3>
@@ -79,7 +79,7 @@
         <div class="recent-list" *ngIf="recentWorkouts().length > 0; else noRecent">
           <a
             *ngFor="let w of recentWorkouts(); trackBy: trackWorkout"
-            class="log-row"
+            class="log-row" data-skeleton="block"
             routerLink="/workouts"
           >
             <span class="recent-icon">
@@ -96,7 +96,7 @@
         </div>
 
         <ng-template #noRecent>
-          <a routerLink="/start-workout" [queryParams]="{ view: 'sessions', date: toKey(selectedDate()) }" class="recent-empty">
+          <a routerLink="/start-workout" [queryParams]="{ view: 'sessions', date: toKey(selectedDate()) }" class="recent-empty" data-skeleton="block">
             <strong>No workouts yet</strong>
             <span>Start your first workout →</span>
           </a>

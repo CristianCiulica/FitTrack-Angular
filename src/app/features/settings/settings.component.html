@@ -6,7 +6,7 @@
         <header class="page-heading"><app-menu /><h1>Settings</h1></header>
         <nz-card class="settings-card">
           <section class="appearance-section" aria-labelledby="appearance-title">
-            <div class="setting-copy">
+            <div class="setting-copy" data-skeleton="line">
               <strong id="appearance-title">Appearance</strong>
               <small>Make FitTrack feel at home on your device.</small>
             </div>
@@ -17,10 +17,10 @@
                   class="appearance-option"
                   [class.selected]="appearance.preference() === option"
                   [attr.aria-pressed]="appearance.preference() === option"
-                  (click)="appearance.setPreference(option)"
+                  (click)="appearance.setPreference(option, $event.currentTarget)"
                 >
                   <span
-                    class="appearance-preview"
+                    class="appearance-preview" data-skeleton=""
                     [class]="'appearance-preview preview-' + option"
                     aria-hidden="true"
                   >
@@ -35,7 +35,7 @@
                 </button>
               }
             </div>
-            <p class="appearance-note">
+            <p class="appearance-note" data-skeleton="line">
               {{
                 appearance.preference() === 'system'
                   ? 'Auto follows your device’s appearance.'
@@ -45,7 +45,7 @@
           </section>
 
           <section class="appearance-section effects-section" aria-labelledby="effects-title">
-            <div class="setting-copy">
+            <div class="setting-copy" data-skeleton="line">
               <strong id="effects-title">Navigation style</strong>
               <small>{{ appearance.isAndroid ? 'Default uses a solid background without blur.' : 'Glass is translucent. Opaque uses a solid background without blur.' }}</small>
             </div>
@@ -54,7 +54,7 @@
                 <button type="button" class="appearance-option" [class.selected]="appearance.effectStyle() === option"
                   [disabled]="appearance.isAndroid && option === 'glass'"
                   [attr.aria-pressed]="appearance.effectStyle() === option" (click)="appearance.setEffectStyle(option)">
-                  <span class="appearance-preview effect-preview">
+                  <span class="appearance-preview effect-preview" data-skeleton="">
                     <img [src]="'images/effects-' + appearance.theme() + '-' + (option === 'glass' ? 'glass' : 'opaque') + '.webp'"
                       width="756" height="286" alt="" decoding="async" />
                   </span>
@@ -67,11 +67,11 @@
           </section>
 
           <div class="setting-row">
-            <div class="setting-copy">
+            <div class="setting-copy" data-skeleton="line">
               <strong>Units</strong>
               <small>How weight and height are shown across the app.</small>
             </div>
-            <div class="segmented">
+            <div class="segmented" data-skeleton="">
               <button
                 type="button"
                 [class.selected]="units() === 'metric'"
@@ -92,7 +92,7 @@
 
         <nz-card class="settings-card info-card" style="margin-bottom: 24px">
           <div class="setting-row">
-            <div class="setting-copy">
+            <div class="setting-copy" data-skeleton="line">
               <strong>Export data</strong>
               <small>Download your profile, workouts, runs, weight entries and nutrition data.</small>
             </div>
@@ -101,7 +101,7 @@
             </ft-action>
           </div>
           <div class="setting-row">
-            <div class="setting-copy">
+            <div class="setting-copy" data-skeleton="line">
               <strong>Achievements report</strong
               ><small
                 >Activity, badges and personal records. Choose Save as PDF in the print
@@ -117,7 +117,7 @@
         <nz-card class="settings-card danger-card">
           <div class="setting-row"><a href="privacy-policy.html">Privacy policy</a></div>
           <div class="setting-row">
-            <div class="setting-copy">
+            <div class="setting-copy" data-skeleton="line">
               <strong>Delete account</strong>
               <small
                 >Permanently removes your account and its saved data.</small

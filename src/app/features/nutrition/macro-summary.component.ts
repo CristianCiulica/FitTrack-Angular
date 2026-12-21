@@ -5,9 +5,10 @@ import { macroShare, summarize } from './nutrition-math';
 @Component({
   selector: 'ft-macro-summary',
   imports: [DecimalPipe],
+  host: { '[attr.aria-hidden]': 'total() ? null : true' },
   template: `
-    @if (total(); as data) {
-      @if (complete() && data.values.protein + data.values.carbs + data.values.fat > 0) {
+    @if (summary(); as data) {
+      @if (showSplit()) {
         <div class="split" aria-hidden="true">
           @for (macro of macros; track macro.key) {
             <i
@@ -30,7 +31,7 @@ import { macroShare, summarize } from './nutrition-math';
       </dl>
       @if (!complete()) {
         <small>+ Partial totals. Some labels are missing values.</small>
-      } @else if (data.values.protein + data.values.carbs + data.values.fat > 0) {
+      } @else if (showSplit()) {
         <small
           >Energy split · {{ share(data.values, 'protein') | number: '1.0-0' }}% protein ·
           {{ share(data.values, 'carbs') | number: '1.0-0' }}% carbs ·
@@ -90,6 +91,12 @@ import { macroShare, summarize } from './nutrition-math';
 })
 export class MacroSummaryComponent {
   readonly total = input.required<ReturnType<typeof summarize> | null>();
+  // Reserve the same rows while the diary is being fetched.
+  readonly summary = computed(() => this.total() ?? summarize([]));
+  readonly showSplit = computed(() => {
+    const { protein, carbs, fat } = this.summary().values;
+    return !this.total() || (this.complete() && protein + carbs + fat > 0);
+  });
   readonly macros = [
     { key: 'protein', label: 'Protein', color: 'var(--protein)' },
     { key: 'carbs', label: 'Carbs', color: 'var(--carbs)' },

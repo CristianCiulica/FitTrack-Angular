@@ -6,6 +6,7 @@ import { FitAction } from '../../shared/glisse/controls';
 import { isTimedCardioOnly, treadmillSeconds, timedSession } from '../../core/utils/timed-cardio';
 import { indoorCardio } from '../../core/utils/indoor-cardio';
 import { TrainingPlannerComponent } from '../training-planner/training-planner.component';
+import { finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivityGoalsComponent } from '../../shared/components/activity-goals/activity-goals.component';
 import { DestroyRef, Component, ElementRef, OnInit, ViewChild, signal, computed, inject } from '@angular/core';
@@ -319,9 +320,15 @@ export class DashboardComponent implements OnInit {
     this.destroy.onDestroy(() => this.assistantMotion?.destroy());
   }
 
+  readonly loadingWorkouts = signal(true);
+  readonly loadingRuns = signal(true);
+
   ngOnInit() {
     this.recoveredRunAvailable.set(!!this.runningSessionService.recoverRun());
-    this.workoutService.getWorkouts().pipe(takeUntilDestroyed(this.destroy)).subscribe({
+    this.workoutService.getWorkouts().pipe(
+      takeUntilDestroyed(this.destroy),
+      finalize(() => this.loadingWorkouts.set(false))
+    ).subscribe({
       next: (data) => {
         this.workouts.set(data.filter(isWorkoutSession));
         this.workoutService.workouts.set(data);
@@ -329,7 +336,10 @@ export class DashboardComponent implements OnInit {
       },
       error: (err) => console.warn('[dashboard] Failed to load workouts', err)
     });
-    this.runningSessionService.getSessions().pipe(takeUntilDestroyed(this.destroy)).subscribe({
+    this.runningSessionService.getSessions().pipe(
+      takeUntilDestroyed(this.destroy),
+      finalize(() => this.loadingRuns.set(false))
+    ).subscribe({
       error: (err) => console.warn('[dashboard] Failed to load running sessions', err)
     });
   }

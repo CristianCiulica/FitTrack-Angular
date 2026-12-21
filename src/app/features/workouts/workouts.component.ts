@@ -3,6 +3,7 @@ import { routeForStorage } from '../../core/utils/route';
 import { activityDateKey } from '../../core/utils/activity-calendar';
 import { timedSession, TreadmillLog, estimateTreadmillCalories } from '../../core/utils/timed-cardio';
 import { CardioHistorySession, indoorCardio, indoorHistorySession } from '../../core/utils/indoor-cardio';
+import { finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { durationLabel } from '../../core/utils/workout-history';
 import { isWorkoutSession } from '../../core/utils/workout-kind';
@@ -252,9 +253,15 @@ export class WorkoutsComponent implements OnInit {
     private modalService: ConfirmationService
   ) { }
 
+  readonly loadingWorkouts = signal(true);
+  readonly loadingRuns = signal(true);
+
   ngOnInit() {
     this.refreshWorkouts();
-    this.runningSessionService.getSessions().pipe(takeUntilDestroyed(this.destroy)).subscribe();
+    this.runningSessionService.getSessions().pipe(
+      takeUntilDestroyed(this.destroy),
+      finalize(() => this.loadingRuns.set(false))
+    ).subscribe();
   }
 
   formatDuration(totalSeconds: number): string {
@@ -272,7 +279,10 @@ export class WorkoutsComponent implements OnInit {
   }
 
   refreshWorkouts() {
-    this.workoutService.getWorkouts().pipe(takeUntilDestroyed(this.destroy)).subscribe();
+    this.workoutService.getWorkouts().pipe(
+      takeUntilDestroyed(this.destroy),
+      finalize(() => this.loadingWorkouts.set(false))
+    ).subscribe();
   }
 
   openEdit(workout: Workout) {

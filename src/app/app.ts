@@ -17,21 +17,10 @@ import { FT_ICONS } from './shared/glisse/icons';
   template: `
     <button type="button" class="skip-link" (click)="focusContent()">Skip to content</button>
     <app-liquid-glass />
-    <div class="route-shell">
+    <div class="route-shell" [class.arriving]="loadingService.isLoading()"
+      (pointerdown)="dismissHandoff()" (keydown)="dismissHandoff()">
       <router-outlet />
-      <div class="loading-overlay" role="status" *ngIf="loadingService.isLoading()" animate.leave="handoff-out">
-        <div class="shell-placeholder">
-      <div class="startup-brand">FitTrack<span>.</span></div>
-      <div class="ghost-body" aria-hidden="true">
-        <div class="ghost-week"><i class="ghost-block"></i><i class="ghost-block"></i><i class="ghost-block"></i><i class="ghost-block"></i><i class="ghost-block"></i><i class="ghost-block"></i><i class="ghost-block"></i></div>
-        <div class="ghost-block ghost-action"></div>
-        <div class="ghost-block ghost-card"></div>
-        <div class="ghost-block ghost-line"></div>
-        <div class="ghost-block ghost-line"></div>
-      </div>
-          <div class="loading-text">Loading…</div>
-        </div>
-      </div>
+      <span class="loading-overlay sr-only" role="status" *ngIf="loadingService.isLoading()">Loading…</span>
     </div>
   `,
   styleUrls: ['./app.css'],
@@ -63,6 +52,10 @@ export class App implements OnInit {
     });
   }
 
+  dismissHandoff() {
+    if (this.loadingService.isLoading()) this.loadingService.hide();
+  }
+
   focusContent(preventScroll = false): void {
     const content = Array.from(document.querySelectorAll<HTMLElement>('.route-shell :is(main, [role="main"])')).find(landmark => !landmark.closest('[inert]'));
     const target = content?.querySelector<HTMLElement>('h1') ?? content;
@@ -88,8 +81,8 @@ export class App implements OnInit {
         document.dispatchEvent(new Event('fittrack:ready'));
         if (event.id > 1) requestAnimationFrame(() => this.focusContent(true));
         const pendingDuration = this.loadingService.consumePendingDuration();
-        if (pendingDuration) {
-          this.loadingService.showFor(pendingDuration);
+        if (pendingDuration || !event.urlAfterRedirects.startsWith('/auth/')) {
+          this.loadingService.showFor(pendingDuration ?? 460);
         } else {
           this.loadingService.hide();
         }

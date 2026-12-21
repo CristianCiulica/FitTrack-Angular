@@ -4,8 +4,8 @@
     <nz-content role="main" class="app-content mobile-menu-content">
       <div class="profile-page">
         <header class="page-heading"><app-menu /><h1>Profile</h1></header>
-        <div class="profile-overview">
-        <header class="profile-identity">
+        <div class="profile-overview" [class.data-pending]="loading()">
+        <header class="profile-identity" data-skeleton="block">
           <div class="avatar-wrap">
             <div class="profile-avatar">
               @if (avatar()) {
@@ -48,7 +48,7 @@
             }
           </div>
         </header>
-        <section class="weight-journey" aria-labelledby="weight-journey-title">
+        <section class="weight-journey" data-skeleton="block" aria-labelledby="weight-journey-title">
           <div class="journey-heading">
             <h2 id="weight-journey-title">Weight progress</h2>
             <a routerLink="/weight">History ›</a>
@@ -97,11 +97,11 @@
             }
           </div>
         </section>
-        <a class="measurement-link" routerLink="/measurements">
+        <a class="measurement-link" data-skeleton="block" routerLink="/measurements">
           <span nz-icon nzType="ft:measure"></span> Body measurements <span aria-hidden="true">›</span>
         </a>
         <details class="profile-badges" aria-labelledby="profile-badges-title">
-          <summary class="badge-heading">
+          <summary class="badge-heading" data-skeleton="line">
             <h2 id="profile-badges-title">Featured badges</h2>
             <span
               >{{ achievements.featured().length }} / 3
@@ -167,7 +167,7 @@
         </details>
         </div>
         <section class="profile-form-card" aria-labelledby="profile-form-title">
-          <div class="form-heading">
+          <div class="form-heading" data-skeleton="line">
             <div>
               <h2 id="profile-form-title">Personal details</h2>
             </div>
@@ -182,14 +182,12 @@
               }
             </div>
           }
-          @if (loading() && !loaded()) {
-            <div role="status" aria-label="Loading profile"><span class="ft-skeleton"></span><span class="ft-skeleton"></span><span class="ft-skeleton"></span></div>
-          }
-          @if (loaded()) {
-            <form class="profile-form ft-reveal" (ngSubmit)="save()">
+          @if (loaded() || loading()) {
+            <form class="profile-form" [class.data-pending]="!loaded()" [attr.inert]="!loaded() ? '' : null"
+              [attr.aria-busy]="!loaded()" (ngSubmit)="save()">
               <fieldset [disabled]="saving() || uploading()">
                 <legend class="sr-only">Personal details</legend>
-                <label class="profile-field name-field"
+                <label class="profile-field name-field" data-skeleton="block"
                   ><span>Name</span
                   ><input
                     type="text"
@@ -202,7 +200,7 @@
                     (ngModelChange)="name.set($event)"
                 /></label>
                 <div class="field-grid">
-                  <label class="profile-field"
+                  <label class="profile-field" data-skeleton="block"
                     ><span>Age <small>years</small></span
                     ><input
                       type="number"
@@ -214,7 +212,7 @@
                       required
                       [ngModel]="age()"
                       (ngModelChange)="age.set($event)" /></label
-                  ><label class="profile-field"
+                  ><label class="profile-field" data-skeleton="block"
                     ><span>Gender</span
                     ><select name="gender" [ngModel]="sex()" (ngModelChange)="sex.set($event)">
                       <option value="">Prefer not to say</option>
@@ -229,7 +227,7 @@
                 </div>
                 <div class="field-grid">
                   @if (!isImperial()) {
-                    <label class="profile-field"
+                    <label class="profile-field" data-skeleton="block"
                       ><span>Height <small>cm</small></span
                       ><input
                         type="number"
@@ -243,7 +241,7 @@
                         (ngModelChange)="heightCm.set($event)"
                     /></label>
                   } @else {
-                    <div class="profile-field">
+                    <div class="profile-field" data-skeleton="block">
                       <span>Height <small>ft / in</small></span>
                       <div class="height-inputs">
                         <input
@@ -270,7 +268,7 @@
                       </div>
                     </div>
                   }
-                  <label class="profile-field"
+                  <label class="profile-field" data-skeleton="block"
                     ><span
                       >Weight <small>{{ weightUnit() }}</small></span
                     ><input

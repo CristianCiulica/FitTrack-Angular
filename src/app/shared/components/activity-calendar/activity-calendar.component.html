@@ -1,6 +1,6 @@
-<section class="activity-calendar" aria-label="Training calendar" [attr.aria-busy]="loading()">
+<section class="activity-calendar" [class.data-pending]="loading()" aria-label="Training calendar" [attr.aria-busy]="loading()">
   <header class="calendar-top">
-    <div class="month-navigation">
+    <div class="month-navigation" data-skeleton="line">
       <button
         class="arrow"
         type="button"
@@ -84,7 +84,7 @@
         @for (day of month().days; track day.key) {
           <button
             type="button"
-            class="day"
+            class="day" data-skeleton=""
             [class.active]="day.state === 'active'"
             [class.inactive]="day.state === 'inactive'"
             [class.future]="day.state === 'future'"
@@ -108,9 +108,9 @@
         <span><i class="legend-active"></i>Trained</span
         ><span><i class="legend-today"></i>Today</span>
       </div>
-      @if (!failed() && !loading()) {
+      @if (!failed()) {
         @let trend = sessionTrend();
-        <figure class="session-trend">
+        <figure class="session-trend" [attr.aria-hidden]="loading() ? true : null" data-skeleton="line">
           <figcaption>Sessions to date <strong>{{trend.total}}</strong></figcaption>
           <svg viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true">
             <path d="M4 54H316M4 30H316M4 6H316" stroke="var(--hairline)" stroke-dasharray="3 4"/>
@@ -121,7 +121,7 @@
         </figure>
       }
     </div>
-    <aside class="day-detail" aria-live="polite" aria-atomic="true">
+    <aside class="day-detail" data-skeleton="" aria-live="polite" aria-atomic="true">
       @let day = selectedDay();
       <div class="journal-label">{{ day.today ? 'Today' : 'Selected day' }}</div>
       <h2 class="day-title">{{ day.label.split(',')[0] }}, {{ day.number }} {{ monthLabel().slice(0, 3) }}</h2>

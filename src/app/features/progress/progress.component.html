@@ -16,8 +16,8 @@
           </div>
         }
         <app-activity-calendar [selectedKey]="initialKey" [(period)]="period" [loading]="loading()" [failed]="!!error()" />
-        <div class="progress-information">
-          <section class="weekly-focus" aria-label="This week's workout goal">
+        <div class="progress-information" [class.data-pending]="loading()">
+          <section class="weekly-focus" data-skeleton="block" aria-label="This week's workout goal">
             <div>
               <span class="focus-eyebrow">Weekly goal</span
               ><strong
@@ -40,16 +40,16 @@
               <span>{{ monthLabel() }}</span>
             </div>
             <div class="progress-stats" [attr.aria-busy]="loading()">
-              <div class="stat-card">
+              <div class="stat-card" data-skeleton="block">
                 <span>Training days</span
                 ><strong>{{ loading() ? '—' : summary().activeDays }}</strong
                 >
               </div>
-              <div class="stat-card">
+              <div class="stat-card" data-skeleton="block">
                 <span>Sessions</span><strong>{{ loading() ? '—' : summary().totalSessions }}</strong
                 >
               </div>
-              <div class="stat-card">
+              <div class="stat-card" data-skeleton="block">
                 <span>Consistency</span
                 ><strong>{{ loading() ? '—' : summary().consistency }}<small>%</small></strong
                 >
@@ -88,16 +88,14 @@
           {{ error() }} <button type="button" (click)="load()">Try again</button>
         </div>
       }
-      @if (loading()) {
-        <div role="status" aria-label="Loading achievements"><span class="ft-skeleton tall"></span><span class="ft-skeleton"></span><span class="ft-skeleton"></span></div>
-      } @else if (!error() && achievementsOpen()) {
-        <div class="collection">
+      @if (!error() && achievementsOpen()) {
+        <div class="collection" [class.data-pending]="loading()" [attr.inert]="loading() ? '' : null" [attr.aria-busy]="loading()">
           <div class="showcase" aria-live="polite" aria-atomic="true">
             @for (badge of [featuredBadge()]; track badge.id) {
-              <div class="medal-stage" [attr.data-id]="badge.id" [class.locked]="!badge.earned">
+              <div class="medal-stage" data-skeleton="block" [attr.data-id]="badge.id" [class.locked]="!badge.earned">
                 <app-achievement-badge [badge]="badge.id" [earned]="badge.earned" />
               </div>
-              <div class="award-copy">
+              <div class="award-copy" data-skeleton="block">
                 <span class="award-state">{{ badge.earned ? 'Unlocked' : 'In progress' }}</span>
                 <h3>{{badge.label}}</h3>
                 <p>{{badge.detail}}</p>
@@ -116,7 +114,7 @@
               <span>{{earnedAchievements()}} of {{summary().milestones.length}} unlocked</span>
             </div>
             @for (item of summary().milestones; track item.id) {
-              <button type="button" class="medal-row" [attr.aria-pressed]="featuredBadge().id === item.id"
+              <button type="button" class="medal-row" [attr.data-skeleton]="loading() ? 'block' : null" [attr.aria-pressed]="featuredBadge().id === item.id"
                 (click)="selectBadge(item.id)" [style.--order]="$index">
                 <app-achievement-badge [badge]="item.id" [earned]="item.earned" />
                 <span class="medal-copy">

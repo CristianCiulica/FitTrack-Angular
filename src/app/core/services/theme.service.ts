@@ -55,7 +55,43 @@ export class ThemeService {
     });
   }
 
-  setPreference(value: ThemePreference): void {
+  private wipe?: ViewTransition;
+  private choice = 0;
+
+  setPreference(value: ThemePreference, trigger?: EventTarget | null): void {
+    const next = value === 'system' ? (this.media?.matches ? 'dark' : 'light') : value;
+    const root = this.document.documentElement;
+    const choice = ++this.choice;
+    this.wipe?.skipTransition();
+    if (!(trigger instanceof HTMLElement) || next === this.theme() ||
+        !this.document.startViewTransition ||
+        this.window?.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      this.commitPreference(value);
+      return;
+    }
+    const bounds = (trigger.querySelector('.appearance-preview, .theme-preview') ?? trigger).getBoundingClientRect();
+    const x = bounds.left + bounds.width / 2;
+    const y = bounds.top + bounds.height / 2;
+    const radius = Math.hypot(Math.max(x, root.clientWidth - x), Math.max(y, root.clientHeight - y));
+    root.style.setProperty('--wipe-center', x + 'px ' + y + 'px');
+    root.style.setProperty('--wipe-radius', Math.ceil(radius + 2) + 'px');
+    root.classList.add('theme-wipe');
+    const transition = this.document.startViewTransition(() => {
+      if (choice === this.choice) this.commitPreference(value);
+    });
+    this.wipe = transition;
+    // The browser can skip a transition when another choice is made or the page is hidden.
+    transition.ready.catch(() => {});
+    transition.finished.finally(() => {
+      if (this.wipe !== transition) return;
+      this.wipe = undefined;
+      root.classList.remove('theme-wipe');
+      root.style.removeProperty('--wipe-center');
+      root.style.removeProperty('--wipe-radius');
+    });
+  }
+
+  private commitPreference(value: ThemePreference): void {
     this.selected.set(value);
     try {
       this.window?.localStorage.setItem(THEME_STORAGE_KEY, value);

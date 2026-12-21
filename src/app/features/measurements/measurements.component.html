@@ -1,23 +1,22 @@
 <nz-layout class="app-layout"><nz-layout class="main-layout">
   <nz-content role="main" class="app-content mobile-menu-content">
-    <div class="measure-page">
+    <div class="measure-page" [class.data-pending]="loading()" [attr.aria-busy]="loading()">
       <header class="page-heading"><app-menu /><h1>Measurements</h1></header>
-      @if (loading()) { <div role="status" aria-label="Loading measurements"><span class="ft-skeleton"></span><span class="ft-skeleton tall"></span><span class="ft-skeleton"></span></div> }
-      @else if (error()) { <p role="alert">{{error()}}</p><button (click)="load()">Refresh</button> }
+      @if (error()) { <p role="alert">{{error()}}</p><button (click)="load()">Refresh</button> }
       @else {
-        <div class="toolbar ft-reveal">
-          <div class="segments" role="group" aria-label="Measurement unit">
+        <div class="toolbar" [attr.inert]="loading() ? '' : null">
+          <div class="segments" data-skeleton="pill" role="group" aria-label="Measurement unit">
             @for (u of units; track u) {
               <button [attr.aria-pressed]="unit() === u" (click)="unit.set(u)">{{u}}</button>
             }
           </div>
-          <button class="primary" [disabled]="busy()" (click)="open()">＋ Add measurements</button>
+          <button class="primary" data-skeleton="" [disabled]="busy()" (click)="open()">＋ Add measurements</button>
         </div>
         @if (message()) { <p role="status">{{message()}}</p> }
-        <div class="overview ft-reveal" [class.with-data]="logs().length">
+        <div class="overview" [attr.inert]="loading() ? '' : null" [class.with-data]="loading() || logs().length">
           <ng-container *ngTemplateOutlet="map; context: {editing: false}" />
-          @if (logs().length) {
-          <section #trendTop class="panel trend" aria-label="Measurement trend">
+          @if (loading() || logs().length) {
+          <section #trendTop class="panel trend" data-skeleton="block" aria-label="Measurement trend">
             <select aria-label="Body area" [ngModel]="selected().key" (ngModelChange)="select($event)">
               @for (row of snapshot(); track row.site.key) {
                 <option [value]="row.site.key">{{row.site.name}}</option>
@@ -48,8 +47,13 @@
                 }
                 <div class="axis"><span>{{first.date | date:'d MMM'}}</span><span>{{latest.date | date:'d MMM'}}</span></div>
               } @else { <p>Add another reading on a different day to see your trend.</p> }
+            } @else if (loading()) {
+              <div class="value"><strong>—</strong></div>
+              <p class="delta">—</p>
+              <svg class="plot" viewBox="0 0 320 100" aria-hidden="true"></svg>
+              <div class="axis"><span>—</span></div>
             } @else { <p>No readings in this period. Choose a wider range.</p> }
-            <div class="segments" role="group" aria-label="Time range">
+            <div class="segments" data-skeleton="pill" role="group" aria-label="Time range">
               @for (range of ranges; track range) {
                 <button (click)="days.set(range)" [attr.aria-pressed]="days() === range">{{ range === 365 ? '1Y' : range ? range + 'D' : 'All' }}</button>
               }
@@ -61,7 +65,7 @@
           <h2>Latest measurements</h2>
           <section class="panel list">
             @for (row of snapshot(); track row.site.key) {
-              <button class="reading" [attr.aria-pressed]="row.site.key === selected().key" (click)="selected.set(row.site); days.set(0); trendTop.nativeElement.scrollIntoView({block:'start'})">
+              <button class="reading" data-skeleton="block" [attr.aria-pressed]="row.site.key === selected().key" (click)="selected.set(row.site); days.set(0); trendTop.nativeElement.scrollIntoView({block:'start'})">
                 <span>{{row.site.name}}<small>{{row.date | date:'d MMM y'}}</small></span>
                 <strong>{{display(row.value,unit()) | number:'1.1-1'}} {{unit()}} <span aria-hidden="true">›</span></strong>
               </button>
@@ -93,7 +97,7 @@
 </nz-layout></nz-layout>
 <ng-template #map let-editing="editing">
   @let zoom = editing ? focus() : null;
-  <section class="atlas" [class.zoomed]="zoom" aria-label="Body map">
+  <section class="atlas" [attr.data-skeleton]="editing ? null : 'block'" [class.zoomed]="zoom" aria-label="Body map">
     @if (!zoom) { <div class="map-heading"><span>Tap an area to measure</span></div> }
     <div class="scene">
       <div class="figure" [style.transform]="zoom?.transform">

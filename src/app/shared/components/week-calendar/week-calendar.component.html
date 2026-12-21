@@ -22,7 +22,7 @@
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1"/></svg>
       </a>
     }
-    <div class="week-controls">
+    <div class="week-controls" data-skeleton="line">
       <button
         type="button"
         aria-label="Previous week"
@@ -51,7 +51,7 @@
       >
         @if (dayValues()) {
           <small>{{ day.date | date: 'EEE' }}</small>
-          <span class="day-ring">
+          <span class="day-ring" data-skeleton="round">
             <svg viewBox="0 0 44 44" aria-hidden="true">
               <circle cx="22" cy="22" r="20" />
               @if (progress(day.key)) {

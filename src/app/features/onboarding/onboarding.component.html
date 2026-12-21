@@ -30,7 +30,7 @@
             <p class="lead">Choose the look you love. You can change it anytime in Settings.</p>
             <div class="theme-options" role="group" aria-label="Appearance">
               @for (option of themes; track option.value) {
-                <button type="button" class="theme-option" [attr.aria-pressed]="appearance.preference() === option.value" [class.selected]="appearance.preference() === option.value" (click)="appearance.setPreference(option.value)">
+                <button type="button" class="theme-option" [attr.aria-pressed]="appearance.preference() === option.value" [class.selected]="appearance.preference() === option.value" (click)="appearance.setPreference(option.value, $event.currentTarget)">
                   <span class="theme-preview" [attr.data-appearance]="option.value" aria-hidden="true">
                     <span class="preview-top"></span><span class="preview-title"></span>
                     <span class="preview-activity"><span class="preview-lines"><i></i><i></i><i></i></span><span class="preview-ring"></span></span>

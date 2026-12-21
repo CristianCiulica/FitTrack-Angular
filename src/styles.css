@@ -1127,9 +1127,59 @@ button:is(.ant-modal-close, .ant-drawer-close) > * { display:none; }
   to { transform: rotate(0) scale(1); }
 }
 
-.ft-skeleton { display:block; height:56px; border-radius:16px; margin-block:12px; }
-.ft-skeleton.tall { height:clamp(170px,33dvh,360px); border-radius:24px; }
+
+html.theme-wipe::view-transition-old(root),
+html.theme-wipe::view-transition-new(root) {
+  animation:none;
+  mix-blend-mode:normal;
+}
+html.theme-wipe::view-transition-new(root) {
+  animation:theme-ink 640ms cubic-bezier(.36,.06,.12,1) both;
+}
+html.theme-wipe *, html.theme-wipe *::before, html.theme-wipe *::after {
+  transition-duration:0s !important;
+}
+@keyframes theme-ink {
+  from { clip-path:circle(0 at var(--wipe-center)); }
+  to { clip-path:circle(var(--wipe-radius) at var(--wipe-center)); }
+}
+
+/* Each mask is painted by the real component, so grid reflow and safe areas
+   are shared with the loaded state. No detached rectangles or copied sizes. */
+:where([data-skeleton]) { position:relative; }
+[data-skeleton]::after {
+  content:"";
+  position:absolute; inset:0; z-index:4;
+  border-radius:inherit;
+  pointer-events:none;
+  opacity:0; visibility:hidden;
+  background:linear-gradient(110deg,
+    light-dark(#e1e4eb,#25262c) 32%,light-dark(#f5f6fa,#373943) 50%,
+    light-dark(#e1e4eb,#25262c) 68%) 100% 0 / 300% 100%;
+}
+[data-skeleton="line"]::after { border-radius:8px; }
+[data-skeleton="block"]::after { border-radius:16px; }
+[data-skeleton="round"]::after { border-radius:50%; }
+[data-skeleton="pill"]::after { border-radius:999px; }
+:where(.arriving, .data-pending) [data-skeleton]::after,
+.data-pending[data-skeleton]::after {
+  visibility:visible; opacity:1;
+}
 @media (prefers-reduced-motion:no-preference) {
-  .ft-reveal { animation:ft-reveal .38s cubic-bezier(.2,.8,.25,1) both; }
-  @keyframes ft-reveal { from { opacity:0; transform:translateY(5px); } }
+  [data-skeleton]::after { transition:opacity .24s ease-out,visibility 0s .24s; }
+  :where(.arriving, .data-pending) [data-skeleton]::after,
+  .data-pending[data-skeleton]::after {
+    transition:none;
+    animation:ft-shimmer 1.15s ease-in-out infinite;
+  }
+  @keyframes ft-shimmer { to { background-position:0 0; } }
+}
+
+.activity-rings circle { transition:stroke .24s ease-out; }
+:is(.arriving, .data-pending) .activity-rings circle {
+  stroke:light-dark(#d1d6e0,#565763);
+  transition:none;
+}
+@media (prefers-reduced-motion:reduce) {
+  .activity-rings circle { transition:none; }
 }

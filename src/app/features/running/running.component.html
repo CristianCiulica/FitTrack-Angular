@@ -18,7 +18,7 @@
       <div class="run-dashboard" *ngIf="!isTracking && !finishedRun()">
         <div class="run-top">
           <app-menu></app-menu>
-          <div class="weather-card" [ngClass]="weatherTheme">
+          <div class="weather-card" data-skeleton="block" [class.data-pending]="weatherLoading" [ngClass]="weatherTheme">
           <div class="weather-content weather-loading" *ngIf="weatherLoading">
             Checking local conditions…
           </div>
@@ -81,7 +81,7 @@
               </div>
             </nz-card>
           } @else {
-            <ft-action class="run-start" variant="filled" (activated)="quickStartRun()">
+            <ft-action class="run-start" data-skeleton="pill" variant="filled" (activated)="quickStartRun()">
               <svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16"><path fill="currentColor" d="M4 2.8a.85.85 0 0 1 1.28-.73l8.43 5.2a.86.86 0 0 1 0 1.46l-8.43 5.2A.85.85 0 0 1 4 13.2z"/></svg>
               Start run
             </ft-action>
@@ -90,9 +90,9 @@
       </div>
 
       <div class="live-map" [hidden]="finishedRun()" [class.active]="isTracking">
-        <div #runningMap class="map" [class.unavailable]="mapUnavailable()" aria-label="Running route map"></div>
+        <div #runningMap class="map" data-skeleton="" [class.unavailable]="mapUnavailable()" aria-label="Running route map"></div>
         @if (mapUnavailable() && !isTracking) {
-          <div class="map-fallback">
+          <div class="map-fallback" data-skeleton="block">
             <span class="route-icon" nz-icon nzType="ft:run" aria-hidden="true"></span>
             <strong role="status">Map unavailable</strong>
             <p>You can still record a run with GPS.</p>

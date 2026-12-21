@@ -33,6 +33,36 @@ describe('Theme preference', () => {
     document.documentElement.style.removeProperty('background-color');
     window.history.replaceState({}, '', originalUrl);
   });
+  it('reveals from the selected control and cleans up after the transition', async () => {
+    const service = TestBed.inject(ThemeService);
+    const button = document.createElement('button');
+    vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(30, 50, 80, 60));
+    const start = vi.fn((update: () => void) => {
+      update();
+      return { ready: Promise.resolve(), finished: Promise.resolve(), skipTransition: vi.fn() };
+    });
+    const previous = document.startViewTransition;
+    document.startViewTransition = start as unknown as typeof previous;
+    try {
+      service.setPreference('dark', button);
+      const root = document.documentElement;
+      expect(root.style.getPropertyValue('--wipe-center')).toBe('70px 80px');
+      expect(root.classList.contains('theme-wipe')).toBe(true);
+      expect(service.theme()).toBe('dark');
+      await Promise.resolve();
+      expect(root.classList.contains('theme-wipe')).toBe(false);
+      expect(root.style.getPropertyValue('--wipe-center')).toBe('');
+      service.setPreference('dark', button);
+      expect(start).toHaveBeenCalledTimes(1);
+      vi.stubGlobal('matchMedia', () => ({ matches: true }));
+      service.setPreference('light', button);
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(service.theme()).toBe('light');
+    } finally {
+      document.startViewTransition = previous;
+    }
+  });
+
   it('enforces solid navigation on Android even with a stored Glass preference', () => {
     vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 15)');
     localStorage.setItem('fittrack_effects', 'glass');

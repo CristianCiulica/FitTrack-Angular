@@ -59,7 +59,7 @@
 .assistant-pair {
   position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   border-radius: 15px; background: var(--assistant-bg); border: 1px solid var(--hairline);
-  &::after {
+  &::before {
     content: ''; position: absolute; inset: 22% auto 22% 50%; width: 1px;
     background: currentColor; opacity: .24; pointer-events: none;
   }

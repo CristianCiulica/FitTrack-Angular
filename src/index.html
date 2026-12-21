@@ -45,38 +45,15 @@
     #app-startup p { max-width: 280px; margin: 16px auto; font-size: 15px; line-height: 1.5; opacity: .75; }
     #app-startup button { border: 0; border-radius: 24px; padding: 12px 22px; background: #0071e3; color: white; font: inherit; cursor: pointer; }
     #app-startup [hidden] { display: none !important; }
-    .shell-placeholder { width:min(100%,660px); margin:auto; text-align:left; }
-    .shell-placeholder .startup-brand { margin:0 0 32px; }
-    .shell-placeholder .ghost-week { display:flex; justify-content:space-between; margin-bottom:28px; }
-    .shell-placeholder .ghost-week i { width:11%; aspect-ratio:1; max-width:52px; border-radius:50%; }
-    .shell-placeholder .ghost-action { height:52px; border-radius:18px; margin-bottom:26px; }
-    .shell-placeholder .ghost-card { height:clamp(128px,24dvh,230px); border-radius:26px; }
-    .shell-placeholder .ghost-line { height:15px; border-radius:12px; margin:22px 0; width:68%; }
-    .shell-placeholder .ghost-line:last-child { width:42%; }
-    .shell-placeholder .ghost-block,.ft-skeleton {
-      background:linear-gradient(108deg,#8989951c 32%,#89899539 48%,#8989951c 64%) 100% 0 / 300% 100%;
-    }
-    #app-startup { align-items:start; overflow:auto; padding-top:max(28px,env(safe-area-inset-top)); }
-    #app-startup .shell-placeholder { margin-block:0; }
-    #app-startup p { margin:18px 0; }
-    #app-startup:has(button:not([hidden])) .ghost-body { display:none; }
+    /* The router supplies the layout. Never show a dashboard mock on another route. */
     @media (prefers-reduced-motion:no-preference) {
-      .shell-placeholder .ghost-block,.ft-skeleton { animation:ft-shimmer 1.65s linear infinite; }
-      @keyframes ft-shimmer { to { background-position:0 0; } }
-      .handoff-out { animation:ft-handoff .32s ease-out both; pointer-events:none; }
-      @keyframes ft-handoff { to { opacity:0; transform:translateY(-5px); } }
+      #app-startup.handoff-out { animation:ft-handoff .16s ease-out both; pointer-events:none; }
+      @keyframes ft-handoff { to { opacity:0; } }
     }
   </style>
   <div id="app-startup" role="status" aria-live="polite">
-    <div class="shell-placeholder">
+    <div>
       <div class="startup-brand">FitTrack<span>.</span></div>
-      <div class="ghost-body" aria-hidden="true">
-        <div class="ghost-week"><i class="ghost-block"></i><i class="ghost-block"></i><i class="ghost-block"></i><i class="ghost-block"></i><i class="ghost-block"></i><i class="ghost-block"></i><i class="ghost-block"></i></div>
-        <div class="ghost-block ghost-action"></div>
-        <div class="ghost-block ghost-card"></div>
-        <div class="ghost-block ghost-line"></div>
-        <div class="ghost-block ghost-line"></div>
-      </div>
       <p id="startup-message">Getting things ready…</p>
       <button id="startup-retry" type="button" hidden>Try again</button>
       <noscript><p>Enable JavaScript to use FitTrack.</p></noscript>
