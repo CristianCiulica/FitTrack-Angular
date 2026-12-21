@@ -868,7 +868,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
   confirmStopWorkout(): void {
     if (this.saving()) return;
     this.modalService.confirm({
-      nzTitle: 'End this workout?',
+      nzTitle: 'End this workout?', nzCloseOnNavigation: false,
       nzContent: this.completedSets() ? `You have ${this.completedSets()} unsaved ${this.completedSets() === 1 ? 'set' : 'sets'}. Finish and save to keep them, or discard the workout.` : 'You can keep training or discard this workout.',
       stats: [{label: 'Sets', value: String(this.completedSets())}, {label: 'Time', value: this.elapsedClock()}],
       secondaryText: this.completedSets() ? 'Finish & save' : undefined,

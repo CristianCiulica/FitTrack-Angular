@@ -9,6 +9,7 @@ interface ConfirmationOptions {
   nzCancelText: string;
   nzOkText: string;
   nzOkDanger?: boolean;
+  nzCloseOnNavigation?: boolean;
   nzOnOk?: ConfirmAction;
   stats?: { label: string; value: string }[];
   secondaryText?: string;
@@ -69,6 +70,7 @@ export class ConfirmationService {
   confirm(options: ConfirmationOptions): NzModalRef {
     return this.modal.create({
       nzContent: ConfirmationComponent, nzData: options,
+      nzCloseOnNavigation: options.nzCloseOnNavigation ?? true,
       nzFooter: null, nzClosable: false, nzMaskClosable: false,
       nzCentered: true, nzWidth: 'min(440px, calc(100vw - 40px))',
       nzClassName: 'app-confirmation',
