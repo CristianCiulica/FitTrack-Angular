@@ -70,6 +70,21 @@ describe('App shell', () => {
     fixture.destroy();
   });
 
+  it('shows skeletons only on the first completed navigation', () => {
+    const events = new Subject<NavigationEnd>();
+    vi.spyOn(TestBed.inject(Router), 'events', 'get').mockReturnValue(events);
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    events.next(new NavigationEnd(1, '/dashboard', '/dashboard'));
+    fixture.detectChanges();
+    const shell = fixture.nativeElement.querySelector('.route-shell');
+    expect(shell.matches('.startup.arriving')).toBe(true);
+    events.next(new NavigationEnd(2, '/running', '/running'));
+    fixture.detectChanges();
+    expect(shell.matches('.startup, .arriving')).toBe(false);
+    fixture.destroy();
+  });
+
   it('offers startup recovery when the initial route fails to load', () => {
     const events = new Subject<NavigationError>();
     vi.spyOn(TestBed.inject(Router), 'events', 'get').mockReturnValue(events);

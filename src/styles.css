@@ -1148,7 +1148,7 @@ html.theme-wipe *, html.theme-wipe *::before, html.theme-wipe *::after {
 /* Each mask is painted by the real component, so grid reflow and safe areas
    are shared with the loaded state. No detached rectangles or copied sizes. */
 :where([data-skeleton]) { position:relative; }
-:where(.arriving [data-skeleton="block"], .data-pending [data-skeleton="block"], .data-pending[data-skeleton="block"]) { border-radius:16px; }
+:where(.arriving [data-skeleton="block"], .startup .data-pending [data-skeleton="block"], .startup .data-pending[data-skeleton="block"]) { border-radius:16px; }
 @media (prefers-reduced-motion:no-preference) {
   html:has(ft-navigation) { overscroll-behavior-y:none; }
 }
@@ -1163,7 +1163,7 @@ html.theme-wipe *, html.theme-wipe *::before, html.theme-wipe *::after {
     light-dark(#e1e4eb,#25262c) 68%) 100% 0 / 300% 100%;
 }
 /* Paint the border box itself, including padding and translucent glass edges. */
-:is(.arriving,.data-pending) [data-skeleton], .data-pending[data-skeleton] {
+:is(.arriving,.startup .data-pending) [data-skeleton], .startup .data-pending[data-skeleton] {
   background:light-dark(#e1e4eb,#25262c) !important;
   border-color:transparent !important;
   box-shadow:none !important;
@@ -1172,22 +1172,22 @@ html.theme-wipe *, html.theme-wipe *::before, html.theme-wipe *::after {
   opacity:1 !important;
   transition:none !important;
 }
-:is(.arriving,.data-pending) [data-skeleton] > *,
-.data-pending[data-skeleton] > *,
-:is(.arriving,.data-pending) [data-skeleton]::before,
-.data-pending[data-skeleton]::before {
+:is(.arriving,.startup .data-pending) [data-skeleton] > *,
+.startup .data-pending[data-skeleton] > *,
+:is(.arriving,.startup .data-pending) [data-skeleton]::before,
+.startup .data-pending[data-skeleton]::before {
   opacity:0 !important;
   transition:none !important;
 }
-:is(.arriving,.data-pending) [data-skeleton]::after,
-.data-pending[data-skeleton]::after {
+:is(.arriving,.startup .data-pending) [data-skeleton]::after,
+.startup .data-pending[data-skeleton]::after {
   display:block; visibility:visible; opacity:1;
   border-radius:inherit;
 }
 @media (prefers-reduced-motion:no-preference) {
   [data-skeleton]::after { transition:opacity .24s ease-out,visibility 0s .24s; }
-  :where(.arriving, .data-pending) [data-skeleton]::after,
-  .data-pending[data-skeleton]::after {
+  :where(.arriving, .startup .data-pending) [data-skeleton]::after,
+  .startup .data-pending[data-skeleton]::after {
     transition:none;
     animation:ft-shimmer 1.15s ease-in-out infinite;
   }

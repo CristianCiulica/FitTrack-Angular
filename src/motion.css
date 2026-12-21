@@ -19,94 +19,6 @@
     var(--safe-area-inset-bottom, 0px)
   ) !important;
 }
-.workout-live .live-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px 14px;
-}
-.workout-live .live-progress-track {
-  grid-row: 3;
-  grid-column: 1/-1;
-  width: 100%;
-}
-.workout-live .live-routine h2 {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.workout-live .session-clock {
-  display: none;
-}
-.island-shell {
-  grid-column: 1/-1;
-  justify-self: center;
-  max-width: 100%;
-  width: fit-content;
-  background: #0a0a0c;
-  color: white;
-  border: 1px solid #ffffff24;
-  border-radius: 26px;
-  box-shadow: 0 6px 16px #0002;
-  overflow: hidden;
-}
-.island-shell button {
-  border: 0;
-  background: none;
-  color: white;
-  min-height: 44px;
-  font: inherit;
-  cursor: pointer;
-}
-.island-shell .session-island {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 16px;
-  max-width: min(100%, 320px);
-  margin: auto;
-  font-size: 14px;
-}
-.session-island span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.session-island strong {
-  font-variant-numeric: tabular-nums;
-  color: #abf9c5;
-}
-.session-island i {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  background: #67ed95;
-  border-radius: 50%;
-}
-.session-island[aria-expanded='true'] b {
-  transform: rotate(180deg);
-}
-.island-extra {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0 14px 12px;
-  font-size: 13px;
-}
-.island-extra span {
-  flex-basis: 100%;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.island-extra button {
-  padding-inline: 14px;
-  border-radius: 24px;
-  background: #242428;
-}
-.island-extra button:last-child {
-  color: #ff9797;
-}
 ft-water.dash-card {
   display: flex;
   align-items: center;
@@ -134,7 +46,7 @@ ft-water button {
   font-weight: 600;
   cursor: pointer;
 }
-ft-water button:last-child {
+ft-water > button:last-child {
   background: var(--ink);
   color: var(--surface-strong);
 }
@@ -204,15 +116,6 @@ ft-water button:disabled {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .island-shell,
-  .island-extra,
-  .session-island span,
-  .session-island strong {
-    animation: ft-rise 0.32s cubic-bezier(0.15, 0.8, 0.2, 1.3);
-  }
-  .session-island i {
-    animation: ft-breathe 1.8s infinite;
-  }
   .water-gauge div {
     transition: height 0.65s cubic-bezier(0.17, 0.8, 0.3, 1.3);
   }
@@ -246,9 +149,6 @@ ft-water button:disabled {
   .activity-rings .ring-progress {
     transition: stroke-dasharray 0.8s cubic-bezier(0.2, 0.8, 0.3, 1);
   }
-}
-.workout-live.workout-live .live-progress-ring {
-  white-space: nowrap;
 }
 html:not(.theme-wipe)::view-transition-old(root),
 html:not(.theme-wipe)::view-transition-new(root) {
@@ -459,34 +359,6 @@ html ft-navigation ft-tab-bar .ft-blur-tabs .lg-tab[aria-current='page'] {
     animation: ft-spark 1.3s 0.35s both;
   }
 }
-html body .workout-live.workout-live .live-top {
-  grid-template-columns: minmax(0, 1fr) auto !important;
-  text-align: left;
-  gap: 8px;
-}
-html body .workout-live .live-top .live-routine h2 {
-  font-size: 15px !important;
-}
-.workout-live .live-top:has(.island-extra) :is(.live-routine, .live-progress-ring) {
-  display: none;
-}
-@media (max-height: 500px) {
-  .workout-live .live-top :is(.live-routine, .live-progress-ring) {
-    display: none;
-  }
-  .workout-live .island-extra {
-    padding-bottom: 4px;
-  }
-  .workout-live .island-extra span {
-    flex-basis: auto;
-  }
-  .workout-live .live-top .live-progress-track {
-    grid-row: 2;
-  }
-  .workout-live .live-body {
-    min-height: 130px;
-  }
-}
 .dash-energy {
   flex: none;
   width: 36px;
@@ -503,20 +375,4 @@ html body .workout-live .live-top .live-routine h2 {
 }
 .dashboard-content ft-water.dash-card {
   margin-top: 16px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .island-extra {
-    animation: ft-unfold 0.3s ease-out;
-  }
-  @keyframes ft-unfold {
-    from {
-      max-height: 0;
-      opacity: 0;
-      padding-bottom: 0;
-    }
-    to {
-      max-height: 130px;
-      opacity: 1;
-    }
-  }
 }

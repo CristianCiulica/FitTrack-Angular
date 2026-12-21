@@ -5,7 +5,6 @@ import { Router } from '@angular/router';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { defer, distinctUntilChanged, finalize, fromEvent, map, merge, NEVER, race, switchMap, throwError, TimeoutError, timer } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
-import { LoadingService } from '../../core/services/loading.service';
 import { FitAction } from '../../shared/glisse/controls';
 
 type Provider = 'Google' | 'Apple';
@@ -28,7 +27,6 @@ export class AuthProvidersComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly message = inject(NzMessageService);
-  private readonly loading = inject(LoadingService);
   private readonly destroyRef = inject(DestroyRef);
   readonly appleEnabled = window.__FITTRACK_CONFIG__?.appleSignInEnabled === true;
   readonly disabled = input(false);
@@ -59,7 +57,6 @@ export class AuthProvidersComponent {
       this.busyChange.emit(false);
     })).subscribe({
       next: () => {
-        this.loading.showAfterNextNavigation(1000);
         void this.router.navigate(['/dashboard']);
       },
       error: (error: { code?: string }) => {

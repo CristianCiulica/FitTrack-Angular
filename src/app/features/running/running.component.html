@@ -81,7 +81,9 @@
               </div>
             </nz-card>
           } @else {
-            <ft-action class="run-start" variant="filled" (activated)="quickStartRun()">
+            <ft-action class="run-start" variant="filled" (pointerdown)="startRunPress($event)" (pointermove)="checkRunPress($event)"
+              (pointerup)="checkRunPress($event)" (pointercancel)="runDragged = true"
+              (keydown)="runDragged = false" (activated)="!runDragged && quickStartRun()">
               <svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16"><path fill="currentColor" d="M4 2.8a.85.85 0 0 1 1.28-.73l8.43 5.2a.86.86 0 0 1 0 1.46l-8.43 5.2A.85.85 0 0 1 4 13.2z"/></svg>
               Start run
             </ft-action>

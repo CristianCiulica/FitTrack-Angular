@@ -4,7 +4,6 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { NEVER, Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService } from '../../core/services/auth.service';
-import { LoadingService } from '../../core/services/loading.service';
 import { AuthProvidersComponent } from './auth-providers.component';
 
 it.each(['Google', 'Apple'] as const)('allows time in %s, then recovers ten seconds after returning', (provider) => {
@@ -18,7 +17,6 @@ it.each(['Google', 'Apple'] as const)('allows time in %s, then recovers ten seco
       providers: [
         { provide: AuthService, useValue: { signInWithGoogle, signInWithApple: signInWithGoogle } },
         { provide: Router, useValue: { navigate } },
-        { provide: LoadingService, useValue: { showAfterNextNavigation: vi.fn() } },
         { provide: NzMessageService, useValue: { info: vi.fn() } },
       ],
     });

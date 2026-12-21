@@ -14,7 +14,7 @@ export function installEdgeScroll() {
 
     function target(event: Event) {
       if (reduced?.matches || !(event.target instanceof Element) ||
-          event.target.closest('dialog, input, textarea, select, [contenteditable], .map, .workout-live, .cdk-overlay-container')) return null;
+          event.target.closest('dialog, input, textarea, select, [contenteditable], .map, .run-layout, .workout-live, .cdk-overlay-container')) return null;
       const root = event.target.closest<HTMLElement>('ft-navigation > router-outlet + *');
       if (!root || root.offsetHeight === 0) return null;
       for (let node = event.target; node && node !== root; node = node.parentElement!) {

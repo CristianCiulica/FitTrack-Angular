@@ -5,7 +5,6 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
-import { LoadingService } from '../../../core/services/loading.service';
 import { CommonModule } from '@angular/common';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzInputModule } from 'ng-zorro-antd/input';
@@ -43,7 +42,6 @@ export class LoginComponent {
     private auth: AuthService,
     private router: Router,
     private message: NzMessageService,
-    private loadingService: LoadingService,
   ) {
     this.form = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -69,7 +67,6 @@ export class LoginComponent {
     const { email, password, remember } = this.form.value;
     this.auth.login(email, password, !!remember).subscribe({
       next: () => {
-        this.loadingService.showAfterNextNavigation(1000);
         this.router.navigate(['/dashboard']);
       },
       error: (err) => {

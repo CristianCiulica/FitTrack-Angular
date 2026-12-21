@@ -62,7 +62,7 @@
 
 .run-launch { display: grid; justify-items: center; width: 100%; pointer-events: none; }
 .run-launch > * { pointer-events: auto; }
-.run-start { --lg-fill: #2563EB; }
+.run-start { touch-action: none; user-select: none; -webkit-user-select: none; --lg-fill: #2563EB; }
 :host ::ng-deep .run-start button.lg-button {
   min-width: 196px; height: 54px; padding: 0 32px;
   font-size: 17px; font-weight: 650; letter-spacing: -.018em; border-radius: 28px;

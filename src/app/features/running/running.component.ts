@@ -223,6 +223,21 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
     this.authService.logout().subscribe();
   }
 
+  private runPress?: PointerEvent;
+  runDragged = false;
+  startRunPress(event: PointerEvent) {
+    if (!event.isPrimary) return;
+    this.runPress = event;
+    this.runDragged = false;
+  }
+
+  checkRunPress(event: PointerEvent) {
+    const start = this.runPress;
+    if (!start || start.pointerId !== event.pointerId) return;
+    if (Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) > 9) this.runDragged = true;
+    if (event.type === 'pointerup') this.runPress = undefined;
+  }
+
   quickStartRun() {
     if (this.isTracking || this.recoveredRun) return;
     this.startTracking();

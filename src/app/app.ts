@@ -1,8 +1,8 @@
 import { listenForShortcuts } from './core/services/device-activity';
 import { ThemeService } from './core/services/theme.service';
-import { Component, OnInit, effect, inject } from '@angular/core';
+import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterOutlet, NavigationEnd, NavigationCancel, NavigationError } from '@angular/router';
+import { Router, RouterOutlet, NavigationStart, NavigationEnd, NavigationCancel, NavigationError } from '@angular/router';
 import { NzIconService } from 'ng-zorro-antd/icon';
 import { LoadingService } from './core/services/loading.service';
 import { ProfileService } from './core/services/profile.service';
@@ -17,7 +17,7 @@ import { FT_ICONS } from './shared/glisse/icons';
   template: `
     <button type="button" class="skip-link" (click)="focusContent()">Skip to content</button>
     <app-liquid-glass />
-    <div class="route-shell" [class.arriving]="loadingService.isLoading()"
+    <div class="route-shell" [class.startup]="startup()" [class.arriving]="loadingService.isLoading()"
       (pointerdown)="dismissHandoff()" (keydown)="dismissHandoff()">
       <router-outlet />
       <span class="loading-overlay sr-only" role="status" *ngIf="loadingService.isLoading()">Loading…</span>
@@ -52,7 +52,10 @@ export class App implements OnInit {
     });
   }
 
+  readonly startup = signal(true);
+
   dismissHandoff() {
+    this.startup.set(false);
     if (this.loadingService.isLoading()) this.loadingService.hide();
   }
 
@@ -68,6 +71,7 @@ export class App implements OnInit {
   ngOnInit(): void {
     let listening = false;
     this.router.events.subscribe((event) => {
+      if (listening && (event instanceof NavigationStart || event instanceof NavigationEnd)) this.dismissHandoff();
       if (event instanceof NavigationEnd) {
         if (!listening) {
           listening = true;
@@ -80,11 +84,10 @@ export class App implements OnInit {
         // Keep the static startup screen until a route has actually rendered.
         document.dispatchEvent(new Event('fittrack:ready'));
         if (event.id > 1) requestAnimationFrame(() => this.focusContent(true));
-        const pendingDuration = this.loadingService.consumePendingDuration();
-        if (pendingDuration || !event.urlAfterRedirects.startsWith('/auth/')) {
-          this.loadingService.showFor(pendingDuration ?? 460);
+        if (this.startup() && !event.urlAfterRedirects.startsWith('/auth/')) {
+          this.loadingService.showFor(460);
         } else {
-          this.loadingService.hide();
+          this.dismissHandoff();
         }
       }
       if (event instanceof NavigationCancel || event instanceof NavigationError) {

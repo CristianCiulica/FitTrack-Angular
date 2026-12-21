@@ -188,26 +188,6 @@
      ramane deschis pana cand userul opreste manual antrenamentul. -->
 <div role="main" class="workout-live" *ngIf="workoutInProgress()" ftWorkoutWakeLock>
   <div class="live-top">
-    <div class="island-shell">
-      <button class="session-island" type="button" [attr.aria-expanded]="islandOpen()" (click)="islandOpen.set(!islandOpen())">
-        <i aria-hidden="true"></i>
-        @for (phase of [state()]; track phase + islandMessage()) {
-          <strong>{{phase === 'rest' ? restClock() : elapsedClock()}}</strong>
-          <span>{{islandMessage() || (phase === 'rest' ? 'Rest' : phase === 'review' ? 'Review' : currentExercise()?.name || currentRoutine().name)}}</span>
-        }
-        <b aria-hidden="true">⌄</b>
-      </button>
-      @if (islandOpen()) {
-        <div class="island-extra">
-          <span>{{currentRoutine().name}} · {{completedSets()}} / {{totalSets()}}</span>
-          @if (state() === 'rest') {
-            <button type="button" (click)="addTime(-10)">−10s</button>
-            <button type="button" (click)="addTime(10)">+10s</button>
-          }
-          <button type="button" (click)="islandOpen.set(false); requestWorkoutExit()">Stop</button>
-        </div>
-      }
-    </div>
     <div class="live-routine">
       <h2>{{ currentRoutine().name }}</h2>
     </div>
