@@ -10,6 +10,10 @@ export interface Achievement {
   label: string;
   detail: string;
   earned: boolean;
+  earnedOn?: string;
+  progress: number;
+  target: number;
+  unit: string;
 }
 export function validAchievementId(value: unknown): value is AchievementId {
   return typeof value === 'string' && (ACHIEVEMENT_IDS as readonly string[]).includes(value);

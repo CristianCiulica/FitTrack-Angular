@@ -998,6 +998,9 @@ html[data-renderer='lightweight'] :is(.ft-blur-button:enabled, .ft-blur-tabs .lg
   transform: scale(.97);
 }
 html[data-renderer='solid'] {
+  --surface: light-dark(#f5f5f7, #19191d);
+  --surface-strong: light-dark(#fff, #19191d);
+  --ft-glass-surface-strong: var(--surface-strong);
   --glass-blur: none;
   --ft-glass-blur: none;
   --ft-glass-surface: var(--surface-strong);
@@ -1013,6 +1016,10 @@ html[data-theme='dark'] .auth-error-message { color: #ffcdcb; background: #48242
 :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--accent-deep);
   outline-offset: 3px;
+}
+/* Keep the focus ring inside controls, including at the edges of scrolling sheets. */
+:is(input, textarea, select, button, summary, [role="button"]):focus-visible {
+  outline-offset: -3px !important;
 }
 :where(input, textarea, select) { scroll-margin-block: 5rem; }
 @media (max-width: 900px) {

@@ -69,7 +69,7 @@ try {
         });
         assert.equal(layout.path, '/' + path);
         assert.equal(layout.theme, theme);
-        assert.equal(layout.effect, effect);
+        assert.equal(layout.effect, platform === 'android' ? 'blur' : effect);
         assert.ok(layout.overflow <= 1, 'Horizontal overflow of ' + layout.overflow + 'px');
         if (!path.startsWith('auth/') && path !== 'running' && (path !== 'dashboard' || width <= 900)) {
           const result = await page.evaluate(async () => {
@@ -96,7 +96,11 @@ try {
           assert.ok(!result.clipped, 'Clipped page title');
         }
         if (platform === 'android') {
-          assert.equal(layout.renderer, 'lightweight');
+          assert.equal(layout.renderer, 'solid');
+          if (path === 'settings') {
+            assert.equal(await page.$eval('.effect-options button:disabled', e => e.innerText.includes('Only on iOS')), true);
+            assert.equal(await page.$eval('.effect-options .selected', e => e.innerText.trim()), 'Default');
+          }
           assert.equal(layout.lenses, 0);
           if (path === 'dashboard') await page.waitForSelector('ft-tab-bar .ft-blur-tabs');
           assert.equal(await page.evaluate(() => document.querySelectorAll('.lg-tab-bar-glass, .lg-glass').length), 0);
@@ -146,12 +150,27 @@ try {
           await page.$eval('app-plate-review button.primary', el => el.click());
           await page.waitForSelector('app-plate-review', {hidden: true});
         }
+        if (path === 'progress') {
+          await page.locator('.progress-intro button[aria-label="Achievements"]').click();
+          await page.waitForSelector('dialog[open] .medal-row');
+          await page.$eval('.medal-row:last-child', row => row.click());
+          await page.waitForSelector('.medal-row:last-child[aria-pressed=true]');
+          assert.ok(await page.$eval('.achievements-scroll', el => el.scrollWidth <= el.clientWidth + 1));
+          await page.keyboard.press('Escape');
+          await page.waitForSelector('.achievements-dialog[open]', {hidden:true});
+        }
         if (path === 'measurements') {
           await page.waitForSelector('.measure-page .plot');
           await page.locator('.toolbar .primary').click();
           await page.waitForSelector('dialog[open] #measure-waist');
           assert.ok(await page.$eval('dialog[open]', dialog => dialog.scrollWidth <= dialog.clientWidth + 1));
+          await page.$eval('dialog .pin[aria-label="Waist"]', el => el.click());
+          await page.waitForSelector('.detail #measure-waist');
           await page.type('#measure-waist', '79,5');
+          assert.ok(await page.$eval('#measure-waist', el => {
+            const css = getComputedStyle(el);
+            return parseFloat(css.outlineOffset) + parseFloat(css.outlineWidth) <= 0;
+          }));
           await page.locator('dialog[open] footer .primary').click();
           await page.waitForFunction(() => document.querySelector('.measure-page .value strong')?.textContent.includes('79.5'));
           await page.locator('.toolbar .segments button:last-child').click();

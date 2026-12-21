@@ -16,7 +16,7 @@ function glassControls() {
   const appearance = inject(ThemeService);
   const zone = inject(NgZone);
   return () => {
-    if (appearance.lightweight || appearance.useSimpleControls()) return null;
+    if (appearance.useSimpleControls()) return null;
     if (!loading) {
       loading = true;
       zone.runOutsideAngular(() => import('glisse').then(module => glass.set(module))

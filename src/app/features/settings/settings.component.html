@@ -47,17 +47,19 @@
           <section class="appearance-section effects-section" aria-labelledby="effects-title">
             <div class="setting-copy">
               <strong id="effects-title">Navigation style</strong>
-              <small>Glass is translucent. Opaque uses a solid background without blur.</small>
+              <small>{{ appearance.isAndroid ? 'Default uses a solid background without blur.' : 'Glass is translucent. Opaque uses a solid background without blur.' }}</small>
             </div>
             <div class="appearance-options effect-options" role="group" aria-labelledby="effects-title">
               @for (option of effectOptions; track option) {
                 <button type="button" class="appearance-option" [class.selected]="appearance.effectStyle() === option"
+                  [disabled]="appearance.isAndroid && option === 'glass'"
                   [attr.aria-pressed]="appearance.effectStyle() === option" (click)="appearance.setEffectStyle(option)">
                   <span class="appearance-preview effect-preview">
                     <img [src]="'images/effects-' + appearance.theme() + '-' + (option === 'glass' ? 'glass' : 'opaque') + '.webp'"
                       width="756" height="286" alt="" decoding="async" />
                   </span>
-                  <span class="appearance-label">{{ option === 'glass' ? 'Glass' : 'Opaque' }}</span>
+                  <span class="appearance-label">{{ option === 'glass' ? 'Glass' : appearance.isAndroid ? 'Default' : 'Opaque' }}</span>
+                  @if (option === 'glass' && appearance.isAndroid) { <small>Only on iOS</small> }
                   <span class="selection-dot" aria-hidden="true"></span>
                 </button>
               }

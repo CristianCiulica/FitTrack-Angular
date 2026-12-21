@@ -220,174 +220,6 @@
   display: flex;
   flex-direction: column;
 }
-.achievements-header {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  flex-shrink: 0;
-  padding: max(22px, env(safe-area-inset-top)) max(28px, calc((100vw - 1080px) / 2)) 22px;
-  border-bottom: 1px solid var(--hairline);
-  background: var(--surface-strong);
-  > [nz-icon] {
-    font-size: 25px;
-  }
-  h2 {
-    font-size: 23px;
-    font-weight: 650;
-    letter-spacing: -0.035em;
-  }
-}
-.achievements-close {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 42px;
-  height: 42px;
-  margin-left: auto;
-  padding: 0;
-  border: 1px solid var(--hairline);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--ink-secondary);
-  svg {
-    display: block;
-    width: 22px;
-    height: 22px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-  }
-}
-.achievements-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 40px max(28px, calc((100vw - 1080px) / 2)) max(40px, env(safe-area-inset-bottom));
-}
-.achievements-summary {
-  text-align: center;
-  margin: 4px auto 36px;
-  h3 {
-    margin-top: 20px;
-    font-size: clamp(30px, 4vw, 44px);
-    font-weight: 650;
-    letter-spacing: -0.05em;
-  }
-  p {
-    margin-top: 10px;
-    font-size: 13px;
-    color: var(--ink-tertiary);
-  }
-  strong {
-    color: var(--ink);
-    font-weight: 650;
-  }
-}
-.achievements-emblem {
-  display: grid;
-  place-items: center;
-  width: 88px;
-  height: 88px;
-  margin: auto;
-  border: 1px solid var(--hairline);
-  border-radius: 28px;
-  background: var(--surface-strong);
-  color: var(--accent);
-  font-size: 40px;
-}
-.achievements-meter {
-  max-width: 220px;
-  height: 4px;
-  overflow: hidden;
-  margin: 18px auto 0;
-  border-radius: 4px;
-  background: var(--hairline);
-  span {
-    display: block;
-    height: 100%;
-    background: var(--accent);
-    border-radius: inherit;
-  }
-}
-.milestones {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-.milestone {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-  padding: 24px;
-  min-width: 0;
-  border: 1px solid var(--hairline);
-  border-radius: 20px;
-  background: var(--surface-strong);
-  > div {
-    flex: 1;
-    min-width: 0;
-  }
-  h3 {
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: -0.025em;
-  }
-  p {
-    margin-top: 6px;
-    font-size: 12px;
-    line-height: 1.5;
-    color: var(--ink-secondary);
-  }
-}
-.earned-check {
-  color: var(--ink-tertiary);
-  font-size: .6875rem;
-}
-.earned .earned-check {
-  color: var(--accent);
-}
-@media (max-width: 600px) {
-  .progress-information {
-    margin-top: 18px;
-  }
-  .achievements-header {
-    padding: max(17px, env(safe-area-inset-top)) 20px 17px;
-    gap: 11px;
-    h2 {
-      font-size: 20px;
-    }
-  }
-  .achievements-close {
-    width: 40px;
-    height: 40px;
-  }
-  .achievements-scroll {
-    padding: 28px 20px max(28px, env(safe-area-inset-bottom));
-  }
-  .milestones {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  .milestone {
-    padding: 20px 17px;
-    gap: 12px;
-    h3 {
-      font-size: 16px;
-    }
-    p {
-      font-size: 11px;
-    }
-  }
-  .earned-check {
-    width: 100%;
-    padding-left: 76px;
-    margin-top: -6px;
-  }
-}
-
 .progress-intro ft-action { margin-left: auto; color: #d99600; }
 .progress-intro ::ng-deep .lg-button { width: 44px; height: 44px; padding: 0; border-radius: 50%; }
 .stat-card > strong { order: -1; }
@@ -406,4 +238,89 @@
 @media (prefers-reduced-motion:no-preference) {
   .goal-ring::before { animation:goal-in .72s cubic-bezier(.2,.8,.2,1); }
   @keyframes goal-in { from { opacity:0; transform:rotate(-110deg) scale(.65); } }
+}
+
+.achievements-header {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:max(12px,env(safe-area-inset-top)) max(18px,calc((100% - 980px)/2)) 10px;
+  h2 { font-size:clamp(22px,5vw,28px); letter-spacing:-.045em; font-weight:700; }
+}
+.achievements-scroll {
+  overflow:auto; flex:1; min-height:0; overscroll-behavior:contain;
+  padding:0 max(16px,calc((100% - 980px)/2)) max(28px,env(safe-area-inset-bottom));
+}
+.collection { display:grid; gap:26px; align-items:center; }
+.showcase { text-align:center; }
+.medal-stage {
+  --tone:#e3a32f;
+  position:relative; isolation:isolate; display:grid; place-items:center;
+  height:clamp(158px,25dvh,258px);
+  &[data-id="ten-sessions"] { --tone:#408cff; }
+  &[data-id="twenty-five-days"] { --tone:#10c8a9; }
+  &[data-id="seven-day-streak"] { --tone:#ff6641; }
+  &.locked { --tone:#97a0af; }
+  &::before {
+    content:''; position:absolute; z-index:-1; inset:0;
+    background:radial-gradient(closest-side,color-mix(in srgb,var(--tone) 28%,transparent),transparent),
+      repeating-radial-gradient(circle,transparent 0 21px,color-mix(in srgb,var(--tone) 22%,transparent) 22px,transparent 23px);
+    mask-image:radial-gradient(closest-side,#000 54%,transparent);
+  }
+  app-achievement-badge { width:auto; height:76%; filter:drop-shadow(0 10px 11px color-mix(in srgb,var(--tone) 24%,transparent)); }
+}
+.award-copy {
+  min-height:130px;
+  .award-state { font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-secondary); }
+  h3 { margin:4px 0; font-size:clamp(24px,6vw,32px); line-height:1.2; letter-spacing:-.045em; font-weight:730; }
+  p { color:var(--ink-secondary); font-size:15px; }
+  time,.target { display:block; margin-top:10px; font-size:13px; font-weight:600; }
+  progress { display:block; width:144px; height:6px; margin:8px auto 0; accent-color:var(--accent); }
+}
+.collection-heading {
+  display:flex; align-items:baseline; justify-content:space-between; margin-bottom:12px;
+  h3 { font-size:20px; font-weight:650; letter-spacing:-.04em; }
+  span { font-size:13px; color:var(--ink-secondary); }
+}
+.achievements-dialog .medal-row {
+  display:flex; align-items:center; gap:14px; padding:13px 12px; width:100%;
+  color:inherit; background:none; border:0; border-radius:17px; text-align:left;
+  app-achievement-badge { width:46px; height:46px; }
+  strong { display:block; font-size:16px; font-weight:610; line-height:1.35; letter-spacing:-.02em; }
+  .medal-copy span,.fraction { color:var(--ink-secondary); font-size:13px; }
+  .medal-copy { flex:1; }
+  .fraction { font-variant-numeric:tabular-nums; font-weight:600; }
+  svg { width:20px; color:light-dark(#008262,#50d9ac); }
+  &:hover { background:color-mix(in srgb,var(--ink) 4%,transparent); }
+  &[aria-pressed=true] { background:color-mix(in srgb,var(--accent) 10%,transparent); }
+}
+@media(min-width:760px) {
+  .collection { grid-template-columns:1fr 1.1fr; min-height:70dvh; gap:40px; }
+  .medal-stage { height:clamp(210px,32dvh,330px); }
+  .achievements-dialog .medal-row { padding-block:19px; }
+}
+@media(max-width:360px) {
+  .achievements-dialog .medal-row { gap:9px; padding:10px 6px; }
+  .medal-row .medal-copy strong { font-size:14px; }
+  .medal-row .medal-copy span { font-size:12px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .medal-stage app-achievement-badge { animation:mint .65s cubic-bezier(.16,.84,.3,1); }
+  .award-copy,.medal-row { animation:award-in .38s backwards; }
+  .medal-row { animation-delay:calc(.12s + var(--order)*.055s); transition:background .22s; }
+  @keyframes mint {
+    from { opacity:0; transform:perspective(450px) rotateY(-80deg) scale(.7); }
+    68% { transform:perspective(450px) rotateY(12deg) scale(1.05); }
+    to { transform:perspective(450px) rotateY(0); }
+  }
+  @keyframes award-in { from { opacity:0; translate:0 8px; } }
+}
+@media (max-height:680px) and (max-width:759px) {
+  .collection { gap:16px; }
+  .showcase { display:flex; text-align:left; align-items:center; gap:10px; }
+  .medal-stage { height:110px; width:95px; flex:none; }
+  .award-copy { min-height:0; }
+  .award-copy h3 { font-size:19px; line-height:1.15; }
+  .award-copy p { font-size:13px; }
+  .award-copy time,.award-copy .target { margin-top:5px; }
+  .award-copy progress { margin-left:0; width:100%; }
+  .achievements-dialog .medal-row { padding-block:8px; }
 }

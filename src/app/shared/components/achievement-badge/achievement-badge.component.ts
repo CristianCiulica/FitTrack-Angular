@@ -4,36 +4,36 @@ import { AchievementId } from '../../../core/models/achievement.model';
 @Component({
   selector: 'app-achievement-badge',
   standalone: true,
+  host: { '[attr.data-medal]': 'badge()', '[class.locked]': '!earned()', 'aria-hidden': 'true' },
   template: `
-    <svg viewBox="0 0 80 90" [class.locked]="!earned()" aria-hidden="true" focusable="false">
-      <path class="ribbon" d="m22 54-6 32 15-7 9 9 4-32m14-2 6 32-15-7-9 9-4-32" />
-      <path
-        class="seal"
-        d="m40 3 9 5 10 1 5 9 8 7-1 11 1 10-8 7-5 9-10 2-9 5-9-5-10-2-5-9-8-7 1-10-1-11 8-7 5-9 10-1Z"
-      />
-      <circle class="ring" cx="40" cy="36" r="24" />
-      <circle class="face" cx="40" cy="36" r="20" />
-      <g class="symbol">
+    <span class="coin">
+      <svg viewBox="0 0 100 100" focusable="false">
+        <circle class="ticks" cx="50" cy="50" r="44" pathLength="60" stroke-dasharray=".22 .78"/>
+        <circle class="rim" cx="50" cy="50" r="40"/>
         @switch (badge()) {
           @case ('first-session') {
-            <path d="m40 21 4.5 9 10 1.5-7.2 7 1.7 10-9-4.7-9 4.7 1.7-10-7.2-7L35.5 30Z" />
+            <path d="M50 20 59 39 80 42 65 57 68 78 50 68 32 78 35 57 20 42 41 39Z"/>
+            <path class="facet" d="M50 20V51L41 39ZM80 42 50 51 59 39ZM68 78 50 51 65 57ZM32 78 50 51V68ZM20 42 50 51 35 57Z"/>
           }
           @case ('ten-sessions') {
-            <path d="M25 31v10m6-15v20m18-20v20m6-15v10M31 36h18" />
+            <g transform="rotate(-35 50 50)">
+              <rect x="17" y="46" width="66" height="8" rx="3"/>
+              <path d="M23 36H30V64H23ZM33 30H43V70H33ZM57 30H67V70H57ZM70 36H77V64H70Z"/>
+              <path class="facet" d="M23 54H30V64H23ZM33 48H43V70H33ZM57 44H67V70H57ZM70 43H77V64H70Z"/>
+            </g>
           }
           @case ('twenty-five-days') {
-            <path d="m25 47 10-18 7 12 5-8 9 14H25Zm12-11 3 2 2-2M40 29V20h12l-4 4 4 4H40" />
+            <path d="M17 67 40 30 52 49 62 35 83 67Z"/>
+            <path class="facet" d="M40 30 47 67H64ZM62 35 68 67H83Z"/>
+            <path class="snow" d="M40 30 30 46 39 43 44 47 48 43ZM62 35 55 45 63 43 70 48Z"/>
           }
           @case ('seven-day-streak') {
-            <path
-              d="M42 20c1 9 10 11 10 20a12 12 0 0 1-24 0c0-5 3-8 6-11 0 6 3 8 5 8 4-5 4-10 3-17Z"
-            />
-            <path d="M39 40c-4 4-5 6-4 9a5 5 0 0 0 10-2c0-3-3-5-3-7 0 3-2 4-3 5Z" />
+            <path d="M47 18C47 39 26 40 26 58A24 23 0 0 0 74 58Q74 45 66 37 66 48 59 49 63 32 47 18Z"/>
+            <path class="facet" d="M51 46C52 56 39 59 39 70A11 11 0 0 0 61 69Q61 60 51 46Z"/>
           }
         }
-      </g>
-      <path class="shine" d="m27 15 8-3m-14 9 2-2" />
-    </svg>
+      </svg>
+    </span>
   `,
   styleUrl: './achievement-badge.component.scss',
 })

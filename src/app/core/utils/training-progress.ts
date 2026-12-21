@@ -56,12 +56,12 @@ export function trainingProgress(
       };
     },
   );
-  const allDates = [
-    ...new Set([
-      ...completed.map((workout) => activityDateKey(workout.date)!),
-      ...finishedRuns.map((run) => activityDateKey(run.startedAt)!),
-    ]),
+  const sessionDates = [
+    ...completed.map((workout) => activityDateKey(workout.date)!),
+    ...finishedRuns.map((run) => activityDateKey(run.startedAt)!),
   ].sort();
+  const allDates = [...new Set(sessionDates)];
+  let streakDate: string | undefined;
   let allTimeBest = 0,
     currentStreak = 0,
     previous = -Infinity;
@@ -69,6 +69,7 @@ export function trainingProgress(
     const time = Date.parse(`${key}T12:00:00Z`);
     currentStreak = time - previous === 86_400_000 ? currentStreak + 1 : 1;
     allTimeBest = Math.max(allTimeBest, currentStreak);
+    if (currentStreak === 7) streakDate ??= key;
     previous = time;
   }
   const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
@@ -96,25 +97,41 @@ export function trainingProgress(
         id: 'first-session',
         label: 'The first step',
         detail: 'Log your first session',
-        earned: allDates.length > 0,
+        progress: Math.min(sessionDates.length, 1),
+        target: 1,
+        unit: 'session',
+        earnedOn: sessionDates[0],
+        earned: !!sessionDates[0],
       },
       {
         id: 'ten-sessions',
         label: 'Finding your rhythm',
         detail: '10 sessions completed',
-        earned: completed.length + finishedRuns.length >= 10,
+        progress: Math.min(sessionDates.length, 10),
+        target: 10,
+        unit: 'sessions',
+        earnedOn: sessionDates[9],
+        earned: !!sessionDates[9],
       },
       {
         id: 'twenty-five-days',
         label: 'A habit in motion',
         detail: '25 active days',
-        earned: allDates.length >= 25,
+        progress: Math.min(allDates.length, 25),
+        target: 25,
+        unit: 'active days',
+        earnedOn: allDates[24],
+        earned: !!allDates[24],
       },
       {
         id: 'seven-day-streak',
         label: 'Seven in a row',
         detail: 'A 7-day training streak',
-        earned: allTimeBest >= 7,
+        progress: Math.min(allTimeBest, 7),
+        target: 7,
+        unit: 'days in a row',
+        earnedOn: streakDate,
+        earned: !!streakDate,
       },
     ] satisfies Achievement[],
   };

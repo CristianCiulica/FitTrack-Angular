@@ -74,7 +74,6 @@
 >
   <div #achievementsBody class="achievements-screen">
     <header class="achievements-header">
-      <span nz-icon nzType="trophy" aria-hidden="true"></span>
       <h2 id="achievements-title">Achievements</h2>
       <button
         type="button"
@@ -89,51 +88,54 @@
           {{ error() }} <button type="button" (click)="load()">Try again</button>
         </div>
       }
-      <section
-        class="achievements-summary"
-        aria-label="Achievements earned"
-        [attr.aria-busy]="loading()"
-      >
-        <div class="achievements-emblem">
-          <span nz-icon nzType="trophy" aria-hidden="true"></span>
-        </div>
-        <h3>Your milestones</h3>
-        <p>
-          <strong>{{ loading() || error() ? '—' : earnedAchievements() }}</strong> /
-          {{ summary().milestones.length }} unlocked
-        </p>
-        <div
-          class="achievements-meter"
-          role="progressbar"
-          aria-label="Unlocked achievements"
-          aria-valuemin="0"
-          [attr.aria-valuemax]="summary().milestones.length"
-          [attr.aria-valuenow]="loading() || error() ? null : earnedAchievements()"
-        >
-          <span
-            [style.width.%]="
-              loading() || error() ? 0 : (earnedAchievements() / summary().milestones.length) * 100
-            "
-          ></span>
-        </div>
-      </section>
-      <div class="milestones" [attr.aria-busy]="loading()">
-        @for (milestone of summary().milestones; track milestone.id) {
-          <article class="milestone" [class.earned]="!loading() && !error() && milestone.earned">
-            <app-achievement-badge
-              [badge]="milestone.id"
-              [earned]="!loading() && !error() && milestone.earned"
-            />
-            <div>
-              <h3>{{ milestone.label }}</h3>
-              <p>{{ milestone.detail }}</p>
+      @if (loading()) {
+        <p role="status">Loading achievements…</p>
+      } @else if (!error() && achievementsOpen()) {
+        <div class="collection">
+          <div class="showcase" aria-live="polite" aria-atomic="true">
+            @for (badge of [featuredBadge()]; track badge.id) {
+              <div class="medal-stage" [attr.data-id]="badge.id" [class.locked]="!badge.earned">
+                <app-achievement-badge [badge]="badge.id" [earned]="badge.earned" />
+              </div>
+              <div class="award-copy">
+                <span class="award-state">{{ badge.earned ? 'Unlocked' : 'In progress' }}</span>
+                <h3>{{badge.label}}</h3>
+                <p>{{badge.detail}}</p>
+                @if (badge.earned) {
+                  <time [attr.datetime]="badge.earnedOn">{{badge.earnedOn | date:'d MMMM y'}}</time>
+                } @else {
+                  <div class="target">{{badge.progress}} / {{badge.target}} {{badge.unit}}</div>
+                  <progress [value]="badge.progress" [max]="badge.target" [attr.aria-label]="badge.detail"></progress>
+                }
+              </div>
+            }
+          </div>
+          <section aria-labelledby="collection-title" class="medal-list">
+            <div class="collection-heading">
+              <h3 id="collection-title">Collection</h3>
+              <span>{{earnedAchievements()}} of {{summary().milestones.length}} unlocked</span>
             </div>
-            <span class="earned-check">{{
-              loading() || error() ? '—' : milestone.earned ? 'Unlocked' : 'Locked'
-            }}</span>
-          </article>
-        }
-      </div>
+            @for (item of summary().milestones; track item.id) {
+              <button type="button" class="medal-row" [attr.aria-pressed]="featuredBadge().id === item.id"
+                (click)="selectBadge(item.id)" [style.--order]="$index">
+                <app-achievement-badge [badge]="item.id" [earned]="item.earned" />
+                <span class="medal-copy">
+                  <strong>{{item.label}}</strong>
+                  <span>{{item.detail}}</span>
+                </span>
+                @if (item.earned) {
+                  <svg viewBox="0 0 24 24" role="img" aria-label="Unlocked">
+                    <circle cx="12" cy="12" r="11" fill="currentColor"/>
+                    <path d="m7 12 3.4 3.5L17 8.7" fill="none" stroke="var(--bg)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                } @else {
+                  <span class="fraction">{{item.progress}}/{{item.target}}</span>
+                }
+              </button>
+            }
+          </section>
+        </div>
+      }
     </div>
   </div>
 </dialog>

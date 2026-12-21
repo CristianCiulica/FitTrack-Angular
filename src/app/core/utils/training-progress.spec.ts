@@ -46,6 +46,12 @@ describe('Progress insights', () => {
       true,
     );
   });
+  it('dates unlocks by session, distinct day and first qualifying streak', () => {
+    const dates = ['03','03','03','04','05','06','07','08','09','10','11'].reverse();
+    const badges = trainingProgress(dates.map(d => session('2026-10-' + d)), [], period, today).milestones;
+    expect(badges.map(b => b.earnedOn)).toEqual(['2026-10-03','2026-10-10',undefined,'2026-10-09']);
+    expect(badges.map(b => b.progress)).toEqual([1,10,9,7]);
+  });
   it('groups Monday-first partial weeks without duplicating month boundaries', () => {
     const result = trainingProgress(
       [session('2026-09-30'), session('2026-10-01'), session('2026-10-04'), session('2026-10-05')],

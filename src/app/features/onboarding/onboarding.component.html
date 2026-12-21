@@ -44,14 +44,16 @@
             <div class="segmented nav-options" role="group" aria-label="Navigation style">
               @for (style of ['glass', 'blur']; track style) {
                 <button type="button" [class.selected]="appearance.effectStyle() === style"
+                  [disabled]="appearance.isAndroid && style === 'glass'"
                   [attr.aria-pressed]="appearance.effectStyle() === style"
                   (click)="appearance.setEffectStyle(style === 'glass' ? 'glass' : 'blur')">
                   <img [src]="'images/effects-' + appearance.theme() + '-' + (style === 'glass' ? 'glass' : 'opaque') + '.webp'" alt="" />
-                  {{ style === 'glass' ? 'Glass' : 'Opaque' }}
+                  {{ style === 'glass' ? 'Glass' : appearance.isAndroid ? 'Default' : 'Opaque' }}
+                  @if (style === 'glass' && appearance.isAndroid) { <small>Only on iOS</small> }
                 </button>
               }
             </div>
-            <p class="selection-note">{{ appearance.effectStyle() === 'blur' ? 'Opaque uses a solid background without blur.' : appearance.useSimpleControls() ? 'Your device is reducing transparency.' : 'Glass adds interactive highlights to buttons and navigation.' }}</p>
+            <p class="selection-note">{{ appearance.isAndroid ? 'Default uses a solid background without blur.' : appearance.effectStyle() === 'blur' ? 'Opaque uses a solid background without blur.' : appearance.useSimpleControls() ? 'Your device is reducing transparency.' : 'Glass adds interactive highlights to buttons and navigation.' }}</p>
           </section>
         }
         @case ('age') {

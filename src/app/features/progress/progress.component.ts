@@ -54,11 +54,25 @@ export class ProgressComponent implements OnInit {
   @ViewChild('achievementsBody') private achievementsBody!: ElementRef<HTMLElement>;
   private achievementsMotion?: CircularDialogMotion;
   readonly achievementsOpen = signal(false);
+  readonly selectedBadge = signal<string | null>(null);
+  readonly featuredBadge = computed(() => {
+    const badges = this.summary().milestones;
+    return badges.find(b => b.id === this.selectedBadge()) ??
+      badges.filter(b => b.earned).sort((a,b) => b.earnedOn!.localeCompare(a.earnedOn!))[0] ??
+      badges[0];
+  });
   readonly earnedAchievements = computed(
     () => this.summary().milestones.filter((item) => item.earned).length,
   );
   constructor() {
     this.destroy.onDestroy(() => this.achievementsMotion?.destroy());
+  }
+  selectBadge(id: string) {
+    this.selectedBadge.set(id);
+    const scroll = this.achievementsBody.nativeElement.querySelector('.achievements-scroll');
+    if (scroll && scroll.scrollTop > 0) scroll.scrollTo({
+      top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
   }
   async openAchievements(): Promise<void> {
     if (this.achievementsOpen()) return;
@@ -67,6 +81,8 @@ export class ProgressComponent implements OnInit {
       this.achievementsLauncher.button,
       this.achievementsBody.nativeElement,
     );
+    this.selectedBadge.set(null);
+    this.achievementsBody.nativeElement.querySelector('.achievements-scroll')?.scrollTo(0, 0);
     this.achievementsOpen.set(true);
     await this.achievementsMotion.open();
   }

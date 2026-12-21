@@ -32,7 +32,7 @@ h1 { font-size: clamp(26px, 5vw, 32px); line-height: 1.12; font-weight: 700; let
 .dual-field { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .sex-label { margin-top: 22px; }
 .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--hairline); border-radius: 14px; button { min-height: 42px; border: 0; border-radius: 10px; color: var(--ink-secondary); background: transparent; font: inherit; cursor: pointer; &.selected { background: var(--surface-strong); box-shadow: 0 1px 4px #0000000a; color: var(--ink); font-weight: 600; } } }
-.theme-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.theme-options { padding:4px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .theme-option { border: 0; background: transparent; border-radius: 20px; color: var(--ink); padding: 0; cursor: pointer; min-width: 0; }
 .theme-preview {
   --preview-bg: #f3f4f6; --preview-card: #fff; --preview-ink: #535864; --preview-line: #dadde3;
@@ -160,5 +160,10 @@ button:disabled { cursor: default; opacity: .55; }
   }
 }
 
+.nav-options button:disabled {
+  cursor:default; color:var(--ink-secondary);
+  img { opacity:.48; filter:grayscale(1); }
+  small { display:block; font-size:12px; }
+}
 .nav-options button { min-width: 0; padding: 6px 6px 8px; }
 .nav-options img { display: block; width: 100%; aspect-ratio: 756 / 286; margin-bottom: 6px; border-radius: 7px; }

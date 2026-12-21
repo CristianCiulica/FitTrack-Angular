@@ -33,14 +33,15 @@ describe('Theme preference', () => {
     document.documentElement.style.removeProperty('background-color');
     window.history.replaceState({}, '', originalUrl);
   });
-  it('uses the lightweight renderer for Android without changing the saved Glass preference', () => {
+  it('enforces solid navigation on Android even with a stored Glass preference', () => {
     vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 15)');
+    localStorage.setItem('fittrack_effects', 'glass');
     const service = TestBed.inject(ThemeService);
-    expect(service.effectStyle()).toBe('glass');
-    expect(service.useSimpleControls()).toBe(false);
-    expect(document.documentElement.dataset['renderer']).toBe('lightweight');
-    service.setEffectStyle('blur');
-    expect(document.documentElement.dataset['renderer']).toBe('default');
+    expect(service.effectStyle()).toBe('blur');
+    service.setEffectStyle('glass');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'fittrack_effects' }));
+    expect(service.effectStyle()).toBe('blur');
+    expect(document.documentElement.dataset['renderer']).toBe('solid');
     expect(service.useSimpleControls()).toBe(true);
   });
   it('honours reduced transparency independently of theme', () => {

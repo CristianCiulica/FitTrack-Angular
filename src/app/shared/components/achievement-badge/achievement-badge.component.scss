@@ -1,51 +1,25 @@
 :host {
-  display: inline-flex;
-  flex-shrink: 0;
-  width: 64px;
-  height: 72px;
+  display:inline-grid; place-items:center; flex-shrink:0;
+  width:64px; height:64px; aspect-ratio:1;
+  --light:#ffe292; --mid:#d9901e; --deep:#884210; --metal:#fff3be;
 }
-svg {
-  --badge-ink: var(--accent);
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+:host([data-medal="ten-sessions"]) { --light:#83e5ff; --mid:#3584f9; --deep:#12297f; --metal:#d7f4ff; }
+:host([data-medal="twenty-five-days"]) { --light:#91ffe0; --mid:#0fb593; --deep:#045365; --metal:#dbfff5; }
+:host([data-medal="seven-day-streak"]) { --light:#ffb768; --mid:#ff5438; --deep:#a00d44; --metal:#fff0cd; }
+:host(.locked) { --light:#cdd4df; --mid:#98a2b3; --deep:#4b5469; --metal:#eef0f4; }
+.coin {
+  position:relative; width:100%; aspect-ratio:1; border-radius:50%;
+  background:conic-gradient(from -30deg,white,var(--mid) 15%,var(--light) 25%,var(--deep) 34%,var(--metal) 47%,var(--mid) 60%,var(--metal) 73%,var(--deep) 80%,var(--light) 92%,white);
+  box-shadow:inset 0 0 0 1px #ffffff75,0 2px var(--deep),0 6px 12px -5px color-mix(in srgb,var(--deep) 60%,transparent);
 }
-.ribbon {
-  fill: color-mix(in srgb, var(--badge-ink) 24%, var(--bg));
-  stroke: var(--badge-ink);
-  stroke-width: 1.3;
-  stroke-linejoin: round;
+.coin::before,.coin::after { content:''; position:absolute; border-radius:50%; }
+.coin::before {
+  inset:5%; background:linear-gradient(145deg,var(--light),var(--mid) 36%,var(--deep) 87%);
+  box-shadow:inset 1px 2px 3px #0004,0 1px 1px #fffa;
 }
-.seal {
-  fill: color-mix(in srgb, var(--badge-ink) 13%, var(--surface-strong));
-  stroke: var(--badge-ink);
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-}
-.ring {
-  fill: none;
-  stroke: var(--badge-ink);
-  stroke-width: 0.8;
-  opacity: 0.5;
-}
-.face {
-  fill: var(--surface-strong);
-}
-.symbol {
-  fill: none;
-  stroke: var(--badge-ink);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.shine {
-  fill: none;
-  stroke: white;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  opacity: 0.8;
-}
-.locked {
-  --badge-ink: var(--ink-tertiary);
-  opacity: 0.58;
-}
+.coin::after { inset:0; background:linear-gradient(145deg,transparent 12%,#ffffff38 31%,transparent 32% 65%,#ffffff14 66%,transparent); }
+svg { position:absolute; inset:0; width:100%; fill:var(--metal); }
+.ticks,.rim { fill:none; stroke:var(--metal); stroke-width:1.75; }
+.rim { stroke-width:.6; opacity:.72; }
+.facet { fill:var(--light); }
+.snow { fill:white; }

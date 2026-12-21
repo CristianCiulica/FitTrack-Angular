@@ -21,7 +21,7 @@ class TestControls {
   pace = 1;
 }
 
-it('mounts interactive Android Glass controls without loading Glisse lenses', async () => {
+it('mounts interactive solid Android controls without loading Glisse lenses', async () => {
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
@@ -39,7 +39,7 @@ it('mounts interactive Android Glass controls without loading Glisse lenses', as
     component.detectChanges();
     const host = component.nativeElement as HTMLElement;
     await vi.waitFor(() => expect(host.querySelectorAll('.lg-tab-bar a')).toHaveLength(5));
-    expect(document.documentElement.dataset['renderer']).toBe('lightweight');
+    expect(document.documentElement.dataset['renderer']).toBe('solid');
     expect(host.querySelector('.has-panel-lens')).toBeNull();
     expect(host.querySelector('[aria-current="page"]')?.textContent).toContain('Home');
     expect(host.querySelector('.lg-glass, .lg-tab-bar-glass, canvas')).toBeNull();
@@ -61,7 +61,7 @@ it('mounts interactive Android Glass controls without loading Glisse lenses', as
       expect(host.querySelector('.lg-tab-bar-glass')).toBeNull();
     });
     expect(appearance.useSimpleControls()).toBe(true);
-    expect(document.documentElement.dataset['renderer']).toBe('default');
+    expect(document.documentElement.dataset['renderer']).toBe('solid');
   } finally {
     component.destroy();
     canvas.mockRestore();

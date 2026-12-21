@@ -19,10 +19,10 @@ export class ThemeService {
   private readonly window = this.document.defaultView;
   private readonly media = this.window?.matchMedia?.('(prefers-color-scheme: dark)');
   private readonly selected = signal<ThemePreference>(this.readPreference());
+  readonly isAndroid = lightweightGlass(this.window?.navigator.userAgent ?? '', Capacitor.getPlatform());
   private readonly effects = signal<EffectStyle>(this.readEffects());
   private readonly reduced = this.window?.matchMedia?.('(prefers-reduced-transparency: reduce), (prefers-contrast: more)');
   private readonly reduceTransparency = signal(this.reduced?.matches ?? false);
-  readonly lightweight = lightweightGlass(this.window?.navigator.userAgent ?? '', Capacitor.getPlatform());
   readonly useSimpleControls = computed(() => this.reduceTransparency() || this.effects() === 'blur');
   readonly effectStyle = this.effects.asReadonly();
   private readonly resolved = signal<'light' | 'dark'>('light');
@@ -66,12 +66,14 @@ export class ThemeService {
   }
 
   setEffectStyle(style: EffectStyle): void {
+    if (this.isAndroid) return;
     this.effects.set(style);
     try { this.window?.localStorage.setItem(EFFECTS_STORAGE_KEY, style); } catch { /* In-memory preference still applies. */ }
     this.apply();
   }
 
   private readEffects(): EffectStyle {
+    if (this.isAndroid) return 'blur';
     try { return this.window?.localStorage.getItem(EFFECTS_STORAGE_KEY) === 'blur' ? 'blur' : 'glass'; }
     catch { return 'glass'; }
   }
@@ -90,8 +92,7 @@ export class ThemeService {
     this.resolved.set(theme);
     this.document.documentElement.dataset['theme'] = theme;
     this.document.documentElement.dataset['effects'] = this.effects();
-    this.document.documentElement.dataset['renderer'] = this.reduceTransparency()
-      ? 'solid' : this.lightweight && this.effects() === 'glass' ? 'lightweight' : 'default';
+    this.document.documentElement.dataset['renderer'] = this.isAndroid || this.reduceTransparency() ? 'solid' : 'default';
     this.document.documentElement.style.colorScheme = theme;
     this.document.documentElement.style.backgroundColor = theme === 'dark' ? '#000000' : '#ffffff';
     this.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff');
