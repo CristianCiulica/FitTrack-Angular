@@ -18,7 +18,7 @@
 
 .loading-overlay {
   position: fixed; inset: 0; z-index: 9999;
-  display: grid; place-items: center; text-align: center;
+  padding: max(28px,env(safe-area-inset-top)) 24px 24px; overflow:auto;
   background: var(--bg); color: var(--ink);
 }
 .loading-text { margin-top: 16px; font-size: 15px; color: var(--ink-secondary); }

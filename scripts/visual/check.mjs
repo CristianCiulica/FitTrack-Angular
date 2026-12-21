@@ -108,6 +108,12 @@ try {
         if (path === 'nutrition') {
           await page.waitForSelector('.main-actions button.primary:enabled');
           await page.$eval('.main-actions button.primary', el => el.click());
+          await page.locator('.catalog-toggle').click();
+          await page.waitForSelector('.find-search input:focus');
+          await page.keyboard.type('banana');
+          await page.keyboard.press('Escape');
+          await page.waitForSelector('dialog[open] .catalog-toggle[aria-expanded="false"]:focus');
+          assert.equal(await page.$('.find-search input'), null);
           await page.waitForSelector('.photo-shortcut');
           await page.$eval('.photo-shortcut', el => el.click());
           await page.waitForSelector('app-plate-review .quota .available');

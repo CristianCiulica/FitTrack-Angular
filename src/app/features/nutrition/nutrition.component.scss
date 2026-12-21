@@ -992,32 +992,28 @@ dialog.scanner-open {
   flex: 1;
   gap: 16px;
 }
+.catalog-search { display:flex; gap:8px; align-items:center; }
+.catalog-toggle {
+  display:flex; align-items:center; justify-content:space-between; gap:5px;
+  width:100%; min-height:48px; padding:0; border:0; background:none;
+  color:var(--sheet-text); font-size:15px; font-weight:550; text-align:left;
+  svg {
+    box-sizing:border-box; width:44px; height:44px; padding:10px; flex:none;
+    stroke:currentColor; stroke-width:2; stroke-linecap:round; fill:none;
+    background:var(--sheet-fact); border:1px solid var(--sheet-line); border-radius:14px;
+  }
+}
+.searching .catalog-toggle { width:44px; flex:none; justify-content:center; }
 .find-search {
-  gap: 10px;
+  display:flex; flex:1; min-width:0; align-items:center; gap:6px; transform-origin:right center;
+  input { flex:1; min-width:0; height:48px; border-radius:14px; padding:0 10px; border:1px solid var(--sheet-line); font-size:16px; color:var(--sheet-text); background:var(--sheet-fact); }
+  .primary { min-height:48px; padding:0 12px; border-radius:14px; }
 }
-.find-search .primary {
-  min-height: 52px;
-  padding-inline: 20px;
-  border-radius: 14px;
-}
-.find-input {
-  position: relative;
-  display: block;
-}
-.find-input svg {
-  position: absolute;
-  inset: 50% auto auto 14px;
-  width: 16px;
-  height: 16px;
-  transform: translateY(-50%);
-  stroke: var(--sheet-secondary);
-  stroke-width: 1.6;
-  fill: none;
-  pointer-events: none;
-}
-.find-input input {
-  padding-inline-start: 36px;
-  background: var(--sheet-fact);
+@media (prefers-reduced-motion:no-preference) {
+  .catalog-toggle { transition: transform 320ms cubic-bezier(.2,1.65,.35,1); }
+  .catalog-toggle:active { transform:scale(.94); }
+  .searching .catalog-toggle svg { animation:spin-close 420ms ease-out; }
+  .find-search { animation:expand-search 460ms cubic-bezier(.2,.8,.25,1); }
 }
 .find-actions {
   display: grid;

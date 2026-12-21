@@ -6,6 +6,7 @@ import { DiaryCache, mergeDiary } from './diary-cache';
 import { WeekCalendarComponent } from '../../shared/components/week-calendar/week-calendar.component';
 import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import {
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   ElementRef,
@@ -245,6 +246,27 @@ export class NutritionComponent {
   private favoriteId = '';
   name = '';
   query = '';
+  readonly searchOpen = signal(false);
+  private readonly catalogField = viewChild<ElementRef<HTMLInputElement>>('catalogField');
+  private readonly changeDetector = inject(ChangeDetectorRef, {optional:true});
+
+  toggleSearch(trigger: HTMLButtonElement) {
+    if (this.searchOpen()) {
+      this.searchOpen.set(false);
+      this.updateQuery('');
+      trigger.focus({preventScroll:true});
+      return;
+    }
+    this.searchOpen.set(true);
+    this.changeDetector?.detectChanges();
+    this.catalogField()?.nativeElement.focus({preventScroll:true});
+  }
+  closeSearchWithEscape(event: Event, trigger: HTMLButtonElement) {
+    if (!this.searchOpen()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.toggleSearch(trigger);
+  }
   copiedDate = moveDate(this.today, -1);
   copiedMeal: Meal | 'day' = 'breakfast';
   recipe = signal<Recipe>(this.emptyRecipe());
@@ -390,6 +412,7 @@ export class NutritionComponent {
     this.query = '';
     this.results.set([]);
     this.detectedCode.set('');
+    this.searchOpen.set(false);
     this.editId = null;
     this.ingredientIndex = null;
     this.transfer = undefined;
@@ -583,6 +606,7 @@ export class NutritionComponent {
     this.stopCamera();
     this.invalidateCatalog();
     const query = normalizeSearch(value);
+    this.searchOpen.set(true);
     this.query = query;
     const code = barcodePattern.test(query);
     this.results.set([]);
@@ -935,6 +959,7 @@ export class NutritionComponent {
   }
   findIngredient(index: number) {
     this.ingredientIndex = index;
+    this.searchOpen.set(true);
     this.query = this.recipe().ingredients[index].food.name;
     this.results.set([]);
     this.catalogMessage.set('');

@@ -770,6 +770,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.summaryObserver?.disconnect();
     this.componentDestroyed = true;
+    this.stopSaveAnimation();
     this.checkpointWorkout();
     if (this.draftInterval) clearInterval(this.draftInterval);
     this.unlockPageScroll();
@@ -1361,11 +1362,62 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
     this.state.set('setup');
   }
 
+  readonly savePercent = signal<number | null>(null);
+  private saveFrame?: number;
+  private saveConfirmed = false;
+
+  private stopSaveAnimation() {
+    if (this.saveFrame !== undefined) cancelAnimationFrame(this.saveFrame);
+    this.saveFrame = undefined;
+  }
+
+  private showSummary() {
+    this.stopSaveAnimation();
+    this.saving.set(false);
+    this.unlockPageScroll();
+    this.state.set('finished');
+    this.saveConfirmed = false;
+    this.message.success(this.savedLocally() ? 'Saved on this device. Syncs when you reconnect.' : 'Workout saved.');
+  }
+
+  private startSaveAnimation() {
+    if (!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
+      this.savePercent.set(null);
+      return;
+    }
+    this.savePercent.set(0);
+    const start = performance.now();
+    let finishAt = 0;
+    let from = 0;
+    const tick = (now: number) => {
+      // The service only confirms persistence. Never show 100% on a timer alone.
+      const elapsed = Math.max(0, now - start - 180);
+      if (!this.saveConfirmed) {
+        this.savePercent.set(Math.floor(92 * (1 - Math.exp(-elapsed / 650))));
+      } else {
+        if (!finishAt) {
+          finishAt = Math.max(now, start + 180);
+          from = this.savePercent() ?? 0;
+        }
+        const duration = from > 65 ? 240 : 570;
+        const t = Math.max(0, now - finishAt) / duration;
+        this.savePercent.set(Math.floor(from + (100 - from) * Math.min(1,t)));
+        if (now - finishAt >= duration + 230) {
+          this.showSummary();
+          return;
+        }
+      }
+      this.saveFrame = requestAnimationFrame(tick);
+    };
+    this.saveFrame = requestAnimationFrame(tick);
+  }
+
   saveWorkout() {
     const workout = this.currentRoutine();
     const dateStr = this.targetDate();
     const uid = this.authService.currentUserId;
     this.saving.set(true);
+    this.startSaveAnimation();
 
     this.workoutService.addWorkout({
       userId: uid,
@@ -1396,19 +1448,19 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
     }).subscribe({
       next: saved => {
         if (!this.workoutService.isDurablySaved(saved)) {
+          this.stopSaveAnimation();
           this.saving.set(false);
           this.checkpointWorkout();
           this.message.error('Storage is unavailable and the upload failed. Keep this screen open and retry saving.');
           return;
         }
         this.pendingSavedId.set(saved.id?.startsWith('w_') ? saved.id : null);
-        this.saving.set(false);
-        this.unlockPageScroll();
-        this.state.set('finished');
+        this.saveConfirmed = true;
         clearWorkoutDraft(uid);
-        this.message.success(this.savedLocally() ? 'Saved on this device. Syncs when you reconnect.' : 'Workout saved.');
+        if (!this.componentDestroyed && this.saveFrame === undefined) this.showSummary();
       },
       error: (err) => {
+        this.stopSaveAnimation();
         this.saving.set(false);
         console.warn('[start-workout] Failed to auto-save workout', err);
         this.message.error('Failed to save workout data.');
@@ -1463,6 +1515,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
   @HostListener('window:pagehide')
   @HostListener('document:visibilitychange')
   checkpointWorkout(): void {
+    if (this.saveConfirmed) return;
     const state = this.state();
     if (state !== 'active' && state !== 'rest' && state !== 'review') return;
     const stored = writeWorkoutDraft({ version: 1, owner: this.authService.currentUserId, clientId: this.sessionClientId,

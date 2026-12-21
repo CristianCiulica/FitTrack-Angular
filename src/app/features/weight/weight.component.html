@@ -8,9 +8,9 @@
         <section class="weight-card" aria-label="Weight trend" [attr.aria-busy]="loading()">
           <div class="weight-chart-head"><div>@if (latest(); as entry) { <strong class="current-weight">{{ displayWeight(entry.weightKg) | number:'1.1-1' }} <small>{{ unit() }}</small></strong><span class="weight-asof">Latest · {{ entry.date | date:'MMM d, y' }}</span> } @else { <strong class="current-weight">— <small>{{ unit() }}</small></strong> }</div><div class="weight-change">@if (chart().change !== null) { <strong>{{ chart().change! > 0 ? '+' : '' }}{{ chart().change | number:'1.1-1' }} {{ unit() }}</strong><span>in selected period</span> }</div></div>
           <div class="weight-ranges" role="group" aria-label="Chart period">@for (range of ranges; track range.label) { <button type="button" [attr.aria-pressed]="period() === range.days" [class.selected]="period() === range.days" (click)="period.set(range.days)">{{ range.label }}</button> }</div>
-          @if (loading()) { <div class="weight-empty" role="status">Loading your progress…</div> }
+          @if (loading()) { <div role="status" aria-label="Loading your progress"><span class="ft-skeleton tall"></span></div> }
           @else if (chart().points.length) {
-            <div class="weight-plot">
+            <div class="weight-plot ft-reveal">
               <div class="weight-axis"><span>{{ chart().max | number:'1.1-1' }}</span><span>{{ chart().mid | number:'1.1-1' }}</span><span>{{ chart().min | number:'1.1-1' }}</span></div>
               <svg viewBox="0 0 360 180" role="img" aria-label="Weight trend for the selected period. Exact measurements are listed below.">
                 <defs><linearGradient id="weight-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#007aff" stop-opacity=".16"/><stop offset="100%" stop-color="#007aff" stop-opacity="0"/></linearGradient></defs>

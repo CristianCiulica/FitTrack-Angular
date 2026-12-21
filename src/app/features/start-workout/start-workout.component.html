@@ -391,7 +391,24 @@
     >
       <span nz-icon nzType="forward"></span> Skip rest
     </ft-action>
-    <ft-action *ngIf="state() === 'review'" class="live-primary" variant="filled" [disabled]="completedSets() === 0" [busy]="saving()" (activated)="finishWorkout()">Save workout</ft-action>
+    @if (state() === 'review') {
+      <div class="save-slot" [class.pending]="saving()">
+        <button type="button" class="save-session" [disabled]="!completedSets() || saving()"
+          (click)="finishWorkout()">Save workout</button>
+        @if (saving()) {
+          <div class="save-meter" role="progressbar" aria-label="Saving workout"
+            aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="savePercent()">
+            @let percent = savePercent();
+            @if (percent !== null) {
+              <span class="save-line"><span [style.transform]="'scaleX(' + percent/100 + ')'"></span></span>
+              <strong>{{ percent }}%</strong>
+            } @else {
+              <span>Saving workout…</span>
+            }
+          </div>
+        }
+      </div>
+    }
   </div>
 </div>
 

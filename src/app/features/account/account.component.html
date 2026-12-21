@@ -183,10 +183,10 @@
             </div>
           }
           @if (loading() && !loaded()) {
-            <div class="profile-loading" role="status">Getting your profile ready…</div>
+            <div role="status" aria-label="Loading profile"><span class="ft-skeleton"></span><span class="ft-skeleton"></span><span class="ft-skeleton"></span></div>
           }
           @if (loaded()) {
-            <form class="profile-form" (ngSubmit)="save()">
+            <form class="profile-form ft-reveal" (ngSubmit)="save()">
               <fieldset [disabled]="saving() || uploading()">
                 <legend class="sr-only">Personal details</legend>
                 <label class="profile-field name-field"

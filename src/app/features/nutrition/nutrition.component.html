@@ -120,7 +120,7 @@
       }
     </div>
   } @else if (!loaded()) {
-    <p class="status notice" role="status">Loading diary…</p>
+    <div role="status" aria-label="Loading diary"><span class="ft-skeleton"></span><span class="ft-skeleton"></span></div>
   }
   @if (loaded()) {
     @if (reportOpen()) {
@@ -181,7 +181,7 @@
         }
       </section>
     }
-    <section class="meals" aria-label="Meals">
+    <section class="meals ft-reveal" aria-label="Meals">
       @for (meal of meals; track meal.id) {
         @let items = entriesFor(date(), meal.id);
         @let summary = summarize(items);
@@ -374,8 +374,6 @@
         <p>Log what you ate</p>
       } @else if (pane() === 'library') {
         <p>Your saved foods and recipes</p>
-      } @else if (pane() === 'find' && !scanning() && ingredientIndex !== null) {
-        <p>Search by name or barcode</p>
       }
     </div>
     @if (scanning()) {
@@ -425,26 +423,27 @@
       }
       @case ('find') {
         <div class="find-panel" [hidden]="scanning()">
-          <form class="inline-fields find-search" (ngSubmit)="search()">
-            <label class="field portion-field"
-              >
-              <span class="find-input">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="10.5" cy="10.5" r="5.5" />
-                  <path d="m15 15 4 4" />
-                </svg>
-                <input
-                  aria-label="Food name or barcode" name="query"
+          <div class="catalog-search" [class.searching]="searchOpen()"
+            (keydown.escape)="closeSearchWithEscape($event, catalogToggle)">
+            @if (searchOpen()) {
+              <form class="find-search" (ngSubmit)="search()">
+                <input #catalogField aria-label="Food name or barcode" name="query"
                   [ngModel]="query" (ngModelChange)="updateQuery($event)"
-                  maxlength="80"
-                  autocomplete="off"
-                  type="search"
-                  placeholder="Food or barcode"
-                />
-              </span>
-            </label>
-            <button class="primary" type="submit">Find</button>
-          </form>
+                  maxlength="80" autocomplete="off" type="search" enterkeyhint="search"
+                  placeholder="Food or barcode" />
+                <button class="primary" type="submit">Find</button>
+              </form>
+            }
+            <button #catalogToggle type="button" class="catalog-toggle"
+              [attr.aria-label]="searchOpen() ? 'Close search' : 'Search by name or barcode'"
+              [attr.aria-expanded]="searchOpen()" (click)="toggleSearch(catalogToggle)">
+              @if (!searchOpen()) { <span>Search by name or barcode</span> }
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                @if (searchOpen()) { <path d="M6 6l12 12M18 6 6 18" /> }
+                @else { <circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5" /> }
+              </svg>
+            </button>
+          </div>
           @if (photoEnabled() && ingredientIndex === null) {
             <button type="button" class="photo-shortcut" (click)="openPhoto()">
               <ng-container [ngTemplateOutlet]="mealPhotoIcon" />

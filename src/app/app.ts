@@ -19,9 +19,16 @@ import { FT_ICONS } from './shared/glisse/icons';
     <app-liquid-glass />
     <div class="route-shell">
       <router-outlet />
-      <div class="loading-overlay" role="status" *ngIf="loadingService.isLoading()">
-        <div class="loading-card">
-          <div class="startup-brand">FitTrack<span>.</span></div>
+      <div class="loading-overlay" role="status" *ngIf="loadingService.isLoading()" animate.leave="handoff-out">
+        <div class="shell-placeholder">
+      <div class="startup-brand">FitTrack<span>.</span></div>
+      <div class="ghost-body" aria-hidden="true">
+        <div class="ghost-week"><i class="ghost-block"></i><i class="ghost-block"></i><i class="ghost-block"></i><i class="ghost-block"></i><i class="ghost-block"></i><i class="ghost-block"></i><i class="ghost-block"></i></div>
+        <div class="ghost-block ghost-action"></div>
+        <div class="ghost-block ghost-card"></div>
+        <div class="ghost-block ghost-line"></div>
+        <div class="ghost-block ghost-line"></div>
+      </div>
           <div class="loading-text">Loading…</div>
         </div>
       </div>

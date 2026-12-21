@@ -45,7 +45,11 @@
               </nz-form-item>
             </div>
             <div class="form-row-inline">
-              <label nz-checkbox formControlName="remember" class="remember-row">Remember me</label>
+              <label class="remember-row">
+                <input type="checkbox" role="switch" formControlName="remember" />
+                <span class="switch-track" aria-hidden="true"></span>
+                Remember me
+              </label>
               <button type="button" (click)="forgotPassword()" class="forgot-link">Forgot password?</button>
             </div>
             @if (emailErrorMessage) {

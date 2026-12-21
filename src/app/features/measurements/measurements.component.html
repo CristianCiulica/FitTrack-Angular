@@ -2,10 +2,10 @@
   <nz-content role="main" class="app-content mobile-menu-content">
     <div class="measure-page">
       <header class="page-heading"><app-menu /><h1>Measurements</h1></header>
-      @if (loading()) { <p role="status">Loading measurements…</p> }
+      @if (loading()) { <div role="status" aria-label="Loading measurements"><span class="ft-skeleton"></span><span class="ft-skeleton tall"></span><span class="ft-skeleton"></span></div> }
       @else if (error()) { <p role="alert">{{error()}}</p><button (click)="load()">Refresh</button> }
       @else {
-        <div class="toolbar">
+        <div class="toolbar ft-reveal">
           <div class="segments" role="group" aria-label="Measurement unit">
             @for (u of units; track u) {
               <button [attr.aria-pressed]="unit() === u" (click)="unit.set(u)">{{u}}</button>
@@ -14,7 +14,7 @@
           <button class="primary" [disabled]="busy()" (click)="open()">＋ Add measurements</button>
         </div>
         @if (message()) { <p role="status">{{message()}}</p> }
-        <div class="overview" [class.with-data]="logs().length">
+        <div class="overview ft-reveal" [class.with-data]="logs().length">
           <ng-container *ngTemplateOutlet="map; context: {editing: false}" />
           @if (logs().length) {
           <section #trendTop class="panel trend" aria-label="Measurement trend">

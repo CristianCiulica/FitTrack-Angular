@@ -257,17 +257,6 @@ svg {
     &::placeholder { color: var(--ink-secondary); }
   }
 }
-@keyframes expand-search {
-  0% { opacity: 0; transform: translateX(24px) scale(.08,.72); }
-  56% { opacity: 1; transform: scale(1.025,1.08); }
-  78% { transform: scale(.985,.965); }
-  100% { transform: scale(1); }
-}
-@keyframes spin-close {
-  from { transform: rotate(-150deg) scale(.5); }
-  65% { transform: rotate(12deg) scale(1.2); }
-  to { transform: rotate(0) scale(1); }
-}
 @media (min-width: 901px) {
   .library-search { inset-inline-start: max(180px, 100% - 600px); }
   .library-heading.searching h1 { opacity: 1; transform: none; }

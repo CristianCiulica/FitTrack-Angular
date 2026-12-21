@@ -308,6 +308,34 @@ describe('Workout session recovery', () => {
     expect(save.mock.calls[0][0].exercises[0].sets).toBe(1);
   });
 
+  it('holds below 100 until durable save and ignores duplicate taps during completion', () => {
+    const pending = new Subject<{ id: string }>();
+    save.mockReturnValue(pending);
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    let frame!: FrameRequestCallback;
+    vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => { frame = fn; return 1; });
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    try {
+      component.finishSet(); component.skipRest(); component.skipSet(); component.skipSet();
+      component.finishWorkout();
+      const start = performance.now();
+      expect(component.savePercent()).toBe(0);
+      frame(start + 8000);
+      expect(component.savePercent()).toBeGreaterThan(0);
+      expect(component.savePercent()).toBeLessThan(100);
+      pending.next({ id: 'confirmed' });
+      frame(start + 8100);
+      frame(start + 8400);
+      expect(component.savePercent()).toBe(100);
+      component.finishWorkout();
+      expect(save).toHaveBeenCalledTimes(1);
+      frame(start + 9000);
+      expect(component.state()).toBe('finished');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('stays in review and permits retry when saving fails', () => {
     save.mockImplementation(() => throwError(() => new Error('Offline')));
     component.finishSet(); component.skipRest(); component.skipSet(); component.skipSet(); component.finishWorkout();
