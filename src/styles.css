@@ -163,24 +163,27 @@ a:hover {
   border-radius: 4px;
 }
 
-/* Slim, quiet scrollbars */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.16);
-  border-radius: 99px;
-  border: 3px solid transparent;
-  background-clip: content-box;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.28);
-  border: 3px solid transparent;
-  background-clip: content-box;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
+/* Keep native overlay scrollbars on touch devices. A fixed scrollbar
+   gutter in WebKit makes the visual viewport narrower than the page. */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.16);
+    border-radius: 99px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.28);
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
 /* ============================================================
@@ -696,7 +699,13 @@ dialog.plan-confirmation { width: min(440px, calc(100vw - 32px)); margin: auto; 
    ============================================================ */
 @media (max-width: 900px) {
   /* Clip horizontal paint without creating nested scroll containers on refresh. */
-  html, body { overflow-x: clip; }
+  html, body { overflow-x: clip; overscroll-behavior-x: none; }
+  app-root, .route-shell, ft-navigation {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+  }
   body {
     min-width: 0;
     --mobile-header-top: calc(16px + env(safe-area-inset-top));
@@ -1025,7 +1034,9 @@ html[data-theme='dark'] .auth-error-message { color: #ffcdcb; background: #48242
 :where(input, textarea, select) { scroll-margin-block: 5rem; }
 @media (max-width: 900px) {
   ft-tab-bar .lg-tab-bar[data-icons] :is(.lg-tab, .lg-tab-copy) { font-size: .6875rem; }
-  ft-tab-bar .lg-tab-bar[data-icons] { --lg-tab-width: min(calc((100vw - 28px) / 5), 76px); }
+  ft-tab-bar .lg-tab-bar[data-icons] {
+    --lg-tab-width: min(calc((100vw - 28px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 5), 76px);
+  }
   .app-layout .ant-input, .app-layout .ant-input-number-input { font-size: max(16px, 1rem); }
 }
 @media (max-height: 500px) and (orientation: landscape) {

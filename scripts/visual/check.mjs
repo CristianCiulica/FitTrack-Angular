@@ -71,6 +71,23 @@ try {
         assert.equal(layout.theme, theme);
         assert.equal(layout.effect, platform === 'android' ? 'blur' : effect);
         assert.ok(layout.overflow <= 1, 'Horizontal overflow of ' + layout.overflow + 'px');
+        if (width <= 900 && !path.startsWith('auth/')) {
+          // WebKit can pan even when the document reports no layout overflow.
+          const dock = await page.evaluate(async () => {
+            window.scrollTo({ left: 120, behavior: 'instant' });
+            await new Promise(resolve => requestAnimationFrame(resolve));
+            const rect = document.querySelector('ft-navigation > aside').getBoundingClientRect();
+            const viewport = window.visualViewport;
+            return {
+              offset: viewport?.pageLeft ?? scrollX,
+              left: rect.left,
+              right: (viewport?.width ?? innerWidth) - rect.right,
+              bottom: (viewport?.height ?? innerHeight) - rect.bottom,
+            };
+          });
+          assert.equal(dock.offset, 0, 'Mobile page moved sideways');
+          assert.ok(Math.min(dock.left, dock.right, dock.bottom) >= 0, 'Dock outside visible screen');
+        }
         if (!path.startsWith('auth/') && path !== 'running' && (path !== 'dashboard' || width <= 900)) {
           const result = await page.evaluate(async () => {
             const heading = document.querySelector('.page-heading, .dashboard-mobile-header');
