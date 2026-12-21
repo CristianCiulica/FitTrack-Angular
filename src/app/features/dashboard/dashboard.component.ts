@@ -1,3 +1,4 @@
+import { HandoffDirective } from '../../shared/handoff.directive';
 import { DeviceStepsComponent } from './device-steps.component';
 import { DiarySummaryComponent } from './diary-summary.component';
 import { WeekCalendarComponent } from '../../shared/components/week-calendar/week-calendar.component';
@@ -34,6 +35,7 @@ import {
   selector: 'app-dashboard',
   standalone: true,
   imports: [
+    HandoffDirective,
     DiarySummaryComponent,
     DeviceStepsComponent,
     FitAction,

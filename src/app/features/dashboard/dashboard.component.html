@@ -67,7 +67,7 @@
       @if (selectedDateKey() >= '1900-01-01' && selectedDateKey() <= todayKey) {
         <app-diary-summary class="dash-card nutrition-card" [date]="selectedDateKey()" />
       }
-      <section class="recent-section dash-card" [class.data-pending]="loadingWorkouts()" aria-labelledby="recent-workouts-title">
+      <section class="recent-section dash-card" [ftHandoff]="loadingWorkouts()" aria-labelledby="recent-workouts-title">
         <div class="recent-heading" data-skeleton="line">
           <div>
             <span class="recent-eyebrow">Training log</span>
@@ -96,7 +96,7 @@
         </div>
 
         <ng-template #noRecent>
-          <a routerLink="/start-workout" [queryParams]="{ view: 'sessions', date: toKey(selectedDate()) }" class="recent-empty" data-skeleton="block">
+          <a *ngIf="!loadingWorkouts()" routerLink="/start-workout" [queryParams]="{ view: 'sessions', date: toKey(selectedDate()) }" class="recent-empty" data-skeleton="block">
             <strong>No workouts yet</strong>
             <span>Start your first workout →</span>
           </a>

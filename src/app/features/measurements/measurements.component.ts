@@ -1,3 +1,4 @@
+import { HandoffDirective } from '../../shared/handoff.directive';
 import { CommonModule } from '@angular/common';
 import { Component, computed, DestroyRef, ElementRef, inject, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -42,7 +43,7 @@ const endpoint = '/me/measurements';
 @Component({
   selector: 'app-measurements',
   standalone: true,
-  imports: [CommonModule, FormsModule, NzLayoutModule, AppMenuComponent],
+  imports: [HandoffDirective, CommonModule, FormsModule, NzLayoutModule, AppMenuComponent],
   templateUrl: './measurements.component.html',
   styleUrl: './measurements.component.scss',
 })

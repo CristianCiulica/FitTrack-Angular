@@ -2,10 +2,10 @@
 
   <nz-layout class="main-layout">
     <nz-content role="main" class="app-content mobile-menu-content">
-      <div class="weight-page">
+      <div class="weight-page" [ftHandoff]="loading()">
         <header class="page-heading"><app-menu /><h1>Weight history</h1></header>
         @if (error()) { <div class="weight-error" role="alert">{{ error() }} @if (!loaded()) { <button type="button" (click)="load()" [disabled]="loading()">Try again</button> }</div> }
-        <section class="weight-card" [class.data-pending]="loading()" aria-label="Weight trend" [attr.aria-busy]="loading()">
+        <section class="weight-card" aria-label="Weight trend" [attr.aria-busy]="loading()">
           <div class="weight-chart-head" data-skeleton="block"><div>@if (latest(); as entry) { <strong class="current-weight">{{ displayWeight(entry.weightKg) | number:'1.1-1' }} <small>{{ unit() }}</small></strong><span class="weight-asof">Latest · {{ entry.date | date:'MMM d, y' }}</span> } @else { <strong class="current-weight">— <small>{{ unit() }}</small></strong> }</div><div class="weight-change">@if (chart().change !== null) { <strong>{{ chart().change! > 0 ? '+' : '' }}{{ chart().change | number:'1.1-1' }} {{ unit() }}</strong><span>in selected period</span> }</div></div>
           <div class="weight-ranges" data-skeleton="pill" role="group" aria-label="Chart period">@for (range of ranges; track range.label) { <button type="button" [attr.aria-pressed]="period() === range.days" [class.selected]="period() === range.days" (click)="period.set(range.days)">{{ range.label }}</button> }</div>
           @if (loading() || chart().points.length) {

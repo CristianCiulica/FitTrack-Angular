@@ -1,3 +1,4 @@
+import { HandoffDirective } from '../../shared/handoff.directive';
 import { ActivatedRoute } from '@angular/router';
 import { FitAction } from '../../shared/glisse/controls';
 import {
@@ -31,6 +32,7 @@ import { trainingProgress } from '../../core/utils/training-progress';
   selector: 'app-progress',
   standalone: true,
   imports: [
+    HandoffDirective,
     FitAction,
     CommonModule,
     NzLayoutModule,

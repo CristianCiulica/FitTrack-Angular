@@ -1,6 +1,6 @@
 <nz-layout class="app-layout">
   <nz-layout class="main-layout">
-    <nz-content role="main" class="history-content mobile-menu-content">
+    <nz-content role="main" class="history-content mobile-menu-content" [ftHandoff]="(loadingWorkouts() || loadingRuns()) && !months().length">
       <header class="page-heading"><app-menu /><h1>Activity History</h1></header>
       <div class="history-filters" data-skeleton="pill" role="group" aria-label="Activity type">
         @for (option of filters; track option) {
@@ -102,13 +102,6 @@
         @if (loadingWorkouts() || loadingRuns()) {
           <section class="month data-pending" aria-label="Loading activities" aria-busy="true" inert>
             <div class="month-heading" data-skeleton="line"><h2>…</h2></div>
-            <div class="month-list">
-              @for (row of [1, 2, 3]; track row) {
-                <article><div class="entry-heading" data-skeleton="line">
-                  <span class="entry-name"><strong>…</strong><small>…</small></span>
-                </div></article>
-              }
-            </div>
           </section>
         } @else {
           <p class="empty" data-skeleton="line">{{ filter() === 'Runs' ? 'Your runs and walks will appear here.' : filter() === 'Workouts' ? 'Your saved workouts will appear here.' : 'Your saved runs and workouts will appear here.' }}</p>

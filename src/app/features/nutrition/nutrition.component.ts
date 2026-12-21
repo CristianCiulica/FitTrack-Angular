@@ -1,3 +1,4 @@
+import { HandoffDirective } from '../../shared/handoff.directive';
 import { PlateReviewComponent, PlateRow } from './plate-review.component';
 import { MacroSummaryComponent } from './macro-summary.component';
 import { Auth } from '@angular/fire/auth';
@@ -70,6 +71,7 @@ function networkFailure(error: unknown) {
 @Component({
   selector: 'app-nutrition',
   imports: [
+    HandoffDirective,
     AppMenuComponent,
     PlateReviewComponent,
     MacroSummaryComponent,

@@ -1,3 +1,4 @@
+import { HandoffDirective } from '../../shared/handoff.directive';
 import { ConfirmationService } from '../../shared/components/confirmation';
 import { routeForStorage } from '../../core/utils/route';
 import { activityDateKey } from '../../core/utils/activity-calendar';
@@ -54,6 +55,7 @@ function routeThumbnail(run: RunningSession) {
   selector: 'app-workouts',
   standalone: true,
   imports: [
+    HandoffDirective,
     RunSplitsComponent,
     CommonModule,
     NzIconModule,

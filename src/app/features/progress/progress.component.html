@@ -2,7 +2,7 @@
 
   <nz-layout class="main-layout">
     <nz-content role="main" class="app-content mobile-menu-content">
-      <div class="progress-page">
+      <div class="progress-page" [ftHandoff]="loading()">
         <header class="page-heading progress-intro">
           <app-menu /><h1>Progress</h1>
           <ft-action #achievementsLauncher label="Achievements" dialogId="achievements-screen"

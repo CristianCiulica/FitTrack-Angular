@@ -1,6 +1,6 @@
 <nz-layout class="app-layout"><nz-layout class="main-layout">
   <nz-content role="main" class="app-content mobile-menu-content">
-    <div class="measure-page" [class.data-pending]="loading()" [attr.aria-busy]="loading()">
+    <div class="measure-page" [ftHandoff]="loading()" [attr.aria-busy]="loading()">
       <header class="page-heading"><app-menu /><h1>Measurements</h1></header>
       @if (error()) { <p role="alert">{{error()}}</p><button (click)="load()">Refresh</button> }
       @else {

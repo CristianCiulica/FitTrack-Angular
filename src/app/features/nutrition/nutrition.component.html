@@ -181,8 +181,8 @@
     }
   }
   @if (loaded() || !error()) {
-    <section class="meals" aria-label="Meals" [class.data-pending]="!loaded()" [attr.inert]="!loaded() ? '' : null">
-      @for (meal of meals; track meal.id) {
+    <section class="meals" aria-label="Meals" [ftHandoff]="!loaded()" [attr.inert]="!loaded() ? '' : null">
+      @for (meal of (loaded() ? meals : meals.slice(0, 1)); track meal.id) {
         @let items = entriesFor(date(), meal.id);
         @let summary = summarize(items);
         <section class="meal">
@@ -198,6 +198,7 @@
               <ng-container [ngTemplateOutlet]="scanIcon" />
             </button>
           </div>
+          @if (loaded()) {
           @if (items.length) {
             <div class="meal-summary" data-skeleton="block">
               <div
@@ -292,6 +293,7 @@
               </div>
             </details>
           </div>
+          }
         </section>
       }
     </section>
