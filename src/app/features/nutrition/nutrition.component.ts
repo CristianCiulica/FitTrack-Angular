@@ -1,3 +1,4 @@
+import {SwipeAction,fly} from '../../shared/motion';
 import { HandoffDirective } from '../../shared/handoff.directive';
 import { PlateReviewComponent, PlateRow } from './plate-review.component';
 import { MacroSummaryComponent } from './macro-summary.component';
@@ -70,7 +71,7 @@ function networkFailure(error: unknown) {
 
 @Component({
   selector: 'app-nutrition',
-  imports: [
+  imports: [SwipeAction,
     HandoffDirective,
     AppMenuComponent,
     PlateReviewComponent,
@@ -775,14 +776,18 @@ export class NutritionComponent {
   private async logEntries(rows: NutritionRecord[]) {
     const entry = rows[0];
     if (entry?.kind !== 'entry') return;
+    const origin=document.activeElement?.getBoundingClientRect();
     const previous = this.totals().values.kcal;
     const mealBefore = summarize(this.entriesFor(entry.date, entry.meal)).values.kcal;
     if (await this.write(rows)) {
       this.close();
+      this.ringMacros.set(false);
       this.animateEntry(entry, previous, mealBefore);
+      requestAnimationFrame(()=>{if(this.alive)fly(this.dailySummary()?.nativeElement.querySelector(".calorie-ring")??null,"+",origin?.width?origin:undefined)});
     }
   }
 
+  readonly ringMacros=signal(false);
   readonly animatedCalories = signal<number | null>(null);
   private calorieFrame = 0;
   readonly animatedMeal = signal<{meal: FoodEntry['meal']; kcal: number} | null>(null);
@@ -848,7 +853,7 @@ export class NutritionComponent {
     const saved = await this.write([
       { kind: 'food', id: existing?.id ?? this.favoriteId, name: food.name, food },
     ]);
-    if (saved) this.editorError.set('Saved to your foods.');
+    if (saved) {this.editorError.set('Saved to your foods.');fly(document.querySelector('dialog[open] h2'),'♥',document.activeElement?.getBoundingClientRect())}
   }
   async remove(id: string) {
     if (this.busy() || !this.currentOwner() || this.pending().some(row => row.id === id)) return;

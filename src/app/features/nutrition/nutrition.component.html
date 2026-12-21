@@ -67,12 +67,15 @@
           </div>
         </dl>
         <div
-          class="calorie-ring"
+          class="calorie-ring" role="button" tabindex="0" aria-label="Toggle macro breakdown" [attr.aria-pressed]="ringMacros()" (click)="ringMacros.set(!ringMacros())" (keydown.enter)="ringMacros.set(!ringMacros())" (keydown.space)="$event.preventDefault(); ringMacros.set(!ringMacros())"
           [class.over-goal]="loaded() && !totals().incomplete.kcal && remaining() < 0"
-          [style.--progress]="calorieProgress() + '%'"
+          [style.--progress]="calorieProgress() + '%'" [class.goal-reached]="calorieProgress() >= 100"
+          ><i aria-hidden="true" class="ring-tip" [style.rotate]="calorieProgress()*3.6+'deg'" [hidden]="!calorieProgress()"></i
         >
           <div>
-            @if (loaded() && target() !== null && !totals().incomplete.kcal) {
+            @if (ringMacros() && loaded()) {
+              @for(m of macros;track m.key){<small>{{m.key.slice(0,1).toUpperCase()}} {{(totals().values[m.key] | number:'1.0-0') ?? '—'}} g</small>}
+            } @else if (loaded() && target() !== null && !totals().incomplete.kcal) {
               <strong>{{ (remaining() >= 0 ? remaining() : -remaining()) | number: '1.0-0' }}</strong>
               <small>{{ remaining() >= 0 ? 'kcal left' : 'kcal over' }}</small>
             } @else {
@@ -243,7 +246,7 @@
           }
           @for (entry of items; track entry.id) {
             @let nutrients = portionNutrients(entry);
-            <button type="button" class="entry" [attr.data-food-id]="entry.id" (click)="openEdit(entry)" [disabled]="busy()">
+            <button type="button" class="entry" (ftSwipe)="remove(entry.id)" [swipeDisabled]="busy() || offline()" [attr.data-food-id]="entry.id" (click)="openEdit(entry)" [disabled]="busy()">
               <span
                 ><b>{{ entry.food.name }}</b
                 ><small>{{ amountText(entry) }}</small>

@@ -1,6 +1,7 @@
 <nz-layout class="app-layout">
   <nz-layout class="main-layout">
     <main class="dashboard-content">
+      @if(unlock();as badge){<div class="award-reveal" role="status"><app-achievement-badge [badge]="badge.id" [earned]="true"/><small>Achievement unlocked</small><strong>{{badge.label}}</strong></div>}
       <h1 class="sr-only">Dashboard</h1>
       <header class="dashboard-mobile-header">
         <app-menu />
@@ -67,6 +68,7 @@
       @if (selectedDateKey() >= '1900-01-01' && selectedDateKey() <= todayKey) {
         <app-diary-summary class="dash-card nutrition-card" data-skeleton="block" [date]="selectedDateKey()" />
       }
+      <ft-water class="dash-card" data-skeleton="block" [day]="selectedDateKey()" />
       <section class="recent-section dash-card" data-skeleton="block" [ftHandoff]="loadingWorkouts()" aria-labelledby="recent-workouts-title">
         <div class="recent-heading">
           <div>

@@ -1,6 +1,7 @@
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { ApplicationConfig, isDevMode, provideZoneChangeDetection } from '@angular/core';
-import { provideRouter, withRouterConfig, withInMemoryScrolling, withPreloading } from '@angular/router';
+import {expandCard} from './shared/card-motion';
+import { withViewTransitions, provideRouter, withRouterConfig, withInMemoryScrolling, withPreloading } from '@angular/router';
 import { IdlePreloadingService } from './core/services/idle-preloading.service';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
@@ -65,7 +66,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     NzModalService,
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes, withRouterConfig({ canceledNavigationResolution: 'computed' }), withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }), withPreloading(IdlePreloadingService)),
+    provideRouter(routes, withViewTransitions({skipInitialTransition:true,onViewTransitionCreated:expandCard}), withRouterConfig({ canceledNavigationResolution: 'computed' }), withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }), withPreloading(IdlePreloadingService)),
     provideAnimationsAsync(),
     provideHttpClient(withInterceptors([firebaseAuthInterceptor])),
     // PWA service worker

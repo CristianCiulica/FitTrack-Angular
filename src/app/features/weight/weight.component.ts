@@ -1,3 +1,4 @@
+import {SwipeAction,TrendMotion} from '../../shared/motion';
 import { HandoffDirective } from '../../shared/handoff.directive';
 import { ConfirmationService } from '../../shared/components/confirmation';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
@@ -17,7 +18,7 @@ import { AppMenuComponent } from '../../shared/components/app-menu/app-menu.comp
 
 @Component({
   selector: 'app-weight', standalone: true,
-  imports: [HandoffDirective, CommonModule, FormsModule, NzLayoutModule, NzIconModule, NzModalModule, AppMenuComponent],
+  imports: [SwipeAction,TrendMotion,HandoffDirective, CommonModule, FormsModule, NzLayoutModule, NzIconModule, NzModalModule, AppMenuComponent],
   templateUrl: './weight.component.html', styleUrl: './weight.component.scss',
 })
 export class WeightComponent implements OnInit {

@@ -1,3 +1,8 @@
+import {effect} from '@angular/core';
+import {trainingProgress} from '../../core/utils/training-progress';
+import {AuthService} from '../../core/services/auth.service';
+import {AchievementBadgeComponent} from '../../shared/components/achievement-badge/achievement-badge.component';
+import {WaterTracker} from './water-tracker';
 import { HandoffDirective } from '../../shared/handoff.directive';
 import { DeviceStepsComponent } from './device-steps.component';
 import { DiarySummaryComponent } from './diary-summary.component';
@@ -34,7 +39,7 @@ import {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [
+  imports: [WaterTracker,AchievementBadgeComponent,
     HandoffDirective,
     DiarySummaryComponent,
     DeviceStepsComponent,
@@ -325,6 +330,26 @@ export class DashboardComponent implements OnInit {
   readonly loadingWorkouts = signal(true);
   readonly loadingRuns = signal(true);
 
+  private readonly badgeAuth=inject(AuthService);
+  private readonly workoutsReady=signal(false);
+  private readonly runsReady=signal(false);
+  readonly unlock=signal<ReturnType<typeof trainingProgress>['milestones'][number]|null>(null);
+  private readonly celebrate=effect(()=>{
+    if(!this.workoutsReady()||!this.runsReady()||!this.badgeAuth.currentUserId)return;
+    const earned=trainingProgress(this.workouts(),this.runningSessions(),new Date()).milestones.filter(m=>m.earned);
+    const key='fittrack.medals.'+this.badgeAuth.currentUserId;
+    try{
+      const cached=localStorage.getItem(key);
+      const known:string[]=JSON.parse(cached||'[]');
+      const fresh=earned.find(m=>!known.includes(m.id));
+      localStorage.setItem(key,JSON.stringify([...new Set([...known,...earned.map(m=>m.id)])]));
+      if(cached&&fresh){
+        this.unlock.set(fresh);
+        const timer=setTimeout(()=>this.unlock.set(null),2400);
+        this.destroy.onDestroy(()=>clearTimeout(timer));
+      }
+    }catch{}
+  });
   ngOnInit() {
     this.recoveredRunAvailable.set(!!this.runningSessionService.recoverRun());
     this.workoutService.getWorkouts().pipe(
@@ -333,6 +358,7 @@ export class DashboardComponent implements OnInit {
     ).subscribe({
       next: (data) => {
         this.workouts.set(data.filter(isWorkoutSession));
+        this.workoutsReady.set(true);
         this.workoutService.workouts.set(data);
         this.workoutService.totalWorkouts.set(data.length);
       },
@@ -342,6 +368,7 @@ export class DashboardComponent implements OnInit {
       takeUntilDestroyed(this.destroy),
       finalize(() => this.loadingRuns.set(false))
     ).subscribe({
+      next:()=>this.runsReady.set(true),
       error: (err) => console.warn('[dashboard] Failed to load running sessions', err)
     });
   }

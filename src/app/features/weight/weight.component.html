@@ -11,10 +11,11 @@
           @if (loading() || chart().points.length) {
             <div class="weight-plot">
               <div class="weight-axis"><span>{{ chart().max | number:'1.1-1' }}</span><span>{{ chart().mid | number:'1.1-1' }}</span><span>{{ chart().min | number:'1.1-1' }}</span></div>
-              <svg viewBox="0 0 360 180" role="img" aria-label="Weight trend for the selected period. Exact measurements are listed below.">
+              <svg [ftTrend]="chart().points" (inspectPoint)="selectedDate.set($event)" viewBox="0 0 360 180" role="img" aria-label="Weight trend for the selected period. Exact measurements are listed below.">
                 <defs><linearGradient id="weight-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#007aff" stop-opacity=".16"/><stop offset="100%" stop-color="#007aff" stop-opacity="0"/></linearGradient></defs>
                 <path d="M0,12 H360 M0,90 H360 M0,168 H360" class="chart-grid"/>
                 @if (chart().points.length > 1) { <path [attr.d]="chart().path + ' L' + chart().points[chart().points.length - 1].x + ',178 L' + chart().points[0].x + ',178 Z'" fill="url(#weight-fill)"/> }
+                @if(selected(); as p){<line [attr.x1]="p.x" [attr.x2]="p.x" y1="8" y2="176" stroke="currentColor" opacity=".24" stroke-dasharray="3 4"/>}
                 <path [attr.d]="chart().path" class="chart-line"/>
                 @for (point of chart().points; track point.date) { <g (click)="selectedDate.set(point.date)" class="chart-point"><circle [attr.cx]="point.x" [attr.cy]="point.y" r="12" fill="transparent"/><circle [attr.cx]="point.x" [attr.cy]="point.y" [attr.r]="selected()?.date === point.date ? 5 : 3"/><title>{{ point.date }}: {{ point.value | number:'1.1-1' }} {{ unit() }}</title></g> }
               </svg>
@@ -32,7 +33,7 @@
 
           @if (notice()) { <p class="weight-notice" role="status">{{ notice() }}</p> }
         </section>
-        @if (recent().length) { <section class="weight-card weight-history" data-skeleton="block" aria-labelledby="weight-history-title"><div class="weight-section-head"><h2 id="weight-history-title">Your entries</h2><span>{{ entries().length }} weigh-ins</span></div><div class="weight-entry-list">@for (entry of recent(); track entry.date) { <div class="weight-entry"><div><strong>{{ displayWeight(entry.weightKg) | number:'1.1-1' }} <small>{{ unit() }}</small></strong><span>{{ entry.date | date:'MMM d, y' }}</span></div><div class="weight-entry-actions"><button type="button" [disabled]="busy()" [attr.aria-label]="'Edit weight for ' + entry.date" (click)="edit(entry)">Edit</button><button type="button" [disabled]="busy()" [attr.aria-label]="'Delete weight for ' + entry.date" (click)="remove(entry)">Delete</button></div></div> }</div></section> }
+        @if (recent().length) { <section class="weight-card weight-history" data-skeleton="block" aria-labelledby="weight-history-title"><div class="weight-section-head"><h2 id="weight-history-title">Your entries</h2><span>{{ entries().length }} weigh-ins</span></div><div class="weight-entry-list">@for (entry of recent(); track entry.date) { <div class="weight-entry" (ftSwipe)="remove(entry)" [swipeDisabled]="busy()"><div><strong>{{ displayWeight(entry.weightKg) | number:'1.1-1' }} <small>{{ unit() }}</small></strong><span>{{ entry.date | date:'MMM d, y' }}</span></div><div class="weight-entry-actions"><button type="button" [disabled]="busy()" [attr.aria-label]="'Edit weight for ' + entry.date" (click)="edit(entry)">Edit</button><button type="button" [disabled]="busy()" [attr.aria-label]="'Delete weight for ' + entry.date" (click)="remove(entry)">Delete</button></div></div> }</div></section> }
       </div>
     </nz-content>
   </nz-layout>

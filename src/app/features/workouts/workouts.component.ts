@@ -1,3 +1,4 @@
+import {SwipeAction} from '../../shared/motion';
 import { HandoffDirective } from '../../shared/handoff.directive';
 import { ConfirmationService } from '../../shared/components/confirmation';
 import { routeForStorage } from '../../core/utils/route';
@@ -54,7 +55,7 @@ function routeThumbnail(run: RunningSession) {
 @Component({
   selector: 'app-workouts',
   standalone: true,
-  imports: [
+  imports: [SwipeAction,
     HandoffDirective,
     RunSplitsComponent,
     CommonModule,

@@ -1,3 +1,4 @@
+import {SwipeAction,TrendMotion} from '../../shared/motion';
 import { HandoffDirective } from '../../shared/handoff.directive';
 import { CommonModule } from '@angular/common';
 import { Component, computed, DestroyRef, ElementRef, inject, signal, ViewChild } from '@angular/core';
@@ -43,7 +44,7 @@ const endpoint = '/me/measurements';
 @Component({
   selector: 'app-measurements',
   standalone: true,
-  imports: [HandoffDirective, CommonModule, FormsModule, NzLayoutModule, AppMenuComponent],
+  imports: [SwipeAction,TrendMotion,HandoffDirective, CommonModule, FormsModule, NzLayoutModule, AppMenuComponent],
   templateUrl: './measurements.component.html',
   styleUrl: './measurements.component.scss',
 })
@@ -90,6 +91,8 @@ export class MeasurementsComponent {
   readonly formError = signal('');
   readonly today = signal(localDateKey());
   readonly chart = computed(() => series(this.logs(), this.selected().key, this.days(), this.today()));
+  readonly inspected=signal("");
+  readonly reading=computed(()=>this.chart().find(p=>p.date===this.inspected()));
   readonly line = computed(() => this.chart().map(p => p.x + ',' + p.y).join(' '));
   readonly current = computed(() => this.chart().at(-1));
   readonly snapshot = computed(() => sites.flatMap(site => {

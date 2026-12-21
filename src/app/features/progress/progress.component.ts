@@ -22,6 +22,7 @@ import { ActivityGoalsComponent } from '../../shared/components/activity-goals/a
 import { WorkoutService } from '../../core/services/workout.service';
 import { RunningSessionService } from '../../core/services/running-session.service';
 import { ProfileService } from '../../core/services/profile.service';
+import {TrendStrip} from '../../shared/trend-strip';
 import { AuthService } from '../../core/services/auth.service';
 import { localDateKey } from '../../core/utils/weight-progress';
 import { CircularDialogMotion } from '../../shared/components/circular-dialog-motion';
@@ -31,7 +32,7 @@ import { trainingProgress } from '../../core/utils/training-progress';
 @Component({
   selector: 'app-progress',
   standalone: true,
-  imports: [
+  imports: [TrendStrip,
     HandoffDirective,
     FitAction,
     CommonModule,
@@ -134,6 +135,7 @@ export class ProgressComponent implements OnInit {
   readonly summary = computed(() =>
     trainingProgress(this.workouts.workouts(), this.runs.sessions(), this.period(), this.today()),
   );
+  readonly weeklySeries=computed(()=>this.summary().weeks.filter(w=>!w.upcoming).map(w=>({date:w.label,value:w.count,label:String(w.count)})));
   readonly weeklyGoal = this.profile.weeklyWorkoutGoal;
   readonly goalPercent = computed(() =>
     Math.min(100, (this.summary().weeklyWorkouts / this.weeklyGoal()) * 100),

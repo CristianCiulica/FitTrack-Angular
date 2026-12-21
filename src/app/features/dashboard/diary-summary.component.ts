@@ -40,6 +40,7 @@ import { summarize } from '../nutrition/nutrition-math';
           } @else if (total().incomplete.kcal) {
             <span>Partial calories</span>
           } @else if (balance(); as delta) {
+            <svg class="dash-energy" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" stroke="var(--hairline)" stroke-width="5" fill="none"/><circle cx="20" cy="20" r="16" stroke="var(--protein-color,var(--accent))" stroke-width="5" fill="none" stroke-linecap="round" pathLength="100" [attr.stroke-dasharray]="delta.percent+' 100'"/></svg>
             <div class="balance" [class.over]="delta.over">
               <strong>{{ delta.amount | number: '1.0-0' }}</strong>
               kcal {{ delta.over ? 'over' : 'left' }}
@@ -138,7 +139,7 @@ export class DiarySummaryComponent {
     const profile = this.profile.profile();
     if (!profile) return null;
     const delta = profileCalorieTarget(profile) - this.total().values.kcal;
-    return { amount: Math.abs(delta), over: delta < 0 };
+    return {percent:Math.min(100,this.total().values.kcal*100/Math.max(1,profileCalorieTarget(profile))), amount: Math.abs(delta), over: delta < 0 };
   });
 
   retry() {

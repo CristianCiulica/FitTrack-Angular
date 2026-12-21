@@ -44,7 +44,7 @@
 
       <div formArrayName="exercises" class="wm-exercises">
         <div
-          class="wm-exercise"
+          class="wm-exercise" (ftSwipe)="removeExercise(i)" [swipeDisabled]="exercises.length === 1"
           *ngFor="let ex of exercises.controls; let i = index"
           [formGroupName]="i"
         >
@@ -97,7 +97,7 @@
         Set the weight while training. FitTrack remembers it for next time.
       </p>
 
-      <button type="button" class="wm-add" (click)="addExercise()">
+      <button type="button" class="wm-add" (click)="addExercise(undefined,$event)">
         <span nz-icon nzType="plus"></span>
         Add exercise
       </button>

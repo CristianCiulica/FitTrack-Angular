@@ -55,6 +55,7 @@
                 >
               </div>
             </div>
+            @if(weeklySeries().length){<ft-trend-strip title="Sessions per week" [data]="weeklySeries()" />}
           </section>
         </div>
       </div>

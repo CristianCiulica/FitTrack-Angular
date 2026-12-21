@@ -1,3 +1,4 @@
+import {SwipeAction,fly} from '../../motion';
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormArray, Validators, ReactiveFormsModule, AbstractControl } from '@angular/forms';
@@ -13,7 +14,7 @@ import { Workout, ExerciseLog, MUSCLE_GROUPS } from '../../../core/models/workou
 @Component({
   selector: 'app-workout-modal',
   standalone: true,
-  imports: [
+  imports: [SwipeAction,
     CommonModule,
     ReactiveFormsModule,
     NzModalModule,
@@ -107,9 +108,14 @@ export class WorkoutModalComponent implements OnChanges {
     return group;
   }
 
-  addExercise(ex?: Partial<ExerciseLog>) {
+  addExercise(ex?: Partial<ExerciseLog>,event?:Event) {
     if (this.exercises.length >= 50) return;
     this.exercises.push(this.createExerciseGroup(ex));
+    if(event){
+      const button=event.currentTarget as HTMLElement;
+      const from=button.getBoundingClientRect();
+      requestAnimationFrame(()=>fly(button.closest('form')?.querySelector('.wm-exercise:last-child .wm-exercise-num')??null,'+',from));
+    }
   }
 
   removeExercise(index: number) {

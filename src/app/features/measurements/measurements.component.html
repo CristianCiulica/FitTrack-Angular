@@ -31,13 +31,14 @@
                 @let delta = display(latest.value-first.value,unit());
                 <p class="delta">{{delta > 0 ? '+' : ''}}{{delta | number:'1.1-1'}} {{unit()}} since {{first.date | date:'d MMM y'}}</p>
                 @for (chartKey of [selected().key + days()]; track chartKey) {
-                <svg class="plot" viewBox="0 0 320 100" role="img" [attr.aria-label]="selected().name + ' trend, ' + chart().length + ' readings'">
+                <svg [ftTrend]="chart()" (inspectPoint)="inspected.set($event)" class="plot" viewBox="0 0 320 100" role="img" [attr.aria-label]="selected().name + ' trend, ' + chart().length + ' readings'">
                   <defs><linearGradient id="tint" x1="0" x2="0" y1="0" y2="1">
                     <stop stop-color="currentColor" stop-opacity=".2" /><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
                   </linearGradient></defs>
                   <path d="M6 12H314M6 50H314M6 88H314" stroke="var(--hairline)" stroke-dasharray="3 4"/>
                   <polygon [attr.points]="'6,100 ' + line() + ' 314,100'" fill="url(#tint)" />
                   <polyline [attr.points]="line()" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                  @if(reading();as p){<line [attr.x1]="p.x" [attr.x2]="p.x" y1="0" y2="100" stroke="currentColor" opacity=".35"/><circle [attr.cx]="p.x" [attr.cy]="p.y" r="5" fill="currentColor"/>}
                   @for (point of chart(); track point.date) {
                     <circle [attr.cx]="point.x" [attr.cy]="point.y" [attr.r]="$last ? 4 : chart().length > 40 ? 1 : 2.5" fill="currentColor">
                       <title>{{point.date}} · {{display(point.value,unit())}} {{unit()}}</title>
@@ -45,6 +46,7 @@
                   }
                 </svg>
                 }
+                @if(reading();as p){<output>{{p.date | date:'d MMM y'}} · {{display(p.value,unit()) | number:'1.1-1'}} {{unit()}}</output>}
                 <div class="axis"><span>{{first.date | date:'d MMM'}}</span><span>{{latest.date | date:'d MMM'}}</span></div>
               } @else { <p>Add another reading on a different day to see your trend.</p> }
             } @else if (loading()) {
@@ -74,7 +76,7 @@
           <h2>History</h2>
           <section class="panel list" data-skeleton="block">
             @for (log of logs().slice(0,limit()); track log.date) {
-              <details>
+              <details (ftSwipe)="remove(log)" [swipeDisabled]="busy()">
                 <summary>{{log.date | date:'EEE, d MMM y'}} · {{describe(log).length}} {{describe(log).length === 1 ? 'area' : 'areas'}}</summary>
                 <ul>@for (text of describe(log); track text) { <li>{{text}}</li> }</ul>
                 <button [disabled]="busy()" (click)="open(log.date)">Edit log</button>

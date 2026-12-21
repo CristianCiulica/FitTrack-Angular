@@ -1,0 +1,522 @@
+.workout-live.workout-live {
+  --cut-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  padding-top: calc(10px + var(--cut-top)) !important;
+  padding-left: max(
+    16px,
+    calc((100vw - 780px) / 2),
+    calc(10px + env(safe-area-inset-left, 0px)),
+    calc(10px + var(--safe-area-inset-left, 0px))
+  ) !important;
+  padding-right: max(
+    16px,
+    calc((100vw - 780px) / 2),
+    calc(10px + env(safe-area-inset-right, 0px)),
+    calc(10px + var(--safe-area-inset-right, 0px))
+  ) !important;
+  padding-bottom: max(
+    16px,
+    env(safe-area-inset-bottom, 0px),
+    var(--safe-area-inset-bottom, 0px)
+  ) !important;
+}
+.workout-live .live-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 14px;
+}
+.workout-live .live-progress-track {
+  grid-row: 3;
+  grid-column: 1/-1;
+  width: 100%;
+}
+.workout-live .live-routine h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workout-live .session-clock {
+  display: none;
+}
+.island-shell {
+  grid-column: 1/-1;
+  justify-self: center;
+  max-width: 100%;
+  width: fit-content;
+  background: #0a0a0c;
+  color: white;
+  border: 1px solid #ffffff24;
+  border-radius: 26px;
+  box-shadow: 0 6px 16px #0002;
+  overflow: hidden;
+}
+.island-shell button {
+  border: 0;
+  background: none;
+  color: white;
+  min-height: 44px;
+  font: inherit;
+  cursor: pointer;
+}
+.island-shell .session-island {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  max-width: min(100%, 320px);
+  margin: auto;
+  font-size: 14px;
+}
+.session-island span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.session-island strong {
+  font-variant-numeric: tabular-nums;
+  color: #abf9c5;
+}
+.session-island i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: #67ed95;
+  border-radius: 50%;
+}
+.session-island[aria-expanded='true'] b {
+  transform: rotate(180deg);
+}
+.island-extra {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px 12px;
+  font-size: 13px;
+}
+.island-extra span {
+  flex-basis: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.island-extra button {
+  padding-inline: 14px;
+  border-radius: 24px;
+  background: #242428;
+}
+.island-extra button:last-child {
+  color: #ff9797;
+}
+ft-water.dash-card {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 2vw, 12px);
+  padding: 14px;
+  flex-wrap: wrap;
+}
+.water-value {
+  display: grid;
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.water-value small {
+  opacity: 0.7;
+}
+ft-water button {
+  border: none;
+  border-radius: 23px;
+  background: var(--hairline);
+  color: var(--ink);
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+ft-water button:last-child {
+  background: var(--ink);
+  color: var(--surface-strong);
+}
+ft-water button:disabled {
+  opacity: 0.45;
+}
+.water-gauge {
+  height: 48px;
+  width: 40px;
+  border-radius: 14px 14px 20px 20px;
+  background: #47acff24;
+  overflow: hidden;
+  position: relative;
+}
+.water-gauge div {
+  position: absolute;
+  inset: auto 0 0;
+  background: linear-gradient(#49c9ff, #2676e9);
+}
+.water-gauge div:before {
+  content: '';
+  position: absolute;
+  inset: -3px -20px auto;
+  background: #49c9ff;
+  border-radius: 50%;
+  height: 8px;
+}
+.water-gauge i {
+  position: absolute;
+  bottom: 0;
+  left: 25%;
+  border-radius: 50%;
+  background: #fff9;
+  width: 4px;
+  height: 4px;
+}
+.water-gauge i + i {
+  left: 60%;
+  bottom: 16%;
+}
+.water-gauge i:last-child {
+  left: 42%;
+  bottom: 42%;
+}
+@keyframes ft-breathe {
+  50% {
+    scale: 1.14;
+    filter: brightness(1.2);
+  }
+}
+@keyframes ft-rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.96;
+  }
+}
+@keyframes ft-wave {
+  50% {
+    transform: rotate(-8deg) translateX(10px);
+  }
+}
+@keyframes ft-bubble {
+  to {
+    translate: 3px -28px;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .island-shell,
+  .island-extra,
+  .session-island span,
+  .session-island strong {
+    animation: ft-rise 0.32s cubic-bezier(0.15, 0.8, 0.2, 1.3);
+  }
+  .session-island i {
+    animation: ft-breathe 1.8s infinite;
+  }
+  .water-gauge div {
+    transition: height 0.65s cubic-bezier(0.17, 0.8, 0.3, 1.3);
+  }
+  .water-gauge div:before {
+    animation: ft-wave 2.8s ease-in-out infinite;
+  }
+  .water-gauge i {
+    animation: ft-bubble 2.5s infinite;
+  }
+  .water-gauge i + i {
+    animation-delay: 0.7s;
+  }
+  .dashboard-account svg {
+    transition: scale 0.18s;
+  }
+  .dashboard-account:active svg {
+    scale: 1.2 0.88;
+  }
+  .dashboard-content .dash-card {
+    animation: ft-rise 0.42s backwards;
+  }
+  .dashboard-content .nutrition-card {
+    animation-delay: 0.07s;
+  }
+  .dashboard-content ft-water {
+    animation-delay: 0.14s;
+  }
+  .dashboard-content .recent-section {
+    animation-delay: 0.21s;
+  }
+  .activity-rings .ring-progress {
+    transition: stroke-dasharray 0.8s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+}
+.workout-live.workout-live .live-progress-ring {
+  white-space: nowrap;
+}
+html:not(.theme-wipe)::view-transition-old(root),
+html:not(.theme-wipe)::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.ft-blur-tabs::after {
+  content: '';
+  position: absolute;
+  inset: 4px auto 4px 0;
+  width: var(--mag-width, 0px);
+  transform: translateX(var(--mag-x, 0px));
+  border-radius: inherit;
+  background: var(--hairline);
+  pointer-events: none;
+}
+html ft-navigation ft-tab-bar .ft-blur-tabs .lg-tab[aria-current='page'] {
+  background: transparent !important;
+}
+.ft-blur-tabs .lg-tab {
+  position: relative;
+  z-index: 1;
+}
+.ft-blur-tabs[data-drag]::after {
+  scale: 1.04 1.06;
+  transform-origin: left;
+  transition: none;
+}
+.flight-token {
+  position: fixed;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--surface-strong);
+  font-size: 20px;
+  line-height: 32px;
+  text-align: center;
+  width: 32px;
+  height: 32px;
+  margin: -16px;
+  border-radius: 50%;
+  z-index: 2100;
+  box-shadow: 0 6px 16px #0002;
+}
+.swipe-host {
+  touch-action: pan-y pinch-zoom;
+}
+.swipe-panel {
+  position: absolute;
+  display: flex;
+  align-items: stretch;
+  width: 154px;
+  z-index: 3;
+  gap: 4px;
+  padding-block: 2px;
+}
+.swipe-panel button {
+  flex: 1;
+  background: var(--hairline);
+  color: var(--ink);
+  border: 0;
+  border-radius: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.swipe-panel button:last-child {
+  background: #c82b36;
+  color: white;
+}
+.calorie-ring {
+  cursor: pointer;
+}
+.ring-tip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ring-tip:before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 4px);
+  top: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--protein-color);
+  box-shadow: 0 0 8px var(--protein-color);
+}
+.over-goal .ring-tip:before {
+  background: var(--carbs-color);
+}
+.award-reveal {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  justify-items: center;
+  gap: 6px;
+  z-index: 1200;
+  color: white;
+  background: #0a0a11b8;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.award-reveal app-achievement-badge {
+  width: 128px;
+  height: 128px;
+}
+.award-reveal strong {
+  font-size: 24px;
+}
+@keyframes ft-coin {
+  from {
+    transform: perspective(420px) rotateY(-240deg) scale(0.25);
+    opacity: 0;
+  }
+  65% {
+    transform: perspective(420px) rotateY(18deg) scale(1.09);
+    filter: brightness(1.45);
+  }
+}
+@keyframes ft-award {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  16%,
+  78% {
+    opacity: 1;
+  }
+}
+@keyframes ft-spark {
+  from {
+    scale: 0.45;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    scale: 1.45;
+    opacity: 0;
+    rotate: 18deg;
+  }
+}
+@keyframes ft-hit {
+  50% {
+    box-shadow: 0 0 0 10px transparent;
+    scale: 1.04;
+  }
+  0% {
+    box-shadow: 0 0 0 0 var(--protein-color);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ft-blur-tabs::after {
+    transition:
+      transform 0.41s cubic-bezier(0.2, 0.85, 0.25, 1.18),
+      width 0.22s;
+  }
+  .ft-blur-tabs .lg-tab-icon {
+    transition:
+      translate 0.28s,
+      scale 0.33s;
+  }
+  .ft-blur-tabs .lg-tab[aria-current='page'] .lg-tab-icon,
+  .lg-tab[data-selected] .lg-tab-icon {
+    translate: 0 -2px;
+    scale: 1.07;
+  }
+  .swipe-panel {
+    animation: ft-rise 0.18s;
+  }
+  .ring-tip:before {
+    animation: ft-breathe 2.2s infinite;
+  }
+  .calorie-ring.goal-reached {
+    animation: ft-hit 0.7s ease-out;
+  }
+  .calorie-ring:active {
+    scale: 0.94;
+  }
+  .calorie-ring {
+    transition: scale 0.18s;
+  }
+  .award-reveal {
+    animation: ft-award 2.4s both;
+  }
+  .award-reveal app-achievement-badge,
+  .medal-stage:not(.locked) app-achievement-badge {
+    animation: ft-coin 0.85s cubic-bezier(0.2, 0.7, 0.25, 1);
+  }
+  .award-reveal:before {
+    content: '';
+    position: absolute;
+    top: calc(50% - 36px);
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    box-shadow:
+      -90px -50px #ffc464,
+      95px 40px #ffe6b4,
+      0 -100px white,
+      -95px 44px white,
+      85px -60px #ffc464,
+      42px 85px #ffc464;
+    animation: ft-spark 1.3s 0.35s both;
+  }
+}
+html body .workout-live.workout-live .live-top {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  text-align: left;
+  gap: 8px;
+}
+html body .workout-live .live-top .live-routine h2 {
+  font-size: 15px !important;
+}
+.workout-live .live-top:has(.island-extra) :is(.live-routine, .live-progress-ring) {
+  display: none;
+}
+@media (max-height: 500px) {
+  .workout-live .live-top :is(.live-routine, .live-progress-ring) {
+    display: none;
+  }
+  .workout-live .island-extra {
+    padding-bottom: 4px;
+  }
+  .workout-live .island-extra span {
+    flex-basis: auto;
+  }
+  .workout-live .live-top .live-progress-track {
+    grid-row: 2;
+  }
+  .workout-live .live-body {
+    min-height: 130px;
+  }
+}
+.dash-energy {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  rotate: -90deg;
+}
+.dash-energy circle + circle {
+  transition: stroke-dasharray 0.6s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-energy circle + circle {
+    transition: none;
+  }
+}
+.dashboard-content ft-water.dash-card {
+  margin-top: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .island-extra {
+    animation: ft-unfold 0.3s ease-out;
+  }
+  @keyframes ft-unfold {
+    from {
+      max-height: 0;
+      opacity: 0;
+      padding-bottom: 0;
+    }
+    to {
+      max-height: 130px;
+      opacity: 1;
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import {AuthService} from '../../core/services/auth.service';
 import { indoorCardioWorkout } from '../../core/utils/indoor-cardio';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -16,6 +17,7 @@ describe('Dashboard Activity data', () => {
     sessions.set([]);
     units.set('metric');
     TestBed.configureTestingModule({ providers: [
+      {provide:AuthService,useValue:{currentUserId:'test',currentUser:signal(null)}},
       { provide: ProfileService, useValue: { moveGoal: signal(500), exerciseGoal: signal(30), weightKg: signal(75), weeklyWorkoutGoal: signal(4), units } },
       { provide: RunningSessionService, useValue: { sessions } },
     ] });
@@ -66,6 +68,7 @@ describe('Dashboard Activity data', () => {
 describe('Unperformed routines', () => {
   it('never counts a saved plan as movement, exercise or a completed workout', () => {
     TestBed.configureTestingModule({ providers: [
+      {provide:AuthService,useValue:{currentUserId:'test',currentUser:signal(null)}},
       { provide: ProfileService, useValue: { moveGoal: signal(500), exerciseGoal: signal(30), weightKg: signal(75), weeklyWorkoutGoal: signal(4), units: signal('metric') } },
       { provide: RunningSessionService, useValue: { sessions: signal([]) } },
     ] });

@@ -457,6 +457,25 @@ import { NzModalModule } from 'ng-zorro-antd/modal';
   styleUrls: ['./start-workout.component.scss', './workout-live-layout.scss', './gym-plan.scss', './create-workout-action.scss', './treadmill-session.scss', './legends-collection.scss', './load-comparison.scss']
 })
 export class StartWorkoutComponent implements OnInit, OnDestroy {
+  readonly islandOpen = signal(false);
+  readonly islandMessage = signal('');
+  private messageTimer?: ReturnType<typeof setTimeout>;
+  private showSetResult() {
+    const exercise = this.currentExercise();
+    if (!exercise) return;
+    const name = exerciseKey(exercise.name);
+    const previous = !exercise.repUnit && !this.bodyweightActive() && !this.activeDrop() && !this.treadmillActive()
+      ? this.historyWorkouts.filter(w => w.date <= this.targetDate()).flatMap(w =>
+          w.exercises.filter(ex => exerciseKey(ex.exerciseName) === name)
+            .flatMap(ex => ex.setWeights?.length ? ex.setWeights : [ex.weight ?? 0]))
+      : [];
+    const best = previous.reduce<number>((max, value) => Math.max(max, value ?? 0), 0);
+    const sessionBest = Math.max(0, ...(this.loggedWeights[this.currentExerciseIndex()] ?? []).map(w => w ?? 0));
+    const record = best > 0 && this.currentWeight() > Math.max(best, sessionBest);
+    this.islandMessage.set(record ? 'New best weight' : 'Set completed');
+    clearTimeout(this.messageTimer);
+    this.messageTimer = setTimeout(() => this.islandMessage.set(''), 1500);
+  }
   targetDate = signal<string>(localDateKey());
 
   state = signal<'setup' | 'active' | 'rest' | 'review' | 'finished'>('setup');
@@ -768,6 +787,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    clearTimeout(this.messageTimer);
     this.summaryObserver?.disconnect();
     this.componentDestroyed = true;
     this.stopSaveAnimation();
@@ -1210,6 +1230,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
     this.stopTimer();
     const exIdx = this.currentExerciseIndex();
     const setIdx = this.currentSetIndex() - 1;
+    this.showSetResult();
     if (this.activeDrop()) {
       this.loggedDrops[exIdx] = [...this.loggedDrops[exIdx].filter(d => d.setIndex !== setIdx),
         {setIndex: setIdx, weight: this.currentWeight(), reps: this.currentReps()}];

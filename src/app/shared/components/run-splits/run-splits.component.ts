@@ -1,11 +1,13 @@
+import {TrendStrip} from '../../trend-strip';
 import { Component, computed, input } from '@angular/core';
 import { RunningSession } from '../../../core/models/running-session.model';
 import { runSplits } from '../../../core/utils/run-splits';
 
 @Component({
-  selector: 'app-run-splits',
+  selector: 'app-run-splits',imports:[TrendStrip],
   template: `
     @if (splits().length) {
+      @if(paces().length>1){<ft-trend-strip title="Pace / km" [data]="paces()" />}
       <table>
         <caption>Kilometre splits</caption>
         <thead><tr><th scope="col">Distance</th><th scope="col">Time</th><th scope="col">Pace / km</th></tr></thead>
@@ -34,6 +36,7 @@ import { runSplits } from '../../../core/utils/run-splits';
 export class RunSplitsComponent {
   readonly session = input.required<Pick<RunningSession, 'distanceMeters' | 'durationSeconds' | 'kilometreTimes'>>();
   readonly splits = computed(() => runSplits(this.session()));
+  readonly paces=computed(()=>this.splits().map((s,i)=>({date:'Split '+(i+1),value:s.seconds*1000/s.metres,label:this.clock(s.seconds*1000/s.metres)})).filter(s=>s.value>0));
   metres(distance: number) { return Math.max(1, Math.min(999, Math.round(distance))); }
   clock(seconds: number) {
     const rounded = Math.round(seconds);

@@ -25,7 +25,7 @@
           <div class="month-list" data-skeleton="block">
             @for (entry of group.entries; track entry.key) {
               @let open = expanded().has(entry.key);
-              <article [class.open]="open">
+              <article [swipeDisabled]="!entry.workout?.id" (ftSwipe)="entry.workout?.id && deleteWorkout(entry.workout!.id!)" [class.open]="open">
                 @if (entry.run; as run) {
                   <button class="entry-heading" type="button" [attr.aria-expanded]="open" (click)="toggleEntry(entry.key)">
                     @if (!open) {
