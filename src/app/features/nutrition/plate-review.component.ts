@@ -88,6 +88,7 @@ export class PlateReviewComponent {
   readonly items = signal<Item[]>([]);
   readonly keys = nutrientKeys;
   readonly macros = ['protein', 'carbs', 'fat'] as const;
+  readonly monthlyBlocked = signal(false);
   readonly remaining = signal<number | null>(null);
   readonly analyzed = signal(false);
   readonly correcting = signal(false);
@@ -112,13 +113,17 @@ export class PlateReviewComponent {
     if (document.hidden) return;
     const version = ++this.quotaVersion;
     this.api
-      .getOnce<{ remaining: number; correctionAvailable?: boolean }>('/nutrition/plate', {
-        timeout: 8000,
-      })
+      .getOnce<{ remaining: number; correctionAvailable?: boolean; monthlyBlocked?: boolean }>(
+        '/nutrition/plate',
+        {
+          timeout: 8000,
+        },
+      )
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe({
-        next: ({ remaining, correctionAvailable }) => {
+        next: ({ remaining, correctionAvailable, monthlyBlocked }) => {
           if (version !== this.quotaVersion) return;
+          this.monthlyBlocked.set(!!monthlyBlocked);
           this.remaining.set(Number.isInteger(remaining) ? remaining : null);
           this.correctionAvailable.set(correctionAvailable === true && remaining > 0);
         },
@@ -221,11 +226,13 @@ export class PlateReviewComponent {
           this.refreshQuota();
           this.loading.set(false);
           this.status.set(
-            e.status === 429
-              ? retry
-                ? 'No re-estimates left today.'
-                : 'Daily photo limit reached. Try again tomorrow.'
-              : 'Could not estimate this meal. Try again or enter it manually.',
+            e.error?.monthlyBlocked
+              ? 'Monthly photo budget reached. You can still log food manually.'
+              : e.status === 429
+                ? retry
+                  ? 'No re-estimates left today.'
+                  : 'Daily photo limit reached. Try again tomorrow.'
+                : 'Could not estimate this meal. Try again or enter it manually.',
           );
         },
       });

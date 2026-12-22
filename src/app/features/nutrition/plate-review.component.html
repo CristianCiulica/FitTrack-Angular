@@ -162,7 +162,9 @@
       role="status"
       title="Resets at midnight in Bucharest. Failed requests count."
     >
-      @if (remaining() !== null) {
+      @if (monthlyBlocked()) {
+        Monthly photo budget unavailable. You can still log food manually.
+      } @else if (remaining() !== null) {
         <span aria-hidden="true">
           @for (i of [1, 2, 3]; track i) {
             <i [class.available]="i <= remaining()!"></i>

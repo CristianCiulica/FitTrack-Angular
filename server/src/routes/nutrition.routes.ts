@@ -1,3 +1,4 @@
+import { monthKey, monthlySlots, reserveMonth } from '../services/plate-spend';
 import { dailyLimit, estimatePlate, photoInput, photoQuota, reserveAnalysis } from '../services/plate-analysis';
 import { Router } from 'express';
 import { z } from 'zod';
@@ -95,7 +96,13 @@ router.get('/plate', async (req, res, next) => {
   try {
     const limit = dailyLimit();
     res.set('Cache-Control', 'private, no-store');
-    res.json(limit ? await photoQuota(limit, req.user!.uid) : {remaining:0, correctionAvailable:false});
+    const slots = limit ? await monthlySlots() : 0;
+    if (!slots) {
+      res.json({remaining:0, correctionAvailable:false, monthlyBlocked: Boolean(limit)});
+      return;
+    }
+    const quota = await photoQuota(limit, req.user!.uid);
+    res.json({...quota, remaining:Math.min(slots, quota.remaining)});
   } catch (error) { next(error); }
 });
 
@@ -106,14 +113,24 @@ router.post('/plate', rateLimit({
   if (!limit) { res.status(503).json({error:'Photo estimates are off.'}); return; }
   const input = photoInput.safeParse(req.body);
   if (!input.success) { res.status(400).json({error:'Invalid photo, weight or food correction.'}); return; }
+  const now = new Date();
+  const blocked = () => res.status(429).json({error:'Monthly photo budget reached.',monthlyBlocked:true});
   try {
+    if (monthKey(now) !== monthKey(new Date(now.getTime()+60000)) || !await monthlySlots(now)) {
+      blocked();
+      return;
+    }
     if (!await reserveAnalysis(limit, req.user!.uid, Boolean(input.data.correction))) {
       res.status(429).json({error:'Daily photo budget reached.'});
       return;
     }
+    if (!await reserveMonth(now)) {
+      blocked();
+      return;
+    }
   } catch (error) { next(error); return; }
   try {
-    res.json(await estimatePlate(input.data));
+    res.json(await estimatePlate(input.data, fetch, monthKey(now)));
   } catch {
     res.status(502).json({error:'Photo estimate unavailable.'});
   }

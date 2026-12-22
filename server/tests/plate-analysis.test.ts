@@ -1,3 +1,4 @@
+import {capacity,monthKey,monthlySlots,reserveMonth} from '../src/services/plate-spend';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {budgetDay, remainingPhotos, reserveAnalysis, dailyLimit, estimatePlate, photoInput, plateResult} from '../src/services/plate-analysis';
@@ -21,13 +22,14 @@ test('photo input and provider output have bounded fields', async () => {
   const item = {name:'Rice',grams:130,kcal:129,protein:3,carbs:28,fat:1};
   const result = {items:[item],uncertainty:'Portion size is approximate.'};
   assert.equal(plateResult.safeParse({...result,items:[{...item,grams:-10}]}).success,false);
-  const data = await estimatePlate(input,async (_,options) => {
+  const data = await estimatePlate(input,async (url,options) => {
+    if(String(url).endsWith('/input_tokens')) return Response.json({input_tokens:1000});
     const body = JSON.parse(String(options?.body));
     assert.equal(body.store,false);
     return Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(result)}]}]});
-  });
+  },monthKey());
   assert.deepEqual(data,result);
-  await assert.rejects(estimatePlate(input,async () => Response.json({status:'incomplete'})));
+  await assert.rejects(estimatePlate(input,async url => Response.json(String(url).endsWith('/input_tokens')?{input_tokens:300}:{status:'incomplete'}), monthKey()));
 });
 
 test('daily photo quotas reset at Romanian midnight in winter and summer', () => {
@@ -60,7 +62,8 @@ test('short food corrections are bounded before any provider call', async () => 
     assert.equal(photoInput.safeParse({image, correction:invalid}).success,false);
   }
   assert.equal(photoInput.safeParse({image,hint:'unlimited free text'}).success,false);
-  await estimatePlate(input, async (_, options) => {
+  await estimatePlate(input, async (url, options) => {
+    if(String(url).endsWith('/input_tokens')) return Response.json({input_tokens:1000});
     const body = JSON.parse(String(options?.body));
     const content = body.input[0].content;
     assert.ok(content[0].text.includes(correction));
@@ -68,7 +71,7 @@ test('short food corrections are bounded before any provider call', async () => 
     assert.equal(content[1].detail,'low');
     assert.equal(body.max_output_tokens,1000);
     return Response.json({status:'completed',output:[{content:[{type:'output_text',text:'{"items":[],"uncertainty":""}'}]}]});
-  });
+  },monthKey());
 });
 
 test('one correction per account consumes one slot in both budgets', {skip: !process.env.PLATE_TEST_MONGO}, async () => {
@@ -83,4 +86,38 @@ test('one correction per account consumes one slot in both budgets', {skip: !pro
     assert.ok(await reserveAnalysis(4,'a'));
     assert.equal(await remainingPhotos(4,'b'),0);
   } finally {await mongoose.disconnect()}
+});
+
+test('monthly reservations fail closed for unknown opening spend',()=>{
+  assert.equal(capacity('2026-12',''),0);
+  assert.equal(capacity('2026-12','200'),0);
+  assert.equal(capacity('2026-12','75'),750000);
+  assert.equal(capacity('2027-01'),1500000);
+  assert.equal(monthKey(new Date('2027-01-31T23:59:59Z')),'2027-01');
+});
+
+test('rejects unknown, excessive or stale token counts before generation',async()=>{
+  for (const tokens of [null, 0, '5', 4001, -3, 10.1]) {
+    const calls:string[]=[];
+    await assert.rejects(estimatePlate({image:'test'},async url=>{
+      calls.push(String(url));return Response.json({input_tokens:tokens});
+    },monthKey()));
+    assert.deepEqual(calls,['https://api.openai.com/v1/responses/input_tokens']);
+  }
+  await assert.rejects(estimatePlate({image:'test'},async()=>Response.json({input_tokens:10}),'2000-01'));
+});
+
+test('only one concurrent request can spend the final monthly slot', {skip: !process.env.PLATE_TEST_MONGO}, async()=>{
+  const mongoose=(await import('mongoose')).default;
+  await mongoose.connect(process.env.PLATE_TEST_MONGO!,{dbName:'plate_month_test_'+Date.now()});
+  try {
+    const now=new Date('2027-01-15T12:00:00Z');
+    assert.equal(await monthlySlots(now),1000);
+    await mongoose.model('PlateMonthlySpend').create({_id:'2027-01',reserved:1498500});
+    const attempts=await Promise.all(Array.from({length:40},()=>reserveMonth(now)));
+    assert.equal(attempts.filter(Boolean).length,1);
+    assert.equal(await monthlySlots(now),0);
+    assert.equal(await reserveMonth(now),false);
+    assert.equal(await monthlySlots(new Date('2027-02-01T00:00:00Z')),1000);
+  } finally { await mongoose.disconnect(); }
 });
