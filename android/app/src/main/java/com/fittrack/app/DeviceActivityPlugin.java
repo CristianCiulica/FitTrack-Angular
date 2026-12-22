@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.health.connect.*;
 import android.health.connect.datatypes.StepsRecord;
 import android.os.Build;
+import android.view.HapticFeedbackConstants;
 import android.os.OutcomeReceiver;
 import androidx.annotation.RequiresApi;
 import com.getcapacitor.*;
@@ -24,6 +25,22 @@ public class DeviceActivityPlugin extends Plugin {
         JSObject data = new JSObject();
         data.put("page", page);
         notifyListeners("shortcut", data, true);
+    }
+
+    @PluginMethod public void haptic(PluginCall call) {
+        String cue = call.getString("cue", "confirm");
+        getActivity().runOnUiThread(() -> {
+            int feedback = HapticFeedbackConstants.VIRTUAL_KEY;
+            if ("hold".equals(cue) || "restComplete".equals(cue)) {
+                feedback = HapticFeedbackConstants.LONG_PRESS;
+            } else if ("selection".equals(cue) || "calories".equals(cue)) {
+                feedback = HapticFeedbackConstants.KEYBOARD_TAP;
+            } else if (Build.VERSION.SDK_INT >= 30) {
+                feedback = HapticFeedbackConstants.CONFIRM;
+            }
+            getBridge().getWebView().performHapticFeedback(feedback);
+            call.resolve();
+        });
     }
 
     @PluginMethod public void available(PluginCall call) {

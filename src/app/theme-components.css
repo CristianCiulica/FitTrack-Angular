@@ -34,7 +34,7 @@ html[data-theme='dark'] body :is(
   .goal-options strong, .projection-headline, .projection-grid strong,
   .chat-title-info h3, .assistant-question h4, .option-copy strong,
   .result-hero h4, .macro-card strong, .result-section h5,
-  .plan-heading h2, .plan-card h3, .legend-copy strong, .plan-hero h2,
+  .plan-heading h2, .plan-card h3, .plan-hero h2,
   .live-routine h2, .live-exercise-head h1, .review h1, .finish-card h2,
   .weight-input, .live-progress-ring strong, .timer-display, .fv-value
 ) { color: var(--theme-ink) !important; }
@@ -63,7 +63,7 @@ html[data-theme='dark'] body :is(
   .chat-title-info p, .chat-brand, .progress-copy span, .assistant-question p,
   .option-copy small, .result-hero p, .result-kcal-copy small, .macro-card > span,
   .result-section li, .result-section p, .assistant-footer p,
-  .legend-title, .legend-tagline, .plan-hero p, .exercise-preview > span,
+  .plan-hero p, .exercise-preview > span,
   .exercise-preview small, .review p, .up-next strong
 ) { color: var(--theme-muted) !important; }
 
@@ -96,7 +96,7 @@ html[data-theme='dark'] body .legend-dot.target { background: #e5e5ea !important
 
 /* Content cards are opaque enough for comfortable extended reading. */
 html[data-theme='dark'] body :is(
-  .plan-promo, .plan-card, .legend-card, .plan-hero, .live-weight,
+  .plan-promo, .plan-card, .plan-hero, .live-weight,
   .cardio-session-card, .table-card, .mobile-workout-card,
   .settings-card, .projection,
   .empty-cardio-history, .mobile-empty-state,
@@ -219,10 +219,3 @@ html[data-theme='dark'] body :is(.route-empty, .route-key) { color: #c7c7cc !imp
 html[data-theme='dark'] app-dashboard { --dashboard-card-bg: var(--surface-strong); }
 /* Activity values retain the brighter ring palette on dark neutral surfaces. */
 html[data-theme='dark'] app-dashboard .activity-reading { color: var(--ring-color) !important; }
-
-html[data-theme='dark'] body .legends-intro h2 { color: var(--theme-ink) !important; }
-html[data-theme='dark'] body .legends-intro p { color: var(--ink-tertiary) !important; }
-html[data-theme='dark'] body .legends-drawer .ant-drawer-body {
-  background: var(--theme-surface) !important;
-  color: var(--theme-ink);
-}

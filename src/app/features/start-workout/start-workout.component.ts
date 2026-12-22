@@ -107,330 +107,6 @@ const PREDEFINED_ROUTINES: Routine[] = [
   },
 ];
 
-// planuri "oficiale" ale legendelor fitness-ului: colectii de rutine cu
-// identitate proprie, adunate intr-un hub deschis din promo-ul Legends' Plans
-interface OfficialPlan {
-  id: string;
-  name: string;
-  athlete: string;
-  title: string;
-  tagline: string;
-  description: string;
-  tone: string;
-  routines: Routine[];
-}
-
-const OFFICIAL_PLANS: OfficialPlan[] = [
-  {
-    id: 'arnold',
-    name: 'Arnold Official Plan',
-    athlete: 'Arnold Schwarzenegger',
-    title: '7× Mr. Olympia',
-    tagline: 'The classic 6-day Golden Era split — days 1-3, repeated twice.',
-    description:
-      "Train like the 7x Mr. Olympia. Arnold's legendary high-volume 6-day split: chest & back together, a huge shoulders & arms day and a brutal leg day — then repeat days 1-3 for the second half of the week.",
-    tone: 'purple',
-    routines: [
-      {
-        name: 'Chest & Back',
-        category: 'Day 1',
-        exercises: [
-          { name: 'Barbell Bench Press', sets: 5, reps: 8, weight: 80, muscleGroup: 'Chest' },
-          { name: 'Incline Barbell Press', sets: 4, reps: 10, weight: 60, muscleGroup: 'Chest' },
-          { name: 'Weighted Pull-Up', sets: 5, reps: 10, weight: 10, muscleGroup: 'Back' },
-          { name: 'Barbell Bent Over Row', sets: 5, reps: 10, weight: 70, muscleGroup: 'Back' },
-          { name: 'Incline Dumbbell Press', sets: 4, reps: 12, weight: 26, muscleGroup: 'Chest' },
-          { name: 'T-Bar Row', sets: 4, reps: 12, weight: 60, muscleGroup: 'Back' },
-          { name: 'Cable Fly', sets: 3, reps: 15, weight: 20, muscleGroup: 'Chest' },
-          { name: 'Lat Pulldown', sets: 3, reps: 15, weight: 55, muscleGroup: 'Back' },
-          { name: 'Dumbbell Pullover', sets: 3, reps: 15, weight: 22, muscleGroup: 'Chest' },
-        ],
-      },
-      {
-        name: 'Shoulders & Arms',
-        category: 'Day 2',
-        exercises: [
-          { name: 'Standing Barbell Overhead Press', sets: 5, reps: 8, weight: 50, muscleGroup: 'Shoulders' },
-          { name: 'Seated Dumbbell Press', sets: 4, reps: 10, weight: 24, muscleGroup: 'Shoulders' },
-          { name: 'Close Grip Bench Press', sets: 4, reps: 8, weight: 60, muscleGroup: 'Arms' },
-          { name: 'Barbell Curl', sets: 4, reps: 8, weight: 35, muscleGroup: 'Arms' },
-          { name: 'Upright Row', sets: 3, reps: 12, weight: 30, muscleGroup: 'Shoulders' },
-          { name: 'Lateral Raise', sets: 4, reps: 15, weight: 10, muscleGroup: 'Shoulders' },
-          { name: 'Rear Delt Fly', sets: 4, reps: 15, weight: 10, muscleGroup: 'Shoulders' },
-          { name: 'Skull Crushers', sets: 4, reps: 12, weight: 30, muscleGroup: 'Arms' },
-          { name: 'Incline Dumbbell Curl', sets: 4, reps: 12, weight: 12, muscleGroup: 'Arms' },
-          { name: 'Rope Pushdown', sets: 3, reps: 15, weight: 25, muscleGroup: 'Arms' },
-          { name: 'Preacher Curl', sets: 3, reps: 15, weight: 25, muscleGroup: 'Arms' },
-        ],
-      },
-      {
-        name: 'Legs',
-        category: 'Day 3',
-        exercises: [
-          { name: 'Back Squat', sets: 5, reps: 8, weight: 100, muscleGroup: 'Legs' },
-          { name: 'Romanian Deadlift', sets: 4, reps: 10, weight: 80, muscleGroup: 'Legs' },
-          { name: 'Leg Press', sets: 4, reps: 12, weight: 200, muscleGroup: 'Legs' },
-          { name: 'Walking Lunges', sets: 3, reps: 12, weight: 20, muscleGroup: 'Legs' },
-          { name: 'Leg Extension', sets: 4, reps: 15, weight: 50, muscleGroup: 'Legs' },
-          { name: 'Lying Leg Curl', sets: 4, reps: 15, weight: 40, muscleGroup: 'Legs' },
-          { name: 'Standing Calf Raise', sets: 5, reps: 15, weight: 60, muscleGroup: 'Legs' },
-          { name: 'Seated Calf Raise', sets: 4, reps: 20, weight: 40, muscleGroup: 'Legs' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'mentzer',
-    name: 'Mike Mentzer Heavy Duty',
-    athlete: 'Mike Mentzer',
-    title: 'Mr. Universe 1978',
-    tagline: 'High intensity, low volume — every set to absolute failure.',
-    description:
-      "Mentzer's Heavy Duty philosophy: brief, brutally intense workouts with a single working set per exercise taken beyond failure, then days of full recovery. The opposite of volume training — quality over quantity.",
-    tone: 'blue',
-    routines: [
-      {
-        name: 'Workout A',
-        category: 'Heavy Duty',
-        exercises: [
-          { name: 'Incline Barbell Press', sets: 1, reps: 8, weight: 80, muscleGroup: 'Chest' },
-          { name: 'Weighted Dips', sets: 1, reps: 8, weight: 20, muscleGroup: 'Chest' },
-          { name: 'Chest Supported Row', sets: 1, reps: 8, weight: 60, muscleGroup: 'Back' },
-          { name: 'Weighted Pull-Up', sets: 1, reps: 8, weight: 15, muscleGroup: 'Back' },
-          { name: 'Cable Fly', sets: 1, reps: 10, weight: 25, muscleGroup: 'Chest' },
-        ],
-      },
-      {
-        name: 'Workout B',
-        category: 'Heavy Duty',
-        exercises: [
-          { name: 'Back Squat', sets: 1, reps: 8, weight: 120, muscleGroup: 'Legs' },
-          { name: 'Romanian Deadlift', sets: 1, reps: 8, weight: 100, muscleGroup: 'Legs' },
-          { name: 'Leg Extension', sets: 1, reps: 10, weight: 60, muscleGroup: 'Legs' },
-          { name: 'Leg Curl', sets: 1, reps: 10, weight: 50, muscleGroup: 'Legs' },
-          { name: 'Standing Calf Raise', sets: 1, reps: 15, weight: 80, muscleGroup: 'Legs' },
-        ],
-      },
-      {
-        name: 'Workout C',
-        category: 'Heavy Duty',
-        exercises: [
-          { name: 'Standing Overhead Press', sets: 1, reps: 8, weight: 55, muscleGroup: 'Shoulders' },
-          { name: 'Close Grip Bench Press', sets: 1, reps: 8, weight: 70, muscleGroup: 'Arms' },
-          { name: 'Barbell Curl', sets: 1, reps: 8, weight: 40, muscleGroup: 'Arms' },
-          { name: 'Lateral Raise', sets: 1, reps: 12, weight: 12, muscleGroup: 'Shoulders' },
-          { name: 'Rope Pushdown', sets: 1, reps: 10, weight: 30, muscleGroup: 'Arms' },
-          { name: 'Incline Curl', sets: 1, reps: 10, weight: 14, muscleGroup: 'Arms' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'cbum',
-    name: 'Cbum Classic Plan',
-    athlete: 'Chris Bumstead',
-    title: '6× Classic Physique Mr. Olympia',
-    tagline: 'Modern Classic Physique — the full 5-day split from Cbum.',
-    description:
-      "Chris Bumstead's aesthetic-first training: controlled tempo, full range of motion and smart volume across a 5-day split. Built for that timeless Classic Physique look — proportion over pure mass.",
-    tone: 'cyan',
-    routines: [
-      {
-        name: 'Chest',
-        category: 'Day 1',
-        exercises: [
-          { name: 'Incline Smith Press', sets: 4, reps: 8, weight: 100, muscleGroup: 'Chest' },
-          { name: 'Flat Dumbbell Press', sets: 4, reps: 10, weight: 36, muscleGroup: 'Chest' },
-          { name: 'Machine Chest Press', sets: 3, reps: 12, weight: 90, muscleGroup: 'Chest' },
-          { name: 'Pec Deck', sets: 3, reps: 15, weight: 60, muscleGroup: 'Chest' },
-          { name: 'Cable Fly', sets: 3, reps: 15, weight: 22, muscleGroup: 'Chest' },
-        ],
-      },
-      {
-        name: 'Back',
-        category: 'Day 2',
-        exercises: [
-          { name: 'Chest Supported Row', sets: 4, reps: 10, weight: 70, muscleGroup: 'Back' },
-          { name: 'Neutral Grip Pulldown', sets: 4, reps: 10, weight: 65, muscleGroup: 'Back' },
-          { name: 'Machine High Row', sets: 3, reps: 12, weight: 70, muscleGroup: 'Back' },
-          { name: 'Seated Cable Row', sets: 3, reps: 12, weight: 65, muscleGroup: 'Back' },
-          { name: 'Straight Arm Pulldown', sets: 3, reps: 15, weight: 30, muscleGroup: 'Back' },
-        ],
-      },
-      {
-        name: 'Legs',
-        category: 'Day 3',
-        exercises: [
-          { name: 'Hack Squat', sets: 4, reps: 10, weight: 120, muscleGroup: 'Legs' },
-          { name: 'Romanian Deadlift', sets: 4, reps: 10, weight: 100, muscleGroup: 'Legs' },
-          { name: 'Leg Press', sets: 3, reps: 12, weight: 220, muscleGroup: 'Legs' },
-          { name: 'Walking Lunges', sets: 3, reps: 12, weight: 24, muscleGroup: 'Legs' },
-          { name: 'Leg Extension', sets: 3, reps: 15, weight: 55, muscleGroup: 'Legs' },
-          { name: 'Leg Curl', sets: 3, reps: 15, weight: 50, muscleGroup: 'Legs' },
-          { name: 'Standing Calf Raise', sets: 4, reps: 15, weight: 70, muscleGroup: 'Legs' },
-        ],
-      },
-      {
-        name: 'Shoulders',
-        category: 'Day 4',
-        exercises: [
-          { name: 'Smith Shoulder Press', sets: 4, reps: 8, weight: 70, muscleGroup: 'Shoulders' },
-          { name: 'Dumbbell Shoulder Press', sets: 3, reps: 10, weight: 28, muscleGroup: 'Shoulders' },
-          { name: 'Cable Lateral Raise', sets: 4, reps: 15, weight: 8, muscleGroup: 'Shoulders' },
-          { name: 'Rear Delt Fly', sets: 4, reps: 15, weight: 12, muscleGroup: 'Shoulders' },
-          { name: 'Machine Shrug', sets: 3, reps: 12, weight: 80, muscleGroup: 'Shoulders' },
-        ],
-      },
-      {
-        name: 'Arms',
-        category: 'Day 5',
-        exercises: [
-          { name: 'Close Grip Bench Press', sets: 4, reps: 8, weight: 70, muscleGroup: 'Arms' },
-          { name: 'EZ Bar Skull Crusher', sets: 3, reps: 10, weight: 30, muscleGroup: 'Arms' },
-          { name: 'Rope Pushdown', sets: 3, reps: 12, weight: 28, muscleGroup: 'Arms' },
-          { name: 'Barbell Curl', sets: 4, reps: 8, weight: 40, muscleGroup: 'Arms' },
-          { name: 'Incline Dumbbell Curl', sets: 3, reps: 10, weight: 14, muscleGroup: 'Arms' },
-          { name: 'Bayesian Curl', sets: 3, reps: 12, weight: 12, muscleGroup: 'Arms' },
-          { name: 'Hammer Curl', sets: 3, reps: 12, weight: 16, muscleGroup: 'Arms' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'ronnie',
-    name: 'Ronnie Coleman Power Plan',
-    athlete: 'Ronnie Coleman',
-    title: '8× Mr. Olympia',
-    tagline: 'Yeah buddy! 5 days of heavy powerbuilding, lightweight baby!',
-    description:
-      "The King's powerbuilding: squat, deadlift and bench heavy like a powerlifter, then pump like a bodybuilder. Five days of massive compound lifts and serious volume — everybody wants to be a bodybuilder...",
-    tone: 'green',
-    routines: [
-      {
-        name: 'Back',
-        category: 'Day 1',
-        exercises: [
-          { name: 'Deadlift', sets: 5, reps: 5, weight: 180, muscleGroup: 'Back' },
-          { name: 'Barbell Row', sets: 4, reps: 8, weight: 100, muscleGroup: 'Back' },
-          { name: 'T-Bar Row', sets: 4, reps: 10, weight: 80, muscleGroup: 'Back' },
-          { name: 'Wide Grip Pulldown', sets: 4, reps: 10, weight: 70, muscleGroup: 'Back' },
-          { name: 'Seated Cable Row', sets: 3, reps: 12, weight: 65, muscleGroup: 'Back' },
-          { name: 'Straight Arm Pulldown', sets: 3, reps: 15, weight: 30, muscleGroup: 'Back' },
-        ],
-      },
-      {
-        name: 'Chest',
-        category: 'Day 2',
-        exercises: [
-          { name: 'Barbell Bench Press', sets: 5, reps: 5, weight: 140, muscleGroup: 'Chest' },
-          { name: 'Incline Dumbbell Press', sets: 4, reps: 8, weight: 40, muscleGroup: 'Chest' },
-          { name: 'Machine Chest Press', sets: 4, reps: 10, weight: 100, muscleGroup: 'Chest' },
-          { name: 'Weighted Dips', sets: 3, reps: 10, weight: 20, muscleGroup: 'Chest' },
-          { name: 'Pec Deck', sets: 3, reps: 15, weight: 65, muscleGroup: 'Chest' },
-          { name: 'Cable Fly', sets: 3, reps: 15, weight: 25, muscleGroup: 'Chest' },
-        ],
-      },
-      {
-        name: 'Legs',
-        category: 'Day 3',
-        exercises: [
-          { name: 'Back Squat', sets: 5, reps: 5, weight: 180, muscleGroup: 'Legs' },
-          { name: 'Leg Press', sets: 4, reps: 12, weight: 300, muscleGroup: 'Legs' },
-          { name: 'Romanian Deadlift', sets: 4, reps: 8, weight: 120, muscleGroup: 'Legs' },
-          { name: 'Walking Lunges', sets: 3, reps: 12, weight: 24, muscleGroup: 'Legs' },
-          { name: 'Leg Extension', sets: 3, reps: 15, weight: 60, muscleGroup: 'Legs' },
-          { name: 'Leg Curl', sets: 3, reps: 15, weight: 55, muscleGroup: 'Legs' },
-          { name: 'Standing Calf Raise', sets: 5, reps: 15, weight: 80, muscleGroup: 'Legs' },
-        ],
-      },
-      {
-        name: 'Shoulders',
-        category: 'Day 4',
-        exercises: [
-          { name: 'Standing Military Press', sets: 5, reps: 6, weight: 70, muscleGroup: 'Shoulders' },
-          { name: 'Seated Dumbbell Press', sets: 4, reps: 8, weight: 32, muscleGroup: 'Shoulders' },
-          { name: 'Upright Row', sets: 4, reps: 10, weight: 40, muscleGroup: 'Shoulders' },
-          { name: 'Lateral Raise', sets: 4, reps: 15, weight: 14, muscleGroup: 'Shoulders' },
-          { name: 'Rear Delt Fly', sets: 4, reps: 15, weight: 12, muscleGroup: 'Shoulders' },
-          { name: 'Barbell Shrug', sets: 5, reps: 12, weight: 120, muscleGroup: 'Shoulders' },
-        ],
-      },
-      {
-        name: 'Arms',
-        category: 'Day 5',
-        exercises: [
-          { name: 'Close Grip Bench Press', sets: 4, reps: 8, weight: 80, muscleGroup: 'Arms' },
-          { name: 'EZ Bar Skull Crusher', sets: 4, reps: 10, weight: 35, muscleGroup: 'Arms' },
-          { name: 'Rope Pushdown', sets: 3, reps: 15, weight: 30, muscleGroup: 'Arms' },
-          { name: 'Barbell Curl', sets: 4, reps: 8, weight: 45, muscleGroup: 'Arms' },
-          { name: 'Incline Dumbbell Curl', sets: 4, reps: 10, weight: 16, muscleGroup: 'Arms' },
-          { name: 'Hammer Curl', sets: 3, reps: 12, weight: 20, muscleGroup: 'Arms' },
-          { name: 'Preacher Curl', sets: 3, reps: 15, weight: 30, muscleGroup: 'Arms' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'dorian',
-    name: 'Dorian Yates Blood & Guts',
-    athlete: 'Dorian Yates',
-    title: '6× Mr. Olympia',
-    tagline: 'Two all-out working sets. Nothing left in the tank.',
-    description:
-      "The Shadow's Blood & Guts training: warm up, then a couple of working sets per exercise past failure — forced reps, drop sets, total war. Four short, savage days that changed bodybuilding forever.",
-    tone: 'pink',
-    routines: [
-      {
-        name: 'Back',
-        category: 'Day 1',
-        exercises: [
-          { name: 'Rack Pull', sets: 2, reps: 8, weight: 180, muscleGroup: 'Back' },
-          { name: 'Barbell Row', sets: 2, reps: 10, weight: 100, muscleGroup: 'Back' },
-          { name: 'Hammer Strength Row', sets: 2, reps: 10, weight: 80, muscleGroup: 'Back' },
-          { name: 'Wide Grip Pulldown', sets: 2, reps: 12, weight: 70, muscleGroup: 'Back' },
-          { name: 'Machine Pullover', sets: 2, reps: 12, weight: 60, muscleGroup: 'Back' },
-        ],
-      },
-      {
-        name: 'Chest',
-        category: 'Day 2',
-        exercises: [
-          { name: 'Incline Smith Press', sets: 2, reps: 8, weight: 100, muscleGroup: 'Chest' },
-          { name: 'Hammer Strength Chest Press', sets: 2, reps: 10, weight: 90, muscleGroup: 'Chest' },
-          { name: 'Incline Dumbbell Press', sets: 2, reps: 10, weight: 34, muscleGroup: 'Chest' },
-          { name: 'Pec Deck', sets: 2, reps: 12, weight: 60, muscleGroup: 'Chest' },
-          { name: 'Cable Fly', sets: 2, reps: 15, weight: 25, muscleGroup: 'Chest' },
-        ],
-      },
-      {
-        name: 'Legs',
-        category: 'Day 3',
-        exercises: [
-          { name: 'Hack Squat', sets: 2, reps: 10, weight: 140, muscleGroup: 'Legs' },
-          { name: 'Leg Press', sets: 2, reps: 12, weight: 250, muscleGroup: 'Legs' },
-          { name: 'Romanian Deadlift', sets: 2, reps: 10, weight: 110, muscleGroup: 'Legs' },
-          { name: 'Leg Curl', sets: 2, reps: 12, weight: 55, muscleGroup: 'Legs' },
-          { name: 'Leg Extension', sets: 2, reps: 15, weight: 65, muscleGroup: 'Legs' },
-          { name: 'Standing Calf Raise', sets: 3, reps: 15, weight: 90, muscleGroup: 'Legs' },
-        ],
-      },
-      {
-        name: 'Shoulders & Arms',
-        category: 'Day 4',
-        exercises: [
-          { name: 'Smith Shoulder Press', sets: 2, reps: 8, weight: 80, muscleGroup: 'Shoulders' },
-          { name: 'Dumbbell Lateral Raise', sets: 2, reps: 12, weight: 14, muscleGroup: 'Shoulders' },
-          { name: 'Rear Delt Machine', sets: 2, reps: 12, weight: 50, muscleGroup: 'Shoulders' },
-          { name: 'Close Grip Bench Press', sets: 2, reps: 8, weight: 80, muscleGroup: 'Arms' },
-          { name: 'EZ Bar Curl', sets: 2, reps: 8, weight: 40, muscleGroup: 'Arms' },
-          { name: 'Rope Pushdown', sets: 2, reps: 12, weight: 30, muscleGroup: 'Arms' },
-          { name: 'Preacher Curl', sets: 2, reps: 12, weight: 30, muscleGroup: 'Arms' },
-        ],
-      },
-    ],
-  },
-];
-
 import { NzModalModule } from 'ng-zorro-antd/modal';
 
 @Component({
@@ -454,7 +130,7 @@ import { NzModalModule } from 'ng-zorro-antd/modal';
     WorkoutModalComponent,
   ],
   templateUrl: './start-workout.component.html',
-  styleUrls: ['./start-workout.component.scss', './workout-live-layout.scss', './gym-plan.scss', './create-workout-action.scss', './treadmill-session.scss', './legends-collection.scss', './load-comparison.scss']
+  styleUrls: ['./start-workout.component.scss', './workout-live-layout.scss', './gym-plan.scss', './create-workout-action.scss', './treadmill-session.scss', './load-comparison.scss']
 })
 export class StartWorkoutComponent implements OnInit, OnDestroy {
   targetDate = signal<string>(localDateKey());
@@ -462,7 +138,6 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
   state = signal<'setup' | 'active' | 'rest' | 'review' | 'finished'>('setup');
 
   routines = PREDEFINED_ROUTINES;
-  officialPlans = OFFICIAL_PLANS;
   readonly gymRoutines = PREDEFINED_ROUTINES;
   readonly gymTotalSets = this.gymRoutines.reduce((total, routine) => total + routine.exercises.reduce((sets, exercise) => sets + exercise.sets, 0), 0);
   gymPlanOpen = signal(false);
@@ -477,16 +152,6 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
   deletingIds = signal<Set<string>>(new Set());
   completedSets = signal(0);
   saving = signal(false);
-  // hub-ul Legends' Plans: drawer-ul + planul selectat in el (null = lista de staruri)
-  legendsOpen = signal(false);
-  activePlan = signal<OfficialPlan | null>(null);
-  readonly legendExpanded = signal(false);
-  readonly legendRoutineIndex = signal(0);
-  readonly legendRoutine = computed(() => {
-    const routine = this.activePlan()?.routines[this.legendRoutineIndex()];
-    return routine ? {...routine, exercises: orderRoutineExercises(routine.exercises)} : null;
-  });
-
   currentRoutine = signal<Routine>({ name: 'Custom Workout', exercises: [] });
 
   currentExerciseIndex = signal(0);
@@ -885,7 +550,6 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
       await firstValueFrom(this.workoutService.deleteRoutine(id));
       if (this.componentDestroyed) return true;
       this.personalRoutines.update(routines => routines.filter(routine => routine.id !== id));
-      this.message.success('Session removed from your library.');
       if (this.selectedRoutineKey() === 'personal-' + id) {
         this.selectRoutine(this.routines[0], 'predefined-0');
       }
@@ -926,40 +590,6 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
 
   routineSets(routine: Routine): number {
     return routine.exercises.reduce((total, exercise) => total + exercise.sets, 0);
-  }
-
-  openLegends() {
-    this.activePlan.set(null);
-    this.legendsOpen.set(true);
-  }
-
-  openPlan(plan: OfficialPlan) {
-    this.legendExpanded.set(false);
-    this.legendRoutineIndex.set(0);
-    this.activePlan.set(plan);
-  }
-
-  backToLegends() {
-    this.activePlan.set(null);
-  }
-
-  closePlan() {
-    this.legendsOpen.set(false);
-    this.activePlan.set(null);
-  }
-
-  athleteInitials(name: string): string {
-    const parts = name.trim().split(/\s+/);
-    return parts.length === 1
-      ? parts[0].charAt(0).toUpperCase()
-      : (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
-  }
-
-  // porneste direct o rutina dintr-un plan oficial (inchide drawer-ul intai)
-  startFromPlan(routine: Routine, planId: string, index: number) {
-    this.selectRoutine(routine, `plan-${planId}-${index}`);
-    this.closePlan();
-    this.restPicker.open();
   }
 
   private launchedPlanRoutine: string | null = null;

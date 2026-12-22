@@ -1,3 +1,4 @@
+import { vibrate } from '../../core/utils/haptics';
 import {SwipeAction,fly} from '../../shared/motion';
 import { HandoffDirective } from '../../shared/handoff.directive';
 import { PlateReviewComponent, PlateRow } from './plate-review.component';
@@ -782,6 +783,9 @@ export class NutritionComponent {
     if (await this.write(rows)) {
       this.close();
       this.ringMacros.set(false);
+      if (this.alive && entry.date === this.date() && this.totals().values.kcal > previous) {
+        vibrate('calories');
+      }
       this.animateEntry(entry, previous, mealBefore);
       requestAnimationFrame(()=>{if(this.alive)fly(this.dailySummary()?.nativeElement.querySelector(".calorie-ring")??null,"+",origin?.width?origin:undefined)});
     }

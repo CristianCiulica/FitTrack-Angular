@@ -46,28 +46,7 @@ button:disabled { cursor: default; opacity: .45; }
 .empty-personal-routines strong { font-size: 14px; font-weight: 600; letter-spacing: -.02em; }
 .empty-personal-routines > span > span { font-size: 12px; color: var(--muted); }
 .empty-personal-routines > [nz-icon]:last-child { color: var(--muted); }
-/* The collection uses photography and quiet surfaces. */
 .plan-drawer { max-width: 1000px; margin: 0 auto; padding: 30px 24px 60px; }
-.legends-intro { max-width: 550px; margin: 8px auto 32px; text-align: center; }
-.legends-intro h2 { font-size: 34px; font-weight: 650; letter-spacing: -.045em; margin: 12px 0; }
-.legends-intro p { color: var(--muted); font-size: 14px; line-height: 1.6; }
-.plan-hero-badge { color: var(--muted); font-size: .6875rem; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
-.legends-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
-.legend-card { position: relative; display: flex; min-height: 235px; border: 1px solid #e7e7e9; border-radius: 24px; background: white; padding: 24px; text-align: left; overflow: hidden; }
-.legend-copy { display: flex; position: relative; z-index: 1; flex-direction: column; align-items: flex-start; width: 63%; }
-.legend-copy strong { max-width: 190px; font-size: 24px; font-weight: 640; line-height: 1.1; letter-spacing: -.04em; }
-.legend-title { color: #77777e; font-size: .6875rem; margin-top: 9px; }
-.legend-tagline { font-size: 12px; color: #626269; line-height: 1.5; margin-top: 18px; padding-right: 8px; }
-.legend-count { color: var(--blue); font-size: 11px; margin-top: auto; padding-top: 18px; }
-.legend-photo { position: absolute; inset: 0 0 0 auto; height: 100%; width: 36%; object-fit: cover; object-position: top center; }
-.legend-chevron::after { content: '›'; margin-left: 4px; }
-.legends-back { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; padding: 9px 0; border: 0; color: var(--blue); background: none; }
-.plan-hero { display: flex; position: relative; align-items: center; overflow: hidden; min-height: 300px; padding: 32px; background: white; border-radius: 24px; margin-bottom: 24px; }
-.plan-hero-copy { max-width: 65%; position: relative; z-index: 1; }
-.plan-hero h2 { font-size: 34px; font-weight: 650; line-height: 1.1; letter-spacing: -.04em; margin: 12px 0; }
-.plan-hero p { color: #626269; font-size: 13px; line-height: 1.6; }
-.plan-hero-meta { color: var(--blue); font-size: 11px; }
-.plan-hero-photo { position: absolute; right: 0; top: 0; height: 100%; width: 30%; object-fit: cover; object-position: top center; }
 .drawer-plan-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .duration-badge { color: var(--muted); font-size: 11px; margin-bottom: 14px; }
 .duration-badge strong { color: var(--ink); font-size: 24px; margin-right: 4px; font-weight: 600; }
@@ -122,7 +101,7 @@ button:disabled { cursor: default; opacity: .45; }
   .workout-intro { display: flex; flex-direction: column; align-items: stretch; gap: 26px; margin: 8px 0 32px; }.workout-intro h1 { font-size: 42px; }.workout-intro p { font-size: 12px; }.plan-promo { padding: 19px; border-radius: 22px; }.promo-copy strong { font-size: 21px; }.promo-symbol { font-size: 27px; }
   .plan-heading h2 { font-size: 24px; }.plan-heading { gap: 8px; }.text-action { font-size: 11px; }.plan-list { grid-template-columns: 1fr; gap: 14px; }.plan-card { padding: 21px; }.plan-card h3 { font-size: 22px; }.card-topline { margin-bottom: 17px; }.routine-facts { font-size: 12px; }.exercise-preview > span { font-size: 12px; }.plan-start { min-height: 44px; font-size: 13px; }
   .empty-personal-routines { padding: 18px; gap: 12px; }.empty-personal-routines strong { font-size: 13px; }.empty-personal-routines > span > span { font-size: 11px; line-height: 1.5; }.section-eyebrow { font-size: .6875rem; }
-  .legends-list, .drawer-plan-list { grid-template-columns: 1fr; }.legend-card { min-height: 240px; }.plan-drawer { padding: 22px 16px 40px; }.plan-hero { padding: 24px; }.plan-hero-copy { max-width: 66%; }.plan-hero h2 { font-size: 25px; }.plan-hero p { font-size: 11px; }.plan-hero-photo { width: 28%; }
+  .drawer-plan-list { grid-template-columns: 1fr; }.plan-drawer { padding: 22px 16px 40px; }.plan-hero { padding: 24px; }.plan-hero-copy { max-width: 66%; }.plan-hero h2 { font-size: 25px; }.plan-hero p { font-size: 11px; }.plan-hero-photo { width: 28%; }
   .workout-live { padding: max(18px, env(safe-area-inset-top)) 18px max(14px, env(safe-area-inset-bottom)); }.live-routine h2 { font-size: 13px; }.live-eyebrow { font-size: .6875rem; }.live-progress-ring strong { font-size: 22px; }.live-body { padding: 20px 0; }.live-weight { padding: 23px 15px; border-radius: 24px; }.live-adjust-stack { gap: 18px; }.weight-stepper { gap: 2px; }.stepper-btn { width: 32px; height: 32px; font-size: 21px; }.weight-input { font-size: 32px; }.live-stats { margin-bottom: 22px; }.set-navigation > span { order: 3; width: 100%; text-align: center; }.set-navigation { gap: 0 12px; padding-bottom: 14px; }.set-navigation button { font-size: 12px; }.finish-card { padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

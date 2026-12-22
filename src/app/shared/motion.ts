@@ -1,3 +1,4 @@
+import { vibrate } from '../core/utils/haptics';
 import {
   Directive,
   ElementRef,
@@ -204,7 +205,7 @@ export class TrendMotion {
     if (this.dragDate !== p.date) {
       this.dragDate = p.date;
       this.inspectPoint.emit(p.date);
-      if (motion() && navigator.userActivation?.isActive) navigator.vibrate?.(6);
+      if (motion() && navigator.userActivation?.isActive) vibrate('selection');
     }
   }
 }

@@ -49,11 +49,15 @@ async function fixture() {
 }
 afterEach(() => {
   TestBed.resetTestingModule();
+  Reflect.deleteProperty(navigator, 'vibrate');
   vi.restoreAllMocks();
   eraseAccountStorage(uid);
 });
 it('restores a queued portion exactly once after reconnecting', async () => {
+  const vibrate = vi.fn();
+  Object.defineProperty(navigator, 'vibrate', {value: vibrate, configurable: true});
   const { diary, api } = await fixture();
+  expect(vibrate).toHaveBeenCalledExactlyOnceWith(24);
   const entry = diary.pending()[0];
   window.dispatchEvent(new Event('online'));
   await vi.waitFor(() => expect(diary.loaded()).toBe(true));
@@ -62,6 +66,16 @@ it('restores a queued portion exactly once after reconnecting', async () => {
   expect(diary.offline()).toBe(false);
   await diary.load(diary.today);
   expect(api.put).toHaveBeenCalledOnce();
+  expect(vibrate).toHaveBeenCalledTimes(1);
+});
+
+it('does not vibrate for an entry that adds no calories', async () => {
+  const { diary } = await fixture();
+  const vibrate = vi.fn();
+  Object.defineProperty(navigator, 'vibrate', {value: vibrate, configurable: true});
+  diary.chooseFood({...food,name:'Water',values:{...food.values,kcal:0}}, 100, true);
+  await diary.saveEntry();
+  expect(vibrate).not.toHaveBeenCalled();
 });
 it('keeps new entries on a failed sync and never uploads to a different account', async () => {
   const { diary, api, auth } = await fixture();

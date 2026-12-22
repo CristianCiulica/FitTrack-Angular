@@ -758,38 +758,6 @@ svg {
   color: #df5050;
 }
 
-.collection-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 24px;
-}
-.legends-collection-card {
-  grid-column: span 2;
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  min-width: 0;
-  min-height: 172px;
-  overflow: hidden;
-  padding: 26px;
-  text-align: left;
-  border: 1px solid var(--library-border);
-  border-radius: 23px;
-  background: var(--library-card);
-  backdrop-filter: var(--library-blur);
-  -webkit-backdrop-filter: var(--library-blur);
-  box-shadow: var(--library-shadow);
-  color: var(--ink);
-  transition:
-    border-color 180ms,
-    transform 180ms;
-  &:hover {
-    border-color: color-mix(in srgb, var(--accent) 45%, var(--hairline));
-    transform: translateY(-2px);
-  }
-}
 .create-workout-card {
   display: flex;
   align-items: center;
@@ -844,102 +812,9 @@ svg {
   line-height: 1;
   box-shadow: none;
 }
-.collection-copy {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  min-width: 0;
-  strong {
-    display: block;
-    margin: 8px 0 10px;
-    font-size: clamp(23px, 2.6vw, 31px);
-    font-weight: 700;
-    line-height: 1.08;
-    letter-spacing: -0.045em;
-  }
-  > span:last-child {
-    font-size: .6875rem;
-    color: var(--ink-secondary);
-  }
-}
-.collection-portraits {
-  display: flex;
-  align-self: stretch;
-  align-items: center;
-  padding-left: 12px;
-  img {
-    width: 64px;
-    height: 98px;
-    margin-left: -12px;
-    border: 3px solid var(--library-card);
-    border-radius: 12px;
-    object-fit: cover;
-    object-position: center 20%;
-    filter: grayscale(1);
-    transform: rotate(-7deg);
-    &:nth-child(2) {
-      transform: translateY(-4px);
-    }
-    &:nth-child(3) {
-      transform: rotate(7deg);
-    }
-  }
-}
-.collection-arrow {
-  align-self: end;
-  color: var(--accent);
-  font-size: 24px;
-}
 @media (max-width: 1100px) {
-  .collection-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .create-workout-card {
     grid-column: span 2;
-  }
-}
-@media (max-width: 600px) {
-  .collection-grid {
-    gap: 10px;
-    margin-top: 16px;
-  }
-  .legends-collection-card {
-    padding: 20px 17px;
-    min-height: 154px;
-    border-radius: 17px;
-    gap: 10px;
-  }
-  .collection-copy {
-    .library-eyebrow {
-      font-size: 7px;
-      letter-spacing: 0.08em;
-    }
-    strong {
-      font-size: 26px;
-    }
-    > span:last-child {
-      display: block;
-      max-width: 130px;
-      font-size: .6875rem;
-    }
-  }
-  .collection-portraits img {
-    width: 42px;
-    height: 78px;
-    margin-left: -16px;
-    border-width: 2px;
-    border-radius: 9px;
-  }
-  .collection-arrow {
-    position: absolute;
-    right: 16px;
-    bottom: 12px;
-    font-size: 20px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .legends-collection-card {
-    transition: none;
   }
 }
 
@@ -989,11 +864,6 @@ svg {
 .session-facts { flex-direction: column; gap: 2px; margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--ink-secondary); }
 .library-section-heading.compact { margin: 24px 0 12px; align-items: center; }
 .library-section-heading.compact h2 { font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-tertiary); }
-.collection-grid { margin-top: 0; }
-.collection-stack { display: flex; flex: 0 0 auto; align-items: center; padding: 6px 2px; }
-.collection-stack .legend-art { width: clamp(22px, 6.5vw, 44px); aspect-ratio: 1; padding: 1px; border: 1px solid var(--hairline); border-radius: 6px; }
-.collection-stack .legend-art + .legend-art { margin-left: -3px; }
-.collection-stack .legend-art:nth-child(even) { transform: translateY(-4px); }
 
 @media (max-width: 600px) {
   .session-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -1001,9 +871,6 @@ svg {
   .library-toolbar + .library-section-heading { margin-bottom: 12px; }
   .library-tabs { padding: 4px; gap: 0; border-radius: 28px; }
   .library-tabs button { height: 42px; padding: 0 3px; font-size: 13px; border-radius: 24px; }
-  .legends-collection-card { min-height: 148px; padding: 20px; border-radius: 24px; }
-  .collection-copy strong { font-size: 22px; }
-  .collection-copy .library-eyebrow { font-size: 11px; }
 }
 
 .library-group {
@@ -1055,7 +922,7 @@ svg {
 .library-row-open strong { font-size: 17px; }
 .plan-row .session-mark { align-self: flex-start; margin-top: 12px; }
 .plan-row .library-trash { top: 10px; }
-.preset-row, .legends-row {
+.preset-row {
   width: 100%;
   border: 0;
   background: transparent;
@@ -1063,13 +930,6 @@ svg {
   text-align: start;
 }
 .preset-row { padding: 0; }
-.legends-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 0;
-  strong { flex: 1; min-width: 0; }
-}
 .create-workout-card {
   width: 100%;
   min-height: 64px;
@@ -1080,5 +940,3 @@ svg {
   justify-content: flex-end;
 }
 .create-card-copy > .library-eyebrow { display: none; }
-
-.library-section-heading.collections-spaced { margin-top: 40px; }

@@ -256,8 +256,23 @@ final class FitTrackDevice: CAPPlugin, CAPBridgedPlugin {
     let jsName = "FitTrackDevice"
     let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "available", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "readToday", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "readToday", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise)
     ]
+    @objc func haptic(_ call: CAPPluginCall) {
+        let cue = call.getString("cue")
+        DispatchQueue.main.async {
+            switch cue {
+            case "selection": UISelectionFeedbackGenerator().selectionChanged()
+            case "restComplete": UINotificationFeedbackGenerator().notificationOccurred(.success)
+            case "hold": UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+            case "calories": UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            default: UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            }
+            call.resolve()
+        }
+    }
+
     private static weak var current: FitTrackDevice?
     private static var pending: String?
     private lazy var store = HKHealthStore()

@@ -70,6 +70,16 @@
   </div>
 </div>
 @if (tab() === 'mine') {
+  @if (!filteredSaved().length && !activeSummary() && !previousBlocks().length) {
+    <div class="library-empty">
+      @if (query().trim()) {
+        <p>No matching plans.</p>
+      } @else {
+        <h3>No saved plans yet</h3>
+        <p>Use Training Assistant on Home to create your first plan.</p>
+      }
+    </div>
+  }
   @if (filteredSaved().length) {
     <div class="library-section-heading"><h2>Your plans</h2></div>
     <div class="library-group" data-skeleton="block">
@@ -136,21 +146,6 @@
       }
     </details>
   }
-  <div class="library-section-heading" [class.collections-spaced]="filteredSaved().length > 0"><h2>Collections</h2></div>
-  <div class="library-group" data-skeleton="block">
-    <button type="button" class="legends-row" (click)="openLegends.emit()">
-      <span class="session-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5"/></svg>
-      </span>
-      <strong>Legends collection</strong>
-      <span class="collection-stack" aria-hidden="true">
-        @for (athlete of ['arnold', 'mentzer', 'cbum', 'ronnie', 'dorian']; track athlete) {
-          <img class="legend-art" [src]="'legends/' + athlete + '.webp'" alt="" />
-        }
-      </span>
-      <span aria-hidden="true">→</span>
-    </button>
-  </div>
 } @else {
   <div class="library-section-heading"><h2>Single sessions</h2></div>
   <div class="library-group" data-skeleton="block">

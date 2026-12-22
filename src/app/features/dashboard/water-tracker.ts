@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { AuthService } from '../../core/services/auth.service';
-import { fly } from '../../shared/motion';
+import { motion } from '../../shared/motion';
 
 @Component({
   selector: 'ft-water',
@@ -47,8 +47,21 @@ import { fly } from '../../shared/motion';
       </form>
     </dialog>
     <div class="water-gauge" #gauge aria-hidden="true">
-      <div [hidden]="!ml()" [style.height.%]="level()"><i></i><i></i><i></i></div>
+      <div [style.height.%]="level()" [style.visibility]="ml() ? 'visible' : 'hidden'">
+        <i></i><i></i><i></i>
+      </div>
     </div>
+    <svg class="water-drop" aria-hidden="true" viewBox="0 0 30 38">
+      <path d="M15 1C13 8 2 17 2 23a13 13 0 0 0 26 0C28 17 17 8 15 1Z" fill="#249bfc" />
+      <path d="M15 6C11 14 5 18 5 23a10 10 0 0 0 20 0C25 18 19 13 15 6" fill="#50cfff" />
+      <path
+        d="M9 20Q6 26 12 29"
+        fill="none"
+        stroke="#fff"
+        stroke-width="2.6"
+        stroke-linecap="round"
+      />
+    </svg>
     <div class="water-value">
       <button
         class="edit"
@@ -95,6 +108,26 @@ import { fly } from '../../shared/motion';
       +{{ portion() }} ml
     </button>`,
   styles: `
+    :host {
+      position: relative;
+      overflow: visible;
+    }
+    .water-drop {
+      position: absolute;
+      width: 25px;
+      height: 32px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 3;
+      filter: drop-shadow(0 3px 4px #007aff38);
+    }
+    .water-gauge {
+      isolation: isolate;
+    }
+
+    .water-gauge div::before {
+      max-height: 100%;
+    }
     .water-value {
       min-width: 100px;
       overflow-wrap: anywhere;
@@ -249,8 +282,64 @@ export class WaterTracker {
       this.revision.update((v) => v + 1);
     }
   }
+  private animations: Animation[] = [];
+
   change(delta: number, event: Event, gauge?: HTMLElement) {
-    if (this.save(Math.max(0, this.ml() + delta)) && gauge)
-      fly(gauge, '◆', (event.currentTarget as HTMLElement).getBoundingClientRect());
+    const liquid = gauge?.querySelector('div');
+    const before = liquid?.getBoundingClientRect().height ?? 0;
+    if (!this.save(Math.max(0, this.ml() + delta))) return;
+    this.cancelDrop();
+    if (!gauge || !liquid || !motion() || delta <= 0) return;
+    const drop = gauge.parentElement?.querySelector<SVGElement>('.water-drop');
+    if (!drop || !(event.currentTarget instanceof HTMLElement)) return;
+    const from = event.currentTarget.getBoundingClientRect();
+    const to = gauge.getBoundingClientRect();
+    const dx = from.left + from.width / 2 - to.left - to.width / 2;
+    const dy = from.top + from.height / 2 - to.top;
+    const impact = Math.max(0, to.height - before - 12);
+    drop.style.left = gauge.offsetLeft + to.width / 2 - 12.5 + 'px';
+    drop.style.top = gauge.offsetTop - 16 + 'px';
+    const end = (to.height * this.level()) / 100;
+    const splash = gauge.animate(
+      [
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.09,.92)' },
+        { transform: 'scale(.97,1.05)' },
+        { transform: 'scale(1)' },
+      ],
+      { delay: 395, duration: 320, easing: 'ease-out' },
+    );
+    this.animations = [
+      drop.animate(
+        [
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.25)', opacity: 0 },
+          { opacity: 1, offset: 0.12 },
+          {
+            transform: 'translate(' + dx * 0.45 + 'px,-40px) rotate(24deg)',
+            opacity: 1,
+            offset: 0.45,
+          },
+          { transform: 'translate(0,-16px) scale(.92,1.12)', opacity: 1, offset: 0.75 },
+          { transform: 'translate(0,' + impact + 'px) scale(.9,1.12)', opacity: 1, offset: 0.9 },
+          { transform: 'translate(0,' + impact + 'px) scale(1.35,.2)', opacity: 0 },
+        ],
+        { duration: 460, easing: 'ease-in-out' },
+      ),
+      liquid.animate(
+        [
+          { height: before + 'px', opacity: before ? 1 : 0 },
+          { height: end + 'px', opacity: 1 },
+        ],
+        { delay: 400, duration: 520, fill: 'backwards', easing: 'cubic-bezier(.17,.8,.3,1.2)' },
+      ),
+      splash,
+    ];
+  }
+  private cancelDrop() {
+    this.animations.forEach((animation) => animation.cancel());
+    this.animations = [];
+  }
+  ngOnDestroy() {
+    this.cancelDrop();
   }
 }

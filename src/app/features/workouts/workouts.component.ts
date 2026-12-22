@@ -331,7 +331,6 @@ export class WorkoutsComponent implements OnInit {
       nzOnOk: () => {
         this.workoutService.deleteWorkout(id).subscribe({
           next: () => {
-            this.message.success('Workout deleted!');
             this.refreshWorkouts();
           },
           error: () => this.message.error('Delete failed.')
@@ -344,14 +343,13 @@ export class WorkoutsComponent implements OnInit {
     if (!id) return;
     if (id.startsWith('indoor:')) {
       this.workoutService.deleteWorkout(id.slice(7)).subscribe({
-        next: () => { this.message.success('Treadmill session deleted.'); this.refreshWorkouts(); },
+        next: () => { this.refreshWorkouts(); },
         error: () => this.message.error('Delete failed.'),
       });
       return;
     }
     this.runningSessionService.deleteSession(id).subscribe({
       next: () => {
-        this.message.success('Running session deleted!');
         this.runningSessionService.getSessions().pipe(takeUntilDestroyed(this.destroy)).subscribe();
       },
       error: () => this.message.error('Delete failed.')

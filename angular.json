@@ -22,8 +22,7 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public",
-                "ignore": ["legends/*.jpg"]
+                "input": "public"
               }
             ],
             "styles": ["src/styles.css"]

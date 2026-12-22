@@ -1061,17 +1061,6 @@ html[data-renderer='lightweight'] .liquid-panel::before {
   -webkit-backdrop-filter: none;
 }
 
-:root {
-  --legend-backdrop: #142841;
-}
-
-img.legend-art {
-  display: block;
-  background: var(--legend-backdrop);
-  object-fit: contain;
-  object-position: center bottom;
-}
-
 html[data-theme='dark'][data-renderer='lightweight'] .ft-blur-tabs {
   background: rgb(24 24 24 / .96);
 }

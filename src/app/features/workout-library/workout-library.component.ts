@@ -57,7 +57,6 @@ export class WorkoutLibraryComponent {
   @Output() startRoutine = new EventEmitter<{ routine: WorkoutRoutine; key: string }>();
   @Output() createWorkout = new EventEmitter<void>();
   @Output() deleteRoutine = new EventEmitter<string>();
-  @Output() openLegends = new EventEmitter<void>();
   @ViewChild('detailDialog') private dialog!: ElementRef<HTMLDialogElement>;
   @ViewChild('detailBody') private detailBody!: ElementRef<HTMLElement>;
   private readonly workouts = inject(WorkoutService);
@@ -279,7 +278,6 @@ export class WorkoutLibraryComponent {
             if (!record.id) throw new Error('Missing routine ID');
             await firstValueFrom(this.workouts.deleteWorkout(record.id));
           }
-          this.message.success('Plan removed from your library.');
           return true;
         } catch {
           this.message.error('Could not finish deleting the plan. Please try again.');
