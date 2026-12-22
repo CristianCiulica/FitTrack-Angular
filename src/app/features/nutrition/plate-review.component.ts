@@ -89,6 +89,19 @@ export class PlateReviewComponent {
   readonly keys = nutrientKeys;
   readonly macros = ['protein', 'carbs', 'fat'] as const;
   readonly remaining = signal<number | null>(null);
+  readonly analyzed = signal(false);
+  readonly correcting = signal(false);
+  readonly correction = signal('');
+  readonly correctionAvailable = signal(false);
+  readonly corrected = signal(false);
+  readonly label = computed(() => this.correction().trim().replace(/ +/g, ' '));
+  readonly words = computed(() => (this.label() ? this.label().split(/[ '-]/).length : 0));
+  readonly validCorrection = computed(
+    () =>
+      this.correction().length <= 40 &&
+      /^[\p{L}\p{M}\p{N}]+(?:[ '-][\p{L}\p{M}\p{N}]+){0,4}$/u.test(this.label()) &&
+      /\p{L}/u.test(this.label()),
+  );
   private quotaVersion = 0;
   ngOnInit() {
     this.refreshQuota();
@@ -99,12 +112,15 @@ export class PlateReviewComponent {
     if (document.hidden) return;
     const version = ++this.quotaVersion;
     this.api
-      .getOnce<{ remaining: number }>('/nutrition/plate', { timeout: 8000 })
+      .getOnce<{ remaining: number; correctionAvailable?: boolean }>('/nutrition/plate', {
+        timeout: 8000,
+      })
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe({
-        next: ({ remaining }) => {
-          if (version === this.quotaVersion)
-            this.remaining.set(Number.isInteger(remaining) ? remaining : null);
+        next: ({ remaining, correctionAvailable }) => {
+          if (version !== this.quotaVersion) return;
+          this.remaining.set(Number.isInteger(remaining) ? remaining : null);
+          this.correctionAvailable.set(correctionAvailable === true && remaining > 0);
         },
         error: () => {
           if (version === this.quotaVersion) this.remaining.set(null);
@@ -141,6 +157,10 @@ export class PlateReviewComponent {
   async choose(file?: File) {
     if (!file || this.loading() || this.saving()) return;
     if (this.image()) this.weight.set('');
+    this.analyzed.set(false);
+    this.correcting.set(false);
+    this.corrected.set(false);
+    this.correction.set('');
     this.image.set('');
     this.status.set('');
     this.items.set([]);
@@ -153,34 +173,48 @@ export class PlateReviewComponent {
       this.loading.set(false);
     }
   }
-  analyze() {
+  analyze(retry = false) {
     if (
       this.remaining() === 0 ||
       !this.image() ||
       this.loading() ||
       this.saving() ||
-      this.grams() < 0 ||
-      this.items().length
+      this.grams() < 0
     )
       return;
+    if (retry) {
+      if (
+        !this.analyzed() ||
+        !this.correctionAvailable() ||
+        !this.validCorrection() ||
+        this.corrected()
+      )
+        return;
+    } else if (this.analyzed() || this.items().length) return;
     this.loading.set(true);
     this.status.set('');
     this.api
       .post<Estimate>('/nutrition/plate', {
         image: this.image(),
-        hint: this.grams()
-          ? 'The combined net weight of all food is ' +
-            this.grams() +
-            ' g. Identify the foods and divide this total among them by estimated mass, considering density.'
-          : '',
+        ...(this.grams() ? { grams: this.grams() } : {}),
+        ...(retry ? { correction: this.label() } : {}),
       })
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe({
         next: (result) => {
           this.refreshQuota();
           this.loading.set(false);
-          if (!result.items.length)
-            this.status.set('No food recognized. Try another photo or log manually.');
+          this.analyzed.set(true);
+          this.correcting.set(false);
+          this.corrected.set(retry);
+          if (!result.items.length) {
+            this.status.set(
+              retry && this.items().length
+                ? 'No better match found. Your previous estimate is unchanged.'
+                : 'No food recognized. Try a short correction if available, or log manually.',
+            );
+            return;
+          }
           this.items.set(result.items.map((item) => ({ ...item, id: crypto.randomUUID() })));
         },
         error: (e: HttpErrorResponse) => {
@@ -188,7 +222,9 @@ export class PlateReviewComponent {
           this.loading.set(false);
           this.status.set(
             e.status === 429
-              ? 'Daily photo limit reached. Try again tomorrow.'
+              ? retry
+                ? 'No re-estimates left today.'
+                : 'Daily photo limit reached. Try again tomorrow.'
               : 'Could not estimate this meal. Try again or enter it manually.',
           );
         },
@@ -203,6 +239,7 @@ export class PlateReviewComponent {
     this.items.update((items) => items.filter((item) => item.id !== row.id));
   }
   confirm() {
-    if (this.valid() && !this.saving()) this.confirmed.emit(portions(this.rows()));
+    if (this.valid() && !this.saving() && !this.loading())
+      this.confirmed.emit(portions(this.rows()));
   }
 }

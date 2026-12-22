@@ -70,10 +70,7 @@ it('splits one scale reading across foods, recalculates offline and logs the adj
   const { editor, post, save } = create();
   editor.weight.set('450');
   editor.analyze();
-  expect(post.mock.calls[0]).toEqual([
-    '/nutrition/plate',
-    expect.objectContaining({ hint: expect.stringContaining('450 g') }),
-  ]);
+  expect(post.mock.calls[0]).toEqual(['/nutrition/plate', expect.objectContaining({ grams: 450 })]);
   editor.items.set([
     { ...rice, id: 'a', grams: 170 },
     { ...rice, id: 'b', name: 'Chicken', grams: 280, kcal: 145, protein: 15 },
@@ -107,4 +104,38 @@ it('shows real quota on open and blocks an exhausted account', () => {
   editor.remaining.set(0);
   editor.analyze();
   expect(post).not.toHaveBeenCalled();
+});
+
+it('charges a single explicit correction and rejects long notes before sending', () => {
+  const { editor, post, save } = create();
+  editor.weight.set('320');
+  editor.analyze();
+  editor.correctionAvailable.set(true);
+  for (const text of ['', 'one two three four five six', 'a'.repeat(41), 'http://example.org']) {
+    editor.correction.set(text);
+    editor.analyze(true);
+  }
+  expect(post).toHaveBeenCalledOnce();
+  editor.correction.set('Piept de pui cu orez');
+  editor.analyze(true);
+  editor.analyze(true);
+  expect(post).toHaveBeenCalledTimes(2);
+  expect(post.mock.calls[1]).toEqual([
+    '/nutrition/plate',
+    { image: editor.image(), grams: 320, correction: 'Piept de pui cu orez' },
+  ]);
+  expect(save).not.toHaveBeenCalled();
+});
+
+it('preserves the first estimate when a correction fails', () => {
+  const { editor, post } = create();
+  editor.analyze();
+  const original = editor.items();
+  editor.correctionAvailable.set(true);
+  editor.correction.set('tofu');
+  post.mockReturnValueOnce(throwError(() => ({ status: 502 })));
+  editor.analyze(true);
+  expect(editor.items()).toEqual(original);
+  expect(editor.loading()).toBe(false);
+  expect(editor.valid()).toBe(true);
 });

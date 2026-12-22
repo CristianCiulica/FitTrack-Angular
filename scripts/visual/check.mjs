@@ -158,8 +158,12 @@ try {
             el.dispatchEvent(new Event('change', {bubbles:true}));
           });
           await page.waitForSelector('app-plate-review img');
-          const added = await page.$eval('app-plate-review img', image => image.getBoundingClientRect().height);
-          assert.ok(Math.abs(photoLayout.height - added) <= 1);
+          const proportional = await page.$eval('app-plate-review img', async image => {
+            await image.decode();
+            const rect = image.getBoundingClientRect();
+            return rect.width > 0 && Math.abs(rect.width * image.naturalHeight / image.naturalWidth - rect.height) < 1;
+          });
+          assert.ok(proportional, 'Meal preview must preserve the photo aspect ratio');
           await page.type('app-plate-review #meal-weight', '150');
           await page.$eval('app-plate-review button.primary', el => el.click());
           await page.waitForSelector('app-plate-review .total');

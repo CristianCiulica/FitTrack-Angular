@@ -6,7 +6,13 @@
     accept="image/*"
     (change)="choose(picker.files?.[0]); picker.value = ''"
   />
-  <button type="button" class="photo" [class.review]="items().length" (click)="picker.click()">
+  <button
+    type="button"
+    class="photo"
+    [class.has-image]="!!image()"
+    [class.review]="analyzed()"
+    (click)="picker.click()"
+  >
     @if (image()) {
       <img [src]="image()" alt="Your meal" />
       <span class="change">
@@ -88,7 +94,61 @@
       {{ image() ? 'Identifying foods and estimating portions…' : 'Preparing photo…' }}
     </p>
   }
-  @if (!items().length) {
+  @if (analyzed() && !loading()) {
+    @if (corrected()) {
+      <p class="retry-note" role="status">
+        Re-estimated with “{{ label() }}” · {{ remaining() }} left today
+      </p>
+    } @else if (correctionAvailable()) {
+      <section class="correct">
+        <button
+          type="button"
+          class="correct-toggle"
+          [attr.aria-expanded]="correcting()"
+          (click)="correcting.set(!correcting())"
+        >
+          <span>Wrong food?</span
+          ><strong>{{ correcting() ? 'Cancel' : 'Correct estimate' }}</strong>
+        </button>
+        @if (correcting()) {
+          <label for="food-correction">What’s on the plate?</label>
+          <input
+            id="food-correction"
+            type="text"
+            maxlength="40"
+            autocomplete="off"
+            placeholder="e.g. Grilled chicken with rice"
+            [ngModel]="correction()"
+            (ngModelChange)="correction.set($event)"
+            aria-describedby="hint-limit"
+          />
+          <small id="hint-limit"
+            >{{ words() }}/5 words · {{ correction().length }}/40 characters</small
+          >
+          @if (label() && !validCorrection()) {
+            <p role="alert">
+              Use up to five words with letters, numbers, spaces, apostrophes or hyphens.
+            </p>
+          }
+          <p>
+            One correction per day. Sends the photo and food name to OpenAI and replaces the
+            estimate. Avoid personal details.
+          </p>
+          <button
+            type="button"
+            class="retry"
+            (click)="analyze(true)"
+            [disabled]="!validCorrection() || grams() < 0 || remaining() === 0"
+          >
+            Re-estimate · uses 1 of {{ remaining() }} left
+          </button>
+        }
+      </section>
+    } @else {
+      <p class="retry-note">No re-estimate available. Manual edits don’t use a scan.</p>
+    }
+  }
+  @if (!analyzed()) {
     <button
       class="primary"
       type="button"
@@ -128,7 +188,7 @@
       </svg>
       Photo sent to OpenAI · avoid personal details
     </p>
-  } @else {
+  } @else if (items().length) {
     @if (valid()) {
       <div class="total" aria-live="polite">
         <div>

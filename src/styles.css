@@ -1107,9 +1107,9 @@ button[data-window="back"]::before {
 }
 button:is([data-window], .ant-modal-close, .ant-drawer-close):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) {
-  button:is([data-window], .ant-modal-close, .ant-drawer-close) { transition: scale .2s ease; }
-  button:is([data-window], .ant-modal-close, .ant-drawer-close):enabled:active { scale: .88; }
-  dialog[open] button:is([data-window], .ant-modal-close, .ant-drawer-close)::before { animation: window-icon .36s ease-out; }
+  button:is([data-window="close"], .ant-modal-close, .ant-drawer-close) { transition: scale .2s ease; }
+  button:is([data-window="close"], .ant-modal-close, .ant-drawer-close):enabled:active { scale: .88; }
+  dialog[open] button:is([data-window="close"], .ant-modal-close, .ant-drawer-close)::before { animation: window-icon .36s ease-out; }
   @keyframes window-icon { from { opacity: 0; transform: scale(.65) rotate(-35deg); } }
 }
 button:is(.ant-modal-close, .ant-drawer-close) > * { display:none; }

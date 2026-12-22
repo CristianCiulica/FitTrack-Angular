@@ -51,3 +51,36 @@ test('concurrent photo reservations respect both caps', {skip: !process.env.PLAT
     assert.equal(await remainingPhotos(5, 'third'), 0);
   } finally { await mongoose.disconnect(); }
 });
+
+test('short food corrections are bounded before any provider call', async () => {
+  const image = 'data:image/jpeg;base64,/9j/AAAA';
+  const correction = 'piept de pui cu orez';
+  const input = photoInput.parse({image, correction, grams: 345});
+  for (const invalid of ['', '   ', 'x'.repeat(41), 'a b c d e f', 'a-b-c-d-e-f', 'text\nabc', '123', 'https://example.org']) {
+    assert.equal(photoInput.safeParse({image, correction:invalid}).success,false);
+  }
+  assert.equal(photoInput.safeParse({image,hint:'unlimited free text'}).success,false);
+  await estimatePlate(input, async (_, options) => {
+    const body = JSON.parse(String(options?.body));
+    const content = body.input[0].content;
+    assert.ok(content[0].text.includes(correction));
+    assert.ok(content[0].text.includes('345 g'));
+    assert.equal(content[1].detail,'low');
+    assert.equal(body.max_output_tokens,1000);
+    return Response.json({status:'completed',output:[{content:[{type:'output_text',text:'{"items":[],"uncertainty":""}'}]}]});
+  });
+});
+
+test('one correction per account consumes one slot in both budgets', {skip: !process.env.PLATE_TEST_MONGO}, async () => {
+  const mongoose = (await import('mongoose')).default;
+  await mongoose.connect(process.env.PLATE_TEST_MONGO!, {dbName:'plate_correction_test_' + Date.now()});
+  try {
+    assert.ok(await reserveAnalysis(4,'a'));
+    const attempts = await Promise.all(Array.from({length:20},()=>reserveAnalysis(4,'a',true)));
+    assert.equal(attempts.filter(Boolean).length,1);
+    assert.equal(await remainingPhotos(4,'a'),1);
+    assert.ok(await reserveAnalysis(4,'b',true));
+    assert.ok(await reserveAnalysis(4,'a'));
+    assert.equal(await remainingPhotos(4,'b'),0);
+  } finally {await mongoose.disconnect()}
+});

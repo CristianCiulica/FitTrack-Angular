@@ -1,4 +1,4 @@
-import { dailyLimit, estimatePlate, photoInput, remainingPhotos, reserveAnalysis } from '../services/plate-analysis';
+import { dailyLimit, estimatePlate, photoInput, photoQuota, reserveAnalysis } from '../services/plate-analysis';
 import { Router } from 'express';
 import { z } from 'zod';
 import { NutritionRecord } from '../models/nutrition-record.model';
@@ -95,7 +95,7 @@ router.get('/plate', async (req, res, next) => {
   try {
     const limit = dailyLimit();
     res.set('Cache-Control', 'private, no-store');
-    res.json({remaining: limit ? await remainingPhotos(limit, req.user!.uid) : 0});
+    res.json(limit ? await photoQuota(limit, req.user!.uid) : {remaining:0, correctionAvailable:false});
   } catch (error) { next(error); }
 });
 
@@ -105,9 +105,9 @@ router.post('/plate', rateLimit({
   const limit = dailyLimit();
   if (!limit) { res.status(503).json({error:'Photo estimates are off.'}); return; }
   const input = photoInput.safeParse(req.body);
-  if (!input.success) { res.status(400).json({error:'Choose a smaller JPEG.'}); return; }
+  if (!input.success) { res.status(400).json({error:'Invalid photo, weight or food correction.'}); return; }
   try {
-    if (!await reserveAnalysis(limit, req.user!.uid)) {
+    if (!await reserveAnalysis(limit, req.user!.uid, Boolean(input.data.correction))) {
       res.status(429).json({error:'Daily photo budget reached.'});
       return;
     }
