@@ -1,6 +1,6 @@
 @if (secondary()) {
   <button type="button" aria-label="Back" class="m-back" (click)="back()">
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+    <svg class="m-symbol " aria-hidden="true" viewBox="0 0 24 24"><use href="images/rounded.svg#back"/></svg>
   </button>
 } @else {
 <button
@@ -12,9 +12,7 @@
   aria-haspopup="dialog"
   (click)="toggle()"
 >
-  <span></span>
-  <span></span>
-  <span></span>
+  <svg class="m-symbol " aria-hidden="true" viewBox="0 0 24 24"><use href="images/rounded.svg#menu"/></svg>
 </button>
 
 }
@@ -61,13 +59,13 @@
           [attr.aria-current]="isCurrent(link.path) ? 'page' : null"
           (click)="go(link.path)"
         >
-          <span class="link-icon" nz-icon [nzType]="link.icon"></span>
+          <svg class="m-symbol link-icon" aria-hidden="true" viewBox="0 0 24 24"><use [attr.href]="'images/rounded.svg#' + link.icon.slice(3)"/></svg>
           <span class="link-copy">{{ link.label }}</span>
         </button>
       </nav>
 
       <button type="button" class="logout-link" (click)="logout()">
-        <span class="link-icon" nz-icon nzType="ft:sign-out"></span>
+        <svg class="m-symbol link-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="images/rounded.svg#logout"/></svg>
         <span>Log out</span>
       </button>
     </div>

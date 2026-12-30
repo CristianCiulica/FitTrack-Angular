@@ -358,6 +358,17 @@ ft-navigation .bar>.m-dock {
   border-radius: 32px !important;
 }
 
+.m-symbol,.m-dock .m-symbol {
+  width: 24px !important;
+  height: 24px !important;
+  fill: currentColor !important;
+  stroke: none !important;
+  flex: none !important;
+}
+.dashboard-account svg:not(.m-symbol),.recent-icon [nz-icon] {
+  display:none !important;
+}
+
 .m-dock svg {
   width: 23px !important;
   height: 23px !important;

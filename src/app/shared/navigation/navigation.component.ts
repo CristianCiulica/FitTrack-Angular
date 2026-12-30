@@ -25,7 +25,7 @@ import { FitTabBar } from '../glisse/controls';
           <nav class="m-dock" aria-label="Main navigation">
             @for (tab of tabs; track tab.path) {
               <a [routerLink]="tab.path" routerLinkActive="current" ariaCurrentWhenActive="page">
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="tab.icon"/></svg></span>
+                <span><svg class="m-symbol" viewBox="0 0 24 24" aria-hidden="true"><use [attr.href]="'images/rounded.svg#' + tab.icon"/></svg></span>
                 {{tab.name}}
               </a>
             }
@@ -56,11 +56,11 @@ export class NavigationComponent {
   readonly desktop = signal(this.wide.matches);
   readonly currentUrl = signal(this.router.url);
   readonly tabs = [
-    { path:'/dashboard', name:'Home', icon:'M3 10.4 12 3l9 7.4V20a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1z' },
-    { path:'/workouts', name:'History', icon:'M3 5v5h5M3 10a9 9 0 1 1 2 8M12 7v5l4 2' },
-    { path:'/start-workout', name:'Workout', icon:'M2 10v4m3-8v12m3-14v16m0-8h8m0-8v16m3-14v12m3-8v4' },
-    { path:'/running', name:'Run', icon:'M14 4a1.4 1.4 0 1 0 0-.1M5 11l2-3 5-1 3 4 4 1M12 7l-2 7 5 3v5M10 14l-2 4H3' },
-    { path:'/nutrition', name:'Nutrition', icon:'M12 8C1 2 1 16 7 21c2 2 3 0 5 0s3 2 5 0C23 16 23 2 12 8ZM12 6q0-4 5-4-1 4-5 4Z' }
+    { path:'/dashboard', name:'Home', icon:'home' },
+    { path:'/workouts', name:'History', icon:'history' },
+    { path:'/start-workout', name:'Workout', icon:'workout' },
+    { path:'/running', name:'Run', icon:'run' },
+    { path:'/nutrition', name:'Nutrition', icon:'nutrition' }
   ];
   readonly isRoot = computed(() => this.tabs.some(tab => this.currentUrl().split(/[?#]/)[0] === tab.path));
   readonly isDashboard = computed(() => this.currentUrl().startsWith('/dashboard'));
