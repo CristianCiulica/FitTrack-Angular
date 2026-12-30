@@ -1,0 +1,45 @@
+name: Mobile web layouts
+on:
+  push:
+    branches: [New-Design]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: compact-web-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  layouts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+      - run: npm test -- --watch=false
+      - run: node_modules/.bin/ng build
+      - name: Install isolated browser test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/compact" --no-save playwright@1.60.0
+          "$RUNNER_TEMP/compact/node_modules/.bin/playwright" install --with-deps chromium webkit
+          cp scripts/visual/compact.mjs "$RUNNER_TEMP/compact/"
+      - name: Exercise mobile routes and desktop fallback
+        run: |
+          bash scripts/visual/serve.sh &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --silent --fail --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:4220/ >/dev/null
+          node "$RUNNER_TEMP/compact/compact.mjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compact-layouts
+          path: __screenshots__/
+          retention-days: 7

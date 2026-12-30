@@ -50,6 +50,7 @@ describe('Mobile navigation lifecycle', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
   it('creates no drawer at startup and returns to closed state after recreation', () => {
+    Object.assign(TestBed.inject(Router), {url:'/dashboard'});
     const first = TestBed.createComponent(AppMenuComponent);
     first.detectChanges();
     expect(first.nativeElement.querySelector('nz-drawer')).toBeNull();
@@ -66,6 +67,16 @@ describe('Mobile navigation lifecycle', () => {
     expect(refreshed.nativeElement.querySelector('nz-drawer')).toBeNull();
     expect(document.querySelector('.ant-drawer-open')).toBeNull();
     refreshed.destroy();
+  });
+  it('offers back navigation on direct secondary links and returns to the diary from goals', () => {
+    const navigateByUrl = vi.fn();
+    Object.assign(TestBed.inject(Router), {url:'/nutrition-goals?from=diary', navigateByUrl});
+    const fixture = TestBed.createComponent(AppMenuComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.hamburger')).toBeNull();
+    fixture.nativeElement.querySelector('[aria-label="Back"]').click();
+    expect(navigateByUrl).toHaveBeenCalledWith('/nutrition', { replaceUrl: true });
+    fixture.destroy();
   });
   it('closes on navigation, desktop resizing and restoration from browser history', () => {
     const fixture = TestBed.createComponent(AppMenuComponent);

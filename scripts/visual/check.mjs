@@ -115,11 +115,12 @@ try {
         if (platform === 'android') {
           assert.equal(layout.renderer, 'solid');
           if (path === 'settings') {
-            assert.equal(await page.$eval('.effect-options button:disabled', e => e.innerText.includes('Only on iOS')), true);
-            assert.equal(await page.$eval('.effect-options .selected', e => e.innerText.trim()), 'Default');
+            assert.deepEqual(await page.$eval('.m-segments button', buttons => buttons.map(e => e.innerText.trim())), ['Mint', 'Neutral']);
+            await page.locator('.m-segments button:last-child').click();
+            assert.equal(await page.$eval('html', root => root.dataset.navigation), 'neutral');
           }
           assert.equal(layout.lenses, 0);
-          if (path === 'dashboard') await page.waitForSelector('ft-tab-bar .ft-blur-tabs');
+          if (path === 'dashboard') await page.waitForSelector('.m-dock a[aria-current="page"]');
           assert.equal(await page.evaluate(() => document.querySelectorAll('.lg-tab-bar-glass, .lg-glass').length), 0);
         }
         if (path === 'nutrition') {
