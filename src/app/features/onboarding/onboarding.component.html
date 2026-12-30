@@ -1,4 +1,4 @@
-<div class="onboarding">
+<div class="onboarding" [attr.data-stage]="step()">
   <div class="onboarding-card">
     <header class="onboarding-head">
       <div class="head-row">
@@ -41,7 +41,13 @@
               }
             </div>
             <span class="field-label sex-label">Navigation style</span>
-            <div class="segmented nav-options" role="group" aria-label="Navigation style">
+            @if (appearance.mobile()) {
+              <div class="m-segments" role="group" aria-label="Navigation style">
+                <button type="button" [attr.aria-pressed]="!appearance.neutralNav()" (click)="appearance.setNeutral(false)">Mint</button>
+                <button type="button" [attr.aria-pressed]="appearance.neutralNav()" (click)="appearance.setNeutral(true)">Neutral</button>
+              </div>
+            } @else {
+              <div class="segmented nav-options" role="group" aria-label="Navigation style">
               @for (style of ['glass', 'blur']; track style) {
                 <button type="button" [class.selected]="appearance.effectStyle() === style"
                   [disabled]="appearance.isAndroid && style === 'glass'"
@@ -54,6 +60,8 @@
               }
             </div>
             <p class="selection-note">{{ appearance.isAndroid ? 'Default uses a solid background without blur.' : appearance.effectStyle() === 'blur' ? 'Opaque uses a solid background without blur.' : appearance.useSimpleControls() ? 'Your device is reducing transparency.' : 'Glass adds interactive highlights to buttons and navigation.' }}</p>
+            }
+
           </section>
         }
         @case ('age') {

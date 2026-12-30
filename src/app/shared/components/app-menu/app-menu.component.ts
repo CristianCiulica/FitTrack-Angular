@@ -89,6 +89,15 @@ export class AppMenuComponent {
     return this.router.url.split(/[?#]/)[0] === path;
   }
 
+  secondary(): boolean {
+    return this.links.some(item => this.isCurrent(item.path));
+  }
+
+  back(): void {
+    if (history.state?.navigationId > 1 && history.length > 1) history.back();
+    else void this.router.navigateByUrl(this.isCurrent('/nutrition-goals') ? '/nutrition' : '/dashboard', { replaceUrl: true });
+  }
+
   toggle(): void {
     this.menuCreated.set(true);
     this.open.set(!this.open());

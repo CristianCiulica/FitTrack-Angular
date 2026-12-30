@@ -1,0 +1,438 @@
+@layer compact {
+@media (max-width: 900px) {
+/* A mobile cascade layer isolates overrides of legacy component and vendor styles. */
+:root {
+  --bg: #F7FAF6 !important;
+  --ink: #15201C !important;
+  --ink-secondary: #4A5D57 !important;
+  --ink-tertiary: #4A5D57 !important;
+  --ink-quaternary: #52655e !important;
+  --accent: #006B58 !important;
+  --on-primary: #fff !important;
+  --deep: #002F27 !important;
+  --surface: #E7EFEA !important;
+  --surface-strong: #fff !important;
+  --surface-input: #F7FAF6 !important;
+  --mint: #ABF1D6 !important;
+  --foam: #D4F5E7 !important;
+  --lav: #E7DFFF !important;
+  --violet: #5C4691 !important;
+  --peach: #FFE1C5 !important;
+  --rust: #924B17 !important;
+  --lime: #E4F4AC !important;
+  --olive: #405412 !important;
+  --dock: #E8F0EB !important;
+  --red: #a63229 !important;
+  --error-container: #ffe7e3 !important;
+  --outline: #74847e !important;
+  --hairline: #ccd9d2 !important;
+  --font-stack: Roboto,"Fit Roboto",Arial,sans-serif !important;
+  --accent-strong: var(--accent) !important;
+  --accent-deep: var(--accent) !important;
+  --green: var(--accent) !important;
+  --teal: var(--accent) !important;
+  --purple: var(--violet) !important;
+  --radius-lg: 24px !important;
+  --radius-md: 20px !important;
+  --radius-sm: 8px !important;
+  --gutter: clamp(16px,4.7vw,20px) !important;
+  --safe-top: max(env(safe-area-inset-top),var(--safe-area-inset-top,0px)) !important;
+  --safe-end: max(env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px)) !important;
+  --dock-space: calc(94px + var(--safe-end)) !important;
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  scroll-padding-bottom: var(--dock-space) !important;
+}
+
+:root[data-theme=dark] {
+  --bg: #101915 !important;
+  --surface: #1d2c26 !important;
+  --surface-strong: #263b32 !important;
+  --surface-input: #15211b !important;
+  --ink: #edf8f2 !important;
+  --ink-secondary: #bfd1c8 !important;
+  --ink-tertiary: #b3c9bf !important;
+  --ink-quaternary: #b3c9bf !important;
+  --accent: #86e6c6 !important;
+  --on-primary: #002f27 !important;
+  --deep: #d7ffec !important;
+  --mint: #235745 !important;
+  --foam: #153d34 !important;
+  --dock: #172720 !important;
+  --lav: #372e4d !important;
+  --violet: #d9c7ff !important;
+  --peach: #492e1c !important;
+  --rust: #ffcda0 !important;
+  --lime: #32431b !important;
+  --olive: #e4f4ac !important;
+  --red: #ffb4aa !important;
+  --error-container: #4d231e !important;
+  --hairline: #3a5046 !important;
+  --outline: #91a69c !important;
+}
+
+:root[data-navigation=neutral] {
+  --dock: var(--bg) !important;
+}
+
+:root, body, ft-navigation, .ft-gradient-theme, ft-navigation > :not(aside), .app-layout, .app-content, .onboarding, .main-layout {
+  --ft-primary-blue: var(--accent) !important;
+  --ft-text-primary: var(--ink) !important;
+  --glass-shadow: none !important;
+  --glass-edge: none !important;
+  --glass-blur: none !important;
+  --glass-border: transparent !important;
+  --glass-bg: var(--surface) !important;
+  --ft-glass-border: transparent !important;
+  --ft-glass-blur: none !important;
+  --ft-glass-shadow: none !important;
+  --ft-glass-surface: var(--surface) !important;
+  --ft-glass-surface-strong: var(--surface-strong) !important;
+  --ft-glass-surface-subtle: var(--surface) !important;
+  --ft-bg-top: var(--bg) !important;
+  --ft-bg-mid: var(--bg) !important;
+  --ft-bg-bottom: var(--bg) !important;
+  --lg-fill: var(--accent) !important;
+  --lg-foreground: var(--on-primary) !important;
+  --lg-edge: transparent !important;
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  font-family: var(--font-stack) !important;
+}
+
+.ft-gradient-theme::before, .ft-gradient-theme::after, body::before, .app-layout::before, #app-startup .startup-brand span, app-liquid-glass {
+  display: none !important;
+}
+
+body {
+  font-size: 16px !important;
+  -webkit-text-size-adjust: 100% !important;
+  text-size-adjust: 100% !important;
+}
+
+body :where(.route-shell,.cdk-overlay-container) :where(button, input, select, textarea, a, .ant-btn) {
+  font-family: var(--font-stack) !important;
+  accent-color: var(--accent) !important;
+  letter-spacing: normal !important;
+}
+
+:where(app-root,.cdk-overlay-container) :where(button,a,header,section,dialog,.ant-card,.ant-modal-content,aside,article,.menu-panel,.menu-hero,.ant-drawer-content,.step,.lg-button,.live-panel) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+:where(button,a,select,input,textarea):focus-visible {
+  outline: 3px solid var(--accent) !important;
+  outline-offset: 3px !important;
+}
+
+:where(button,a,select,label) {
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: rgba(0,107,88,.13) !important;
+}
+
+:where(button,a) {
+  transition: background-color .22s ease,color .22s ease,border-radius .26s ease,scale .2s ease !important;
+}
+
+:where(button:not(:disabled),a):active {
+  scale: .975 !important;
+}
+
+:where(input,textarea,select):not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]) {
+  font-size: 16px !important;
+  min-width: 0 !important;
+  color: var(--ink) !important;
+  caret-color: var(--accent) !important;
+  scroll-margin-block: 80px 120px !important;
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--ink-secondary) !important;
+  opacity: 1 !important;
+}
+
+:where(.route-shell,.ant-drawer,.ant-modal) :is(h1,h2,h3) {
+  font-family: var(--font-stack) !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -.02em !important;
+  color: var(--ink) !important;
+}
+
+:where(.page-heading,.onboarding-body,.register-heading,.wizard-main,.assistant-question) h1, .dashboard-brand {
+  font-size: clamp(26px,7.6vw,32px) !important;
+  font-weight: 500 !important;
+  text-align: left !important;
+  letter-spacing: -.025em !important;
+}
+
+:where(.dashboard-content,.app-layout,.nutrition-shell,dialog,.ant-modal) h2 {
+  font-size: 21px !important;
+}
+
+:where(.route-shell,.cdk-overlay-container) :is(button,strong,b) {
+  font-weight: 500 !important;
+}
+
+:where(.route-shell,.cdk-overlay-container) :is(button,a)[aria-disabled=true], button:disabled {
+  opacity: .55 !important;
+}
+
+:where(.route-shell,.ant-modal) :is(.field,.profile-field,.wm-field,.weight-form,.inline-fields,.field-grid,.date,.measurement-editor,.portion-form) :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea), .glass-input, .auth-input, .wm-input, .wm-select-native {
+  min-height: 52px !important;
+  padding: 12px 14px !important;
+  border: 1px solid var(--outline) !important;
+  border-radius: 8px !important;
+  background: var(--surface-input) !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+}
+
+:where(.auth-input,.glass-input,.field input,.profile-field input,.wm-input,.portion-form input):focus {
+  border-color: var(--accent) !important;
+  outline: 1px solid var(--accent) !important;
+  outline-offset: -2px !important;
+}
+
+:where(.route-shell, .ant-modal, .ant-drawer) :is(.primary,.start-cta,.auth-primary .lg-button,.next-btn,.library-primary,.meal-next,.primary-action,.save-profile,.weight-primary,.wm-btn-primary,.summary-primary,.save-session,.live-primary,.plan-start,.run-start,.ant-btn-primary,.save,.new-block-action),#startup-retry {
+  background: var(--accent) !important;
+  color: var(--on-primary) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  min-height: 52px !important;
+  font-weight: 500 !important;
+  font-size: 16px !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+}
+
+:where(.route-shell,.ant-modal) :is(.quiet,.back-action,.assistant-back,.wm-btn-ghost,.discard-button,.login-email-btn,.pause-run,.confirmation-keep,.later-button,.summary-download,.load-more,.add-meal,.repeat-set,.recovery-actions button) {
+  min-height: 48px !important;
+  color: var(--deep) !important;
+  background: var(--surface) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-weight: 500 !important;
+}
+
+:where(.route-shell,.ant-modal) :is(.danger,.destructive,.confirmation-danger,.ant-btn-dangerous,.auth-error-message,.form-error,.validation-note) {
+  color: var(--red) !important;
+}
+
+:where(.route-shell,.ant-modal) :is(.history-filters,.library-tabs,.segmented,.m-segments,.segments,.weight-ranges,.goal-segmented-large,.duration-picker,.portion-units,.portion-meals) {
+  display: flex !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  min-height: 48px !important;
+  border-radius: 28px !important;
+  border: 1px solid var(--outline) !important;
+  background: var(--bg) !important;
+  overflow: hidden !important;
+  box-shadow: none !important;
+}
+
+:is(.history-filters,.library-tabs,.segmented,.m-segments,.segments,.weight-ranges,.goal-segmented-large,.duration-picker,.portion-units,.portion-meals)>button {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 46px !important;
+  padding: 6px 3px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--ink-secondary) !important;
+  box-shadow: none !important;
+  font-size: clamp(12px,3.55vw,15px) !important;
+  line-height: 1.25 !important;
+  white-space: normal !important;
+}
+
+:is(.history-filters,.library-tabs,.segmented,.m-segments,.segments,.weight-ranges,.goal-segmented-large,.duration-picker,.portion-units,.portion-meals)>button+button {
+  border-inline-start: 1px solid var(--outline) !important;
+}
+
+:is(.history-filters,.library-tabs,.segmented,.m-segments,.segments,.weight-ranges,.goal-segmented-large,.duration-picker,.portion-units,.portion-meals)>button:is([aria-pressed=true],.selected,.active) {
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+}
+
+:where(.route-shell,.cdk-overlay-container) :is(.page-heading,.dashboard-mobile-header) {
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  min-height: 56px !important;
+  background: var(--bg) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.page-heading h1 {
+  margin: 0 auto 0 0 !important;
+}
+
+.page-heading:not(.searching) {
+  display: flex !important;
+}
+
+:where(.page-heading,.dashboard-mobile-header) app-menu {
+  align-self: center !important;
+  margin-left: -10px !important;
+}
+
+:where(.hamburger,.m-back,.search-toggle,.dashboard-account,.icon-button,[data-window],.assistant-collapse,.program-close,.planner-close) {
+  width: 48px !important;
+  height: 48px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--ink) !important;
+  padding: 0 !important;
+}
+
+.hamburger span {
+  width: 21px !important;
+  background: var(--ink) !important;
+}
+
+.hamburger {
+  gap: 4px !important;
+}
+
+ft-navigation>aside {
+  inset: auto 0 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 env(safe-area-inset-right) var(--safe-end) env(safe-area-inset-left) !important;
+  background: var(--dock) !important;
+  border-radius: 0 !important;
+}
+
+ft-navigation>aside.m-secondary,ft-navigation:has(.workout-live,.live-panel,dialog[open],.session-summary) >aside, body:has(input:focus:not([type=checkbox],[type=radio],[type=range],[type=date]),textarea:focus) ft-navigation>aside {
+  display: none !important;
+}
+
+ft-navigation .bar>.m-dock {
+  position: static !important;
+  display: grid !important;
+  grid-template-columns: repeat(5,minmax(0,1fr)) !important;
+  width: 100% !important;
+  max-width: 560px !important;
+  margin: 0 auto !important;
+  padding: 10px 0 12px !important;
+  border: 0 !important;
+  background: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.m-dock a {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 0 !important;
+  color: var(--ink-secondary) !important;
+  font-size: clamp(11px,3.15vw,13px) !important;
+  line-height: 16px !important;
+  background: none !important;
+  border: 0 !important;
+  font-weight: 500 !important;
+}
+
+.m-dock span {
+  display: grid !important;
+  place-items: center !important;
+  width: min(64px,95%) !important;
+  height: 32px !important;
+  border-radius: 32px !important;
+}
+
+.m-dock svg {
+  width: 23px !important;
+  height: 23px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+.m-dock a.current {
+  color: var(--deep) !important;
+}
+
+.m-dock a.current span {
+  background: var(--mint) !important;
+}
+
+.m-dock a:focus-visible {
+  outline-offset: -3px !important;
+}
+
+.app-menu-drawer .menu-panel {
+  --menu-ink: var(--ink) !important;
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  padding-top: calc(20px + var(--safe-top)) !important;
+}
+
+.app-menu-drawer .menu-hero {
+  background: var(--foam) !important;
+  color: var(--deep) !important;
+  border: 0 !important;
+  border-radius: 24px !important;
+}
+
+.app-menu-drawer :is(.menu-link,.logout-link) {
+  border: 0 !important;
+  min-height: 54px !important;
+  border-radius: 28px !important;
+  color: var(--ink) !important;
+  background: none !important;
+}
+
+.app-menu-drawer .menu-link.current,.app-menu-drawer .hero-avatar {
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+}
+
+.app-menu-drawer .link-icon {
+  color: var(--accent) !important;
+}
+
+.app-menu-drawer .ant-drawer-content {
+  background: var(--bg) !important;
+  border-radius: 0 28px 28px 0 !important;
+}
+
+#app-startup {
+  background: var(--bg) !important;
+  font-family: var(--font-stack) !important;
+  color: var(--ink) !important;
+}
+
+
+}
+}
+
+@media (min-width: 901px) { .m-only { display:none !important } }
+@media (max-width: 900px) {
+  @font-face {
+    font-family:"Fit Roboto";
+    font-style:normal;
+    font-weight:100 900;
+    font-display:swap;
+    src:url('https://cdn.jsdelivr.net/fontsource/fonts/roboto:vf@latest/latin-wght-normal.woff2') format('woff2');
+  }
+}

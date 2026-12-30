@@ -1,0 +1,344 @@
+@layer compact {
+@media (max-width: 900px) {
+.dashboard-content {
+  --dash-text: var(--ink) !important;
+  --dash-blue: var(--accent) !important;
+  --dash-panel: var(--surface) !important;
+  --dash-shadow: none !important;
+  --dash-blur: none !important;
+  --dash-line: transparent !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  width: auto !important;
+  max-width: 680px !important;
+  margin: 0 auto !important;
+  padding: calc(8px + var(--safe-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left)) !important;
+}
+
+.dashboard-mobile-header {
+  padding: 0 !important;
+  order: -5 !important;
+}
+
+.dashboard-account {
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+}
+
+.dashboard-week {
+  order: -4 !important;
+}
+
+.dashboard-week .calendar-card {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+.dashboard-week .calendar-header h2 {
+  font-size: 18px !important;
+  font-weight: 500 !important;
+  color: var(--ink) !important;
+}
+
+.dashboard-week .calendar-days {
+  gap: 3px !important;
+  margin-top: 4px !important;
+}
+
+.dashboard-week .calendar-day {
+  min-height: 58px !important;
+  gap: 3px !important;
+  border-radius: 22px !important;
+  color: var(--ink-secondary) !important;
+  font-weight: 500 !important;
+}
+
+.dashboard-week .calendar-day[aria-current=date] {
+  background: var(--surface) !important;
+}
+
+.dashboard-week .day-ring {
+  width: 100% !important;
+  height: 22px !important;
+  color: inherit !important;
+  aspect-ratio: auto !important;
+}
+
+.dashboard-week .day-ring svg, .dashboard-week .day-ring::before {
+  display: none !important;
+}
+
+.dashboard-week .calendar-day:has(.arc)::after {
+  content: "" !important;
+  width: 5px !important;
+  height: 5px !important;
+  position: absolute !important;
+  bottom: 4px !important;
+  border-radius: 50% !important;
+  background: currentColor !important;
+}
+
+.dashboard-week .calendar-day[aria-pressed=true] {
+  background: var(--accent) !important;
+  color: var(--on-primary) !important;
+}
+
+.dashboard-week .day-ring b {
+  transform: none !important;
+  font-weight: 500 !important;
+}
+
+.dashboard-week :is(.jump,.week-controls button) {
+  width: 44px !important;
+  height: 46px !important;
+  color: var(--accent) !important;
+  background: none !important;
+  border: 0 !important;
+}
+
+.dashboard-week .calendar-day small {
+  font-size: 13px !important;
+}
+
+.dashboard-content .dash-card,.run-recovery-notice {
+  margin: 0 !important;
+  padding: 16px !important;
+  border: 0 !important;
+  border-radius: 24px !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+}
+
+.dashboard-content .activity-panel {
+  order: -2 !important;
+  background: var(--foam) !important;
+  padding: 16px !important;
+}
+
+.run-recovery-notice {
+  order: -3 !important;
+  background: var(--lime) !important;
+}
+
+.activity-rings,.assistant-pair::before {
+  display: none !important;
+}
+
+.activity-pair {
+  display: block !important;
+  margin: 10px 0 16px !important;
+}
+
+.activity-values {
+  display: grid !important;
+  grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  gap: 10px !important;
+}
+
+.ring-measure {
+  --dial: var(--accent) !important;
+  position: relative !important;
+  display: grid !important;
+  grid-template-rows: auto auto !important;
+  justify-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.ring-measure:nth-child(2) {
+  --dial: var(--violet) !important;
+}
+
+.ring-measure:nth-child(3) {
+  --dial: var(--rust) !important;
+}
+
+.ring-measure .m-gauge {
+  grid-area: 1/1 !important;
+  width: 100% !important;
+  max-width: 134px !important;
+  fill: none !important;
+  stroke: var(--dial) !important;
+  stroke-width: 8 !important;
+  stroke-linecap: round !important;
+  align-self: center !important;
+}
+
+.m-gauge circle {
+  transition: stroke-dasharray .32s ease !important;
+}
+
+.ring-measure>div {
+  grid-area: 1/1 !important;
+  display: grid !important;
+  place-content: center !important;
+  text-align: center !important;
+  gap: 0 !important;
+  align-self: center !important;
+  font-size: clamp(17px,5.25vw,28px) !important;
+  line-height: 1.1 !important;
+  max-width: 100% !important;
+}
+
+.ring-measure>div strong {
+  font-weight: 500 !important;
+  color: var(--ink) !important;
+  font-size: inherit !important;
+  letter-spacing: -.03em !important;
+}
+
+.ring-measure>div :is(b,small) {
+  font-size: clamp(10px,2.9vw,13px) !important;
+  font-weight: 500 !important;
+  color: var(--dial) !important;
+  letter-spacing: 0 !important;
+  margin: 0 !important;
+}
+
+.ring-measure>span {
+  grid-row: 2 !important;
+  text-align: center !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--dial) !important;
+  text-wrap: balance !important;
+}
+
+.ring-measure:last-child>span {
+  font-size: 12px !important;
+}
+
+.steps-row {
+  border-top: 1px solid color-mix(in srgb,var(--accent) 18%,transparent) !important;
+  padding-top: 12px !important;
+}
+
+.steps-row .step-count {
+  font-size: 26px !important;
+  font-weight: 500 !important;
+  color: var(--deep) !important;
+}
+
+:where(.dashboard-content,.run-recovery-notice) :is(.record-steps,.recent-see-all,.recent-empty span,.line a,.run-recovery-notice strong,.edit) {
+  color: var(--accent) !important;
+}
+
+.planner-actions {
+  margin: 0 !important;
+  display: grid !important;
+  grid-template-columns: 100% !important;
+  gap: 12px !important;
+}
+
+.assistant-pair {
+  border: 0 !important;
+  background: none !important;
+  gap: 10px !important;
+}
+
+.assistant-pair :is(app-training-planner,ft-action) {
+  display: block !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+.assistant-pair .lg-button {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+  background: var(--peach) !important;
+  color: var(--rust) !important;
+  padding: 12px 14px !important;
+  min-height: 110px !important;
+  border: 0 !important;
+  border-radius: 22px !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  white-space: normal !important;
+  gap: 6px !important;
+}
+
+.assistant-pair .lg-button::before {
+  content: "" !important;
+  width: 60px !important;
+  height: 46px !important;
+  background: url('../../public/images/plates.svg') center/contain no-repeat !important;
+}
+
+.assistant-pair>ft-action .lg-button {
+  background: var(--lime) !important;
+  color: var(--olive) !important;
+}
+
+.assistant-pair>ft-action .lg-button::before {
+  background-image: url('../../public/images/fuel.svg') !important;
+}
+
+.assistant-pair .lg-button span {
+  white-space: normal !important;
+  max-width: 100% !important;
+  text-wrap: balance !important;
+}
+
+.dashboard-content ft-water {
+  background: var(--lav) !important;
+  color: var(--violet) !important;
+}
+
+ft-water .water-gauge>div {
+  background: color-mix(in srgb,var(--violet) 16%,transparent) !important;
+}
+
+ft-water .water-drop path:first-child {
+  fill: var(--violet) !important;
+}
+
+ft-water .water-drop path:nth-child(2) {
+  fill: var(--lav) !important;
+}
+
+ft-water>button {
+  background: var(--surface-strong) !important;
+  color: var(--violet) !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+}
+
+.dashboard-content .recent-icon,.history-content .type-icon,.session-mark,.meal-summary .icon-button,.food-row>i {
+  border-radius: 50% !important;
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+}
+
+:is(.log-row,.library-row,.food-row):nth-child(3n+2) :is(.recent-icon,.session-mark,i) {
+  background: var(--lav) !important;
+  color: var(--violet) !important;
+}
+
+:is(.log-row,.library-row,.food-row):nth-child(3n+3) :is(.recent-icon,.session-mark,i) {
+  background: var(--peach) !important;
+  color: var(--rust) !important;
+}
+
+.award-reveal {
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+  border: 0 !important;
+  border-radius: 24px !important;
+}
+
+
+}
+}

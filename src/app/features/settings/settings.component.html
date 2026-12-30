@@ -45,7 +45,14 @@
           </section>
 
           <section class="appearance-section effects-section" aria-labelledby="effects-title">
-            <div class="setting-copy">
+            @if (appearance.mobile()) {
+              <strong id="effects-title">Navigation style</strong>
+              <div class="m-segments" role="group" aria-labelledby="effects-title">
+                <button type="button" [attr.aria-pressed]="!appearance.neutralNav()" (click)="appearance.setNeutral(false)">Mint</button>
+                <button type="button" [attr.aria-pressed]="appearance.neutralNav()" (click)="appearance.setNeutral(true)">Neutral</button>
+              </div>
+            } @else {
+              <div class="setting-copy">
               <strong id="effects-title">Navigation style</strong>
               <small>{{ appearance.isAndroid ? 'Default uses a solid background without blur.' : 'Glass is translucent. Opaque uses a solid background without blur.' }}</small>
             </div>
@@ -64,6 +71,8 @@
                 </button>
               }
             </div>
+          
+            }
           </section>
 
           <div class="setting-row">

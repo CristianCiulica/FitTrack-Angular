@@ -1,4 +1,4 @@
-<div class="login-shell ft-gradient-theme">
+<div class="login-shell ft-gradient-theme" [class.m-email]="showEmailForm">
 
   <div class="summit" aria-hidden="true">
     <svg viewBox="0 0 480 340" preserveAspectRatio="xMidYMid slice" focusable="false">
@@ -41,6 +41,12 @@
   </div>
   <main class="login-content">
     <div class="login-center">
+      @if (showEmailForm) {
+        <button type="button" class="m-back m-only" aria-label="Back" (click)="showEmailForm = false">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </button>
+        <h1 class="m-only">Sign in</h1>
+      }
       <div class="login-brand">
         <span class="login-bars" aria-hidden="true">
           <i></i><i></i><i></i><i></i>

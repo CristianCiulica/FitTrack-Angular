@@ -1,0 +1,301 @@
+@layer compact {
+@media (max-width: 900px) {
+.login-shell, .register-shell {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  --auth-link: var(--accent) !important;
+  --auth-field: var(--surface-input) !important;
+  --auth-line: var(--outline) !important;
+}
+
+.summit, .login-bars, .register-brand, .login-wordmark span, .m-email :is(.login-brand,.login-email-btn), .onboarding::before,.onboarding .brand span {
+  display: none !important;
+}
+
+.login-content,.register-content {
+  width: 100% !important;
+  max-width: 510px !important;
+  margin: auto !important;
+  padding: calc(12px + var(--safe-top)) max(20px,env(safe-area-inset-right)) calc(20px + var(--safe-end)) max(20px,env(safe-area-inset-left)) !important;
+  justify-content: center !important;
+  gap: 12px !important;
+}
+
+.login-shell:not(.m-email)::before {
+  content: "" !important;
+  position: static !important;
+  inset: auto !important;
+  display: block !important;
+  flex: none !important;
+  min-height: 180px !important;
+  height: clamp(195px,49svh,490px) !important;
+  background: var(--foam) url('../../public/images/training-kit.svg') center 55% / min(110%,540px) auto no-repeat !important;
+  clip-path: ellipse(100% 100% at 50% 0) !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+}
+
+.login-center,.register-center {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  margin: auto 0 !important;
+  gap: 16px !important;
+}
+
+.login-brand {
+  align-items: flex-start !important;
+  gap: 10px !important;
+  margin: 6px 0 12px !important;
+}
+
+.login-wordmark {
+  font-size: clamp(38px,11vw,48px) !important;
+  font-weight: 600 !important;
+  letter-spacing: -.045em !important;
+  color: var(--deep) !important;
+  text-shadow: none !important;
+}
+
+.login-brand p {
+  display: block !important;
+  max-width: none !important;
+  text-align: left !important;
+  font-size: 16px !important;
+  color: var(--ink-secondary) !important;
+}
+
+.login-email-btn,.auth-provider .lg-button,.auth-primary .lg-button {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 54px !important;
+  background: var(--foam) !important;
+  color: var(--deep) !important;
+  border: 0 !important;
+  border-radius: 32px !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+
+.login-shell:not(.m-email) .auth-provider .lg-button {
+  background: var(--accent) !important;
+  color: var(--on-primary) !important;
+}
+
+.google-icon {
+  display: inline-grid !important;
+  place-items: center !important;
+  background: white !important;
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 50% !important;
+}
+
+.login-email-form,.register-card {
+  background: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  width: 100% !important;
+}
+
+.m-email .login-email-form {
+  order: -1 !important;
+}
+
+.m-email h1,.register-heading h1 {
+  margin: 0 !important;
+  text-align: left !important;
+  color: var(--ink) !important;
+  font-size: 30px !important;
+}
+
+.m-email h1::after {
+  content: "" !important;
+  display: block !important;
+  margin: 20px auto 4px !important;
+  height: clamp(76px,16svh,160px) !important;
+  border-radius: 24px !important;
+  background: var(--foam) url('../../public/images/plates.svg') center/contain no-repeat !important;
+}
+
+.login-center .m-back,.register-center .m-back {
+  align-self: flex-start !important;
+  background: var(--foam) !important;
+  color: var(--deep) !important;
+}
+
+:where(.login-content,.register-content) :is(.register-heading p,.login-footer,.login-legal,.register-footer,.register-legal,.remember-row,.field-hint,.eye-btn,.divider) {
+  color: var(--ink-secondary) !important;
+  font-size: 14px !important;
+}
+
+:where(.login-content,.register-content) :is(a,.forgot-link) {
+  color: var(--accent) !important;
+  font-weight: 500 !important;
+}
+
+:where(.login-content,.register-content) .input-wrapper input {
+  padding-inline-end: 50px !important;
+}
+
+:where(.login-content,.register-content) .eye-btn {
+  width: 48px !important;
+  height: 48px !important;
+}
+
+.login-footer {
+  margin: 6px 0 0 !important;
+  padding-top: 16px !important;
+  border-top: 1px solid var(--hairline) !important;
+}
+
+.login-legal {
+  margin: 0 !important;
+}
+
+.onboarding,.onboarding-card {
+  padding: 0 !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+}
+
+.onboarding-card {
+  width: min(100%,560px) !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  padding: calc(8px + var(--safe-top)) max(var(--gutter),env(safe-area-inset-right)) calc(12px + var(--safe-end)) max(var(--gutter),env(safe-area-inset-left)) !important;
+}
+
+.onboarding .head-row {
+  margin-bottom: 14px !important;
+}
+
+.onboarding .brand {
+  color: var(--deep) !important;
+  font-size: 22px !important;
+  font-weight: 500 !important;
+}
+
+.onboarding :is(.progress-track,.step-track),.step-track,.assistant-step-track,.active-progress,.live-progress-track {
+  height: 7px !important;
+  background: var(--surface) !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+}
+
+:is(.progress-track,.step-track,.assistant-step-track,.active-progress,.live-progress-track)>span {
+  background: var(--accent) !important;
+  transition: width .3s ease !important;
+}
+
+.onboarding .step h1 {
+  font-size: clamp(26px,7vw,32px) !important;
+  line-height: 1.15 !important;
+  text-align: left !important;
+}
+
+.onboarding:is([data-stage=name],[data-stage=body],[data-stage=age],[data-stage=training],[data-stage=goal]) h1::after {
+  content: "" !important;
+  display: block !important;
+  margin: 20px auto !important;
+  height: clamp(95px,22dvh,210px) !important;
+  background: var(--foam) url('../../public/images/plates.svg') center/contain no-repeat !important;
+  border-radius: 28px !important;
+}
+
+.onboarding[data-stage=name] h1::after {
+  background-image: url('../../public/images/training-kit.svg') !important;
+  background-size: cover !important;
+  background-position: center 65% !important;
+  height: clamp(132px,31dvh,268px) !important;
+}
+
+.onboarding[data-stage=body] h1::after {
+  background-image: url('../../public/images/scale.svg') !important;
+  background-color: var(--lav) !important;
+}
+
+.onboarding[data-stage=goal] h1::after {
+  height: clamp(76px,14dvh,140px) !important;
+  background-color: var(--peach) !important;
+}
+
+.onboarding[data-stage=age] h1::after {
+  background-color: var(--lime) !important;
+}
+
+:where(.onboarding,.settings-wrap) :is(.theme-option,.appearance-option,.goal-options button,.workout-count-picker button,.profile-summary button,.plan-sessions>div,.big-number-field) {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 18px !important;
+}
+
+:where(.onboarding,.settings-wrap) :is(.theme-option,.appearance-option,.goal-options button,.workout-count-picker button):is(.selected,[aria-pressed=true]) {
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+  outline: 2px solid var(--accent) !important;
+  outline-offset: -2px !important;
+}
+
+:where(.onboarding,.settings-wrap,.planner-scroll,.assistant-options) :is(.selected,[aria-pressed=true]) .selection-dot {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+
+:where(.onboarding,.settings-wrap) :is(.theme-preview,.appearance-preview) {
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+}
+
+:where(.onboarding,.settings-wrap) :is(.preview-activity,.preview-card) {
+  background: #d4f5e7 !important;
+}
+
+:where(.onboarding,.settings-wrap) .preview-dock {
+  background: #e8f0eb !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+:where(.onboarding,.settings-wrap) .preview-dock i {
+  background: #006b58 !important;
+}
+
+:where(.onboarding,.settings-wrap) :is(.bmi-hero,.recommended-plan,.starting-projection,.pace-field) {
+  background: var(--foam) !important;
+  color: var(--deep) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 24px !important;
+}
+
+.onboarding :is(.plan-symbol,.plan-tag,.bmi-category) {
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+}
+
+.onboarding :is(.bmi-hero,.recommended-plan,.starting-projection) :is(strong,small,span,p,h2) {
+  color: var(--deep) !important;
+}
+
+.onboarding .next-btn {
+  background: var(--accent) !important;
+  color: var(--on-primary) !important;
+  border-radius: 40px !important;
+  height: 54px !important;
+}
+
+
+}
+}

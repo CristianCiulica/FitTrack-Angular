@@ -1,3 +1,10 @@
+@import './mobile/foundation.css';
+@import './mobile/access.css';
+@import './mobile/today.css';
+@import './mobile/training.css';
+@import './mobile/nutrition.css';
+@import './mobile/personal.css';
+@import './mobile/overlays.css';
 @import './motion.css';
 @import '../node_modules/ng-zorro-antd/style/index.min.css';
 @import '../node_modules/ng-zorro-antd/button/style/index.min.css';

@@ -1,0 +1,486 @@
+@layer compact {
+@media (max-width: 900px) {
+/* Training library and workout details */
+app-start-workout,app-workout-library,.workout-live,.program-dialog,.gym-plan-drawer {
+  --ink: var(--m-text) !important;
+  --muted: var(--ink-secondary) !important;
+  --blue: var(--accent) !important;
+  --library-group-bg: var(--surface) !important;
+  --library-card: var(--surface) !important;
+  --library-card-strong: var(--surface-strong) !important;
+  --library-subtle: var(--foam) !important;
+  --library-pill: var(--bg) !important;
+  --library-pill-active: var(--mint) !important;
+  --library-border: transparent !important;
+  --library-blur: none !important;
+  --library-shadow: none !important;
+  color: var(--ink) !important;
+}
+
+:root {
+  --m-text: #15201c !important;
+}
+
+:root[data-theme=dark] {
+  --m-text: #edf8f2 !important;
+}
+
+.library-search, .catalog-search,.find-search {
+  min-height: 50px !important;
+  border-radius: 28px !important;
+  background: var(--surface) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding-inline: 16px !important;
+}
+
+.library-search input, .catalog-search input, .find-search input {
+  background: none !important;
+  border: 0 !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+
+.library-heading .search-toggle {
+  background: var(--surface) !important;
+  color: var(--deep) !important;
+}
+
+.library-toolbar {
+  margin: 4px 0 16px !important;
+}
+
+.active-program {
+  background: var(--foam) !important;
+  padding: 18px !important;
+  gap: 12px !important;
+  border: 0 !important;
+  border-radius: 26px !important;
+  margin: 0 0 16px !important;
+  box-shadow: none !important;
+}
+
+.active-program-copy::before,.program-detail-intro::before,.single-session-intro::before {
+  content: "" !important;
+  float: right !important;
+  background: url('../../public/images/plates.svg') center/contain no-repeat !important;
+  width: min(30%,124px) !important;
+  aspect-ratio: 1 !important;
+  margin: 0 0 8px 10px !important;
+}
+
+.active-program-copy h2,.program-detail-intro h2,.single-session-intro h2 {
+  font-size: clamp(22px,6.1vw,28px) !important;
+  font-weight: 500 !important;
+  line-height: 1.15 !important;
+  letter-spacing: -.03em !important;
+  color: var(--deep) !important;
+  text-wrap: balance !important;
+  overflow-wrap: anywhere !important;
+}
+
+.active-progress {
+  clear: both !important;
+  background: var(--mint) !important;
+}
+
+.active-program :is(p,small,.library-eyebrow),.program-category,.library-eyebrow {
+  color: var(--ink-secondary) !important;
+  letter-spacing: .025em !important;
+}
+
+.active-program .stop-plan-link {
+  color: var(--red) !important;
+  background: transparent !important;
+}
+
+.library-group,.plan-card,.program-detail-band,.program-exercises,.program-cardio,.summary-exercises,.exercise-card,.plan-guidance,.wm-exercise,.month-list,.history-content .run-details {
+  background: var(--surface) !important;
+  border: 0 !important;
+  border-radius: 24px !important;
+  box-shadow: none !important;
+}
+
+.library-section-heading h2,.history-content .month-heading h2 {
+  font-size: 20px !important;
+  letter-spacing: -.02em !important;
+  color: var(--ink) !important;
+  font-weight: 500 !important;
+}
+
+.library-row {
+  min-height: 74px !important;
+  background: none !important;
+  border-color: var(--hairline) !important;
+  box-shadow: none !important;
+}
+
+.library-row-open :is(strong,b),.history-content .entry-name strong {
+  font-size: 16px !important;
+  color: var(--ink) !important;
+  font-weight: 500 !important;
+}
+
+.library-row .session-mark,.history-content .type-icon {
+  flex: none !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 50% !important;
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+}
+
+.library-row:nth-child(3n+2) .session-mark,.history-content .month-list>details:nth-child(3n+2) .type-icon {
+  background: var(--lav) !important;
+  color: var(--violet) !important;
+}
+
+.library-row:nth-child(3n+3) .session-mark {
+  background: var(--peach) !important;
+  color: var(--rust) !important;
+}
+
+.library-trash,.stop-plan-link,.wm-remove {
+  color: var(--red) !important;
+  min-height: 48px !important;
+}
+
+.create-workout-card {
+  background: var(--foam) !important;
+  color: var(--deep) !important;
+  border: 0 !important;
+  border-radius: 24px !important;
+}
+
+.create-card-plus,.wm-add,.wm-count {
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+  border: none !important;
+  border-radius: 28px !important;
+}
+
+.library-empty:has(h3),.history-content .empty {
+  background: var(--foam) !important;
+  border: none !important;
+  border-radius: 24px !important;
+  padding: 20px !important;
+  text-align: center !important;
+  color: var(--deep) !important;
+}
+
+.library-empty:has(h3)::before,.history-content .empty::before {
+  content: "" !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100px !important;
+  margin: auto auto 12px !important;
+  background: url('../../public/images/plates.svg') center/contain no-repeat !important;
+}
+
+.program-dialog,.program-detail-screen,.program-detail-screen>header,.program-detail-screen>footer,.program-footer-inner,.plan-drawer,.training-screen,.planner-header,.planner-footer,.nutrition-screen,.chat-container,.chat-header-modern,.assistant-footer,.wm-form,.wm-footer {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+  border-color: var(--hairline) !important;
+  backdrop-filter: none !important;
+}
+
+.program-detail-intro,.single-session-intro,.plan-intro,.gym-plan-intro,.summary-metrics,.meal-heading.meal-recommendation {
+  background: var(--foam) !important;
+  padding: 16px !important;
+  border: 0 !important;
+  border-radius: 24px !important;
+  display: flow-root !important;
+}
+
+.program-detail-intro,.single-session-intro {
+  margin-bottom: 16px !important;
+}
+
+.program-detail-facts {
+  clear: both !important;
+}
+
+.program-detail-band {
+  padding: 14px !important;
+}
+
+:is(.program-detail-screen,.plan-week,.wm-form,.wizard-main,.assistant-body) :is(.day-check,.choice-symbol,.exercise-order,.wm-exercise-num,.plan-chip,.day-dot,.load-reference) {
+  background: var(--lav) !important;
+  color: var(--violet) !important;
+  border: 0 !important;
+  border-radius: 20px !important;
+}
+
+:is(.month-map,.saved-day-tabs,.weekday-picker,.choice-stack,.equipment-grid,.assistant-options) button {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+:is(.month-map,.saved-day-tabs,.weekday-picker,.choice-stack,.equipment-grid,.assistant-options) button:is([aria-pressed=true],[aria-selected=true],.current,.active,.selected,.chosen) {
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+  outline: 2px solid var(--accent) !important;
+  outline-offset: -2px !important;
+}
+
+:is(.month-map,.weekday-picker) .filled,.day-check.filled,.step-track>i,.assistant-step-track>i,.difficulty-track .filled {
+  background: var(--accent) !important;
+  color: var(--on-primary) !important;
+}
+
+:where(.program-detail-screen,.plan-week,.assistant-body,.wizard-main,.wm-form,.planner-scroll,.history-content) :is(.library-text-button,.quiet-action,.swap-button,.swap-cancel,.more-exercises,.restart-meal,.action:not(.danger),.journal-link) {
+  color: var(--accent) !important;
+  background: none !important;
+  min-height: 44px !important;
+}
+
+.wizard-main h2,.assistant-question h2,.live-exercise-head h1,.session-summary h1 {
+  font-size: clamp(24px,6.7vw,32px) !important;
+  font-weight: 500 !important;
+  color: var(--ink) !important;
+  letter-spacing: -.025em !important;
+}
+
+:is(.wizard-main,.assistant-body) :is(.choice,.equipment-choice,.assistant-options button) {
+  border-radius: 20px !important;
+  padding: 14px !important;
+  min-height: 64px !important;
+}
+
+:is(.wizard-main,.assistant-body,.planner-scroll) :is(.muted,.field-note,.step-caption,.progress-copy,.option-copy small,.session-duration) {
+  color: var(--ink-secondary) !important;
+  font-size: 14px !important;
+}
+
+:is(.assistant-result,.meal-ingredients,.meal-nutrients>div,.session-title,.swap-panel,.plan-sources,.plan-guidance) {
+  background: var(--surface) !important;
+  border: 0 !important;
+  border-radius: 20px !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+
+.wm-form :is(.wm-exercises,.wm-footer,.wm-input,.wm-subfield,.wm-section-head) {
+  color: var(--ink) !important;
+  border-color: var(--hairline) !important;
+}
+
+/* Active training stays free of illustrative artwork. */
+.workout-live {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  padding-inline: max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right)) !important;
+}
+
+.workout-live::before,.workout-live::after,.live-weight::before,.live-weight::after {
+  display: none !important;
+}
+
+.live-progress-ring strong,.session-clock,.exercise-position,.live-weight .value,.up-next strong,.treadmill-energy,.summary-saved {
+  color: var(--accent) !important;
+}
+
+.live-body {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  justify-content: safe center !important;
+  overscroll-behavior: contain !important;
+}
+
+.live-body>* {
+  flex-shrink: 0 !important;
+  max-width: 100% !important;
+}
+
+.workout-live .live-stats {
+  display: flex !important;
+  gap: 8px !important;
+  align-items: stretch !important;
+  width: 100% !important;
+}
+
+.workout-live .live-stat {
+  flex: 1 !important;
+  min-width: 0 !important;
+  background: var(--lav) !important;
+  color: var(--violet) !important;
+  border-radius: 20px !important;
+  padding: 10px 4px !important;
+  overflow-wrap: anywhere !important;
+}
+
+.workout-live .live-stat:first-child {
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+}
+
+.workout-live .live-stat:nth-child(3) {
+  background: var(--peach) !important;
+  color: var(--rust) !important;
+}
+
+.workout-live .live-stat :is(label,.value) {
+  color: inherit !important;
+}
+
+.live-weight,.treadmill-setup,.hold-timer,.review-counts,.rest-next,.session-summary {
+  background: var(--foam) !important;
+  color: var(--deep) !important;
+  border: 0 !important;
+  border-radius: 24px !important;
+  box-shadow: none !important;
+}
+
+.live-weight :is(.live-adjust label,.previous-performance) {
+  color: var(--ink-secondary) !important;
+  border-color: var(--hairline) !important;
+}
+
+.workout-live .weight-input {
+  color: var(--deep) !important;
+  background: none !important;
+  font-size: clamp(28px,4.7dvh,42px) !important;
+  line-height: 1.2 !important;
+  font-weight: 500 !important;
+}
+
+.stepper-btn,.timer-adjust .lg-button,.repeat-set,.drop-set-controls button,.hold-controls button {
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+  min-height: 48px !important;
+  border-radius: 28px !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.stepper-btn {
+  min-width: 48px !important;
+}
+
+.workout-live .timer-display,dialog .readout {
+  color: var(--deep) !important;
+  font-variant-numeric: tabular-nums !important;
+  font-weight: 500 !important;
+}
+
+.workout-live :is(.up-next,.set-navigation,.live-actions) {
+  background: var(--bg) !important;
+  border-color: var(--hairline) !important;
+}
+
+.workout-live .live-primary .lg-button,dialog[aria-labelledby=rest-picker-title] .start,.workout-live .save-session:not(:disabled),.summary-primary .lg-button {
+  background: var(--accent) !important;
+  color: var(--on-primary) !important;
+  border-radius: 32px !important;
+  min-height: 52px !important;
+  border: 0 !important;
+}
+
+.workout-live :is(.live-stop,.live-stop .lg-button) {
+  background: var(--error-container) !important;
+  color: var(--red) !important;
+  border-radius: 30px !important;
+}
+
+.workout-live .set-navigation button {
+  color: var(--accent) !important;
+}
+
+.workout-live .timer-adjust .lg-button,.live-body .hold-controls .lg-button,.session-summary .summary-actions .lg-button {
+  color: var(--deep) !important;
+  background: var(--mint) !important;
+}
+
+.save-line span,dialog[aria-labelledby=rest-picker-title] .cursor {
+  background: var(--accent) !important;
+}
+
+/* Runs and history */
+.history-content {
+  --history-surface: var(--surface) !important;
+  --history-line: var(--hairline) !important;
+  --history-icon-bg: var(--mint) !important;
+  --history-month-ink: var(--ink) !important;
+  --history-muted-ink: var(--ink-secondary) !important;
+  --history-tabs-bg: var(--surface) !important;
+  --history-pill-active: var(--mint) !important;
+}
+
+.history-content .month-list {
+  overflow: hidden !important;
+}
+
+.history-content .entry-heading {
+  min-height: 72px !important;
+}
+
+.history-content .metrics {
+  background: var(--foam) !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+}
+
+.run-top {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  border: none !important;
+}
+
+.run-top .weather-card,.recovery-card,.live-status,.calibration-panel,.live-panel,.recenter,.run-recap {
+  background: var(--surface-strong) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+  backdrop-filter: none !important;
+}
+
+.run-top .weather-card {
+  background: var(--foam) !important;
+  border-radius: 20px !important;
+  padding: 6px !important;
+}
+
+.run-top .weather-card::before,.recovery-card::before {
+  display: none !important;
+}
+
+.run-dashboard .run-start .lg-button,.run-recap button {
+  background: var(--accent) !important;
+  color: var(--on-primary) !important;
+  border-radius: 32px !important;
+  height: 56px !important;
+}
+
+.run-hud {
+  --run-secondary: var(--ink-secondary) !important;
+  --run-text: var(--ink) !important;
+  --run-panel: var(--surface-strong) !important;
+}
+
+.live-panel .live-time strong {
+  font-size: clamp(34px,6dvh,44px) !important;
+  color: var(--deep) !important;
+  font-weight: 500 !important;
+}
+
+.live-panel .live-stats {
+  background: var(--foam) !important;
+  color: var(--deep) !important;
+  border-radius: 20px !important;
+  padding: 12px 0 !important;
+}
+
+.live-panel .live-stats dd {
+  color: var(--deep) !important;
+}
+
+.run-dashboard .weather-location,.weather-summary-main strong {
+  color: var(--deep) !important;
+}
+
+
+}
+}

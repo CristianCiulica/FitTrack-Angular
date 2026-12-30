@@ -1,0 +1,342 @@
+@layer compact {
+@media (max-width: 900px) {
+.app-layout:not(.run-layout) .main-layout {
+  padding-bottom: var(--dock-space) !important;
+}
+
+ft-navigation:has(.m-secondary) .main-layout {
+  padding-bottom: var(--safe-end) !important;
+}
+
+.mobile-menu-content {
+  padding: calc(10px + var(--safe-top)) max(16px,env(safe-area-inset-right)) 22px max(16px,env(safe-area-inset-left)) !important;
+}
+
+:where(.progress-page,.account-page,.profile-page,.weight-page,.measure-page,.settings-wrap,.nutrition-page,.history-content,.container) .page-heading {
+  margin: 0 0 16px !important;
+}
+
+:where(.activity-calendar,.month-browser,.weekly-focus,.profile-overview,.weight-journey,.profile-form-card,.profile-badges,.weight-card,.settings-card,.measure-page .panel,.session-list,.day-detail,.medal-list,.showcase,.measurement-link) {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border: 0 !important;
+  border-radius: 24px !important;
+  padding: 16px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.summary-metrics {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 16px !important;
+}
+
+.activity-calendar .days-grid .day {
+  border-radius: 50% !important;
+  border: 0 !important;
+  color: var(--ink) !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.activity-calendar .day.active,.legend-active,.day-detail .trained,.measurement-link,.medal-row[aria-pressed=true] {
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+}
+
+.activity-calendar .day.active {
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+}
+
+.activity-calendar .day.future {
+  color: var(--ink-secondary) !important;
+  opacity: .55 !important;
+}
+
+.activity-calendar .day.today {
+  outline: 1.5px solid var(--accent) !important;
+  outline-offset: -2px !important;
+}
+
+.activity-calendar .days-grid .day.selected,.month-options button[aria-pressed=true] {
+  background: var(--accent) !important;
+  color: var(--on-primary) !important;
+}
+
+.activity-calendar .day-detail,.session-list {
+  padding: 12px !important;
+  background: var(--surface-strong) !important;
+  border-radius: 18px !important;
+}
+
+.progress-intro .lg-button,.avatar-edit,.badge-selection,.progress-information .goals-link {
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+  border: 0 !important;
+  border-radius: 26px !important;
+  box-shadow: none !important;
+}
+
+.progress-intro .lg-button {
+  min-width: 48px !important;
+  height: 48px !important;
+}
+
+.progress-information .goals-link {
+  padding: 8px 14px !important;
+  min-height: 44px !important;
+  font-size: 14px !important;
+}
+
+.weekly-focus,.showcase,.profile-page .weight-journey,.weight-card:has(.weight-chart-head),.measure-page .atlas {
+  background: var(--foam) !important;
+  color: var(--deep) !important;
+  border: 0 !important;
+  border-radius: 24px !important;
+  box-shadow: none !important;
+}
+
+.weekly-focus {
+  margin: 16px 0 !important;
+}
+
+.weekly-focus strong,.current-weight,.measure-page .value strong {
+  font-size: clamp(32px,8vw,40px) !important;
+  font-weight: 500 !important;
+  line-height: 1.14 !important;
+}
+
+.month-overview {
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+}
+
+.progress-stats {
+  display: grid !important;
+  grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  gap: 8px !important;
+}
+
+.progress-stats .stat-card>strong {
+  font-size: clamp(24px,6.6vw,32px) !important;
+}
+
+.progress-stats .stat-card>span {
+  font-size: clamp(11px,3.2vw,14px) !important;
+}
+
+.achievements-screen,.achievements-header,.achievements-scroll,.collection {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+}
+
+.medal-row,.badge-choice {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+:is(.medal-row,.badge-choice):is(.selected,[aria-pressed=true],.featured) {
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+}
+
+.profile-overview {
+  background: none !important;
+  padding: 0 !important;
+}
+
+.profile-identity {
+  gap: 16px !important;
+  margin-block: 8px 20px !important;
+}
+
+.profile-avatar {
+  width: 78px !important;
+  height: 78px !important;
+  border-radius: 50% !important;
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+}
+
+.profile-page :is(.weight-journey,.profile-badges,.profile-form-card,.measurement-link) {
+  margin: 0 0 16px !important;
+  padding: 16px !important;
+}
+
+.profile-page .measurement-link {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  background: var(--lav) !important;
+  color: var(--violet) !important;
+}
+
+.profile-page :is(.journey-heading a,.form-heading a,.badge-manage,.form-divider,.remove-avatar) {
+  color: var(--accent) !important;
+}
+
+.profile-page .journey-values strong {
+  font-size: clamp(17px,4.7vw,22px) !important;
+  font-weight: 500 !important;
+}
+
+.profile-page .badge-choice {
+  min-height: 56px !important;
+}
+
+.profile-page :is(.profile-field,.form-heading,.journey-time) {
+  color: var(--ink-secondary) !important;
+}
+
+.weight-change,.weight-entry-actions button:not(.danger),.measure-page .delta {
+  color: var(--accent) !important;
+}
+
+.weight-empty::before {
+  content: "" !important;
+  display: block !important;
+  width: 100% !important;
+  height: 130px !important;
+  margin: 12px auto !important;
+  background: url('../../public/images/scale.svg') center/contain no-repeat !important;
+}
+
+.weight-empty .empty-trend {
+  display: none !important;
+}
+
+.weight-plot .chart-line,.measure-page .plot path[stroke] {
+  stroke: var(--accent) !important;
+}
+
+.weight-plot .chart-point {
+  fill: var(--accent) !important;
+}
+
+.weight-plot stop {
+  stop-color: var(--accent) !important;
+}
+
+.weight-form button,.weight-entry-actions button {
+  border-radius: 28px !important;
+  min-height: 48px !important;
+}
+
+.measure-page .toolbar .segments {
+  width: min(35%,154px) !important;
+  flex: none !important;
+}
+
+.measure-page .toolbar .primary {
+  flex: 1 !important;
+  min-width: 150px !important;
+  padding: 10px !important;
+  font-size: 14px !important;
+}
+
+.measure-page .panel.trend {
+  background: var(--lav) !important;
+}
+
+.measure-page .reading {
+  min-height: 56px !important;
+}
+
+.atlas .figure img {
+  filter: none !important;
+}
+
+.atlas .pin::before {
+  box-shadow: 0 0 0 5px #002f2733 !important;
+  background: var(--violet) !important;
+  width: 15px !important;
+  height: 15px !important;
+}
+
+.atlas .pin.logged::before {
+  background: #006b58 !important;
+}
+
+.measurement-editor :is(.dialog-head,.workspace,footer) {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  border-color: var(--hairline) !important;
+}
+
+.measurement-editor :is(.instructions,.comparison) {
+  background: var(--foam) !important;
+  border-radius: 20px !important;
+  padding: 14px !important;
+}
+
+.measurement-editor .atlas {
+  background: var(--surface) !important;
+  border-radius: 24px !important;
+}
+
+.settings-wrap {
+  --settings-text: var(--ink) !important;
+  --settings-muted: var(--ink-secondary) !important;
+  --settings-accent: var(--accent) !important;
+  --settings-divider: var(--hairline) !important;
+  --settings-selected: var(--mint) !important;
+  --settings-danger: var(--red) !important;
+  --settings-selection-shadow: none !important;
+}
+
+.settings-wrap .settings-card {
+  border: 0 !important;
+  background: var(--surface) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 24px !important;
+}
+
+.settings-wrap .ant-card-body {
+  padding: 16px !important;
+}
+
+.settings-wrap .effects-section {
+  display: grid !important;
+  gap: 12px !important;
+}
+
+.settings-wrap :is(.setting-copy,.appearance-section) strong {
+  font-size: 17px !important;
+  font-weight: 500 !important;
+}
+
+.settings-wrap .setting-row {
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+}
+
+.settings-wrap .setting-row .lg-button {
+  min-height: 48px !important;
+  border-radius: 28px !important;
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+  padding: 0 18px !important;
+}
+
+.settings-wrap .danger-card .ant-btn-dangerous {
+  background: var(--error-container) !important;
+  color: var(--red) !important;
+  border: none !important;
+  border-radius: 28px !important;
+  min-height: 48px !important;
+}
+
+.settings-wrap .setting-row a {
+  color: var(--accent) !important;
+}
+
+
+}
+}

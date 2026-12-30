@@ -18,12 +18,27 @@ export class ThemeService {
   private readonly document = inject(DOCUMENT);
   private readonly window = this.document.defaultView;
   private readonly media = this.window?.matchMedia?.('(prefers-color-scheme: dark)');
+  private readonly compact = this.window?.matchMedia?.('(max-width: 900px)');
+  readonly mobile = signal(this.compact?.matches ?? false);
+  readonly neutralNav = signal(this.readNeutral());
+
+  setNeutral(value: boolean): void {
+    this.neutralNav.set(value);
+    try { this.window?.localStorage.setItem('fittrack_nav_neutral', String(value)); } catch { /* session only */ }
+    this.apply();
+  }
+
+  private readNeutral(): boolean {
+    try { return this.window?.localStorage.getItem('fittrack_nav_neutral') === 'true'; }
+    catch { return false; }
+  }
+
   private readonly selected = signal<ThemePreference>(this.readPreference());
   readonly isAndroid = lightweightGlass(this.window?.navigator.userAgent ?? '', Capacitor.getPlatform());
   private readonly effects = signal<EffectStyle>(this.readEffects());
   private readonly reduced = this.window?.matchMedia?.('(prefers-reduced-transparency: reduce), (prefers-contrast: more)');
   private readonly reduceTransparency = signal(this.reduced?.matches ?? false);
-  readonly useSimpleControls = computed(() => this.reduceTransparency() || this.effects() === 'blur');
+  readonly useSimpleControls = computed(() => this.mobile() || this.reduceTransparency() || this.effects() === 'blur');
   readonly effectStyle = this.effects.asReadonly();
   private readonly resolved = signal<'light' | 'dark'>('light');
 
@@ -31,11 +46,21 @@ export class ThemeService {
   readonly theme = this.resolved.asReadonly();
 
   constructor() {
+    const resize = () => {
+      this.mobile.set(this.compact?.matches ?? false);
+      this.apply();
+    };
+    this.compact?.addEventListener('change', resize);
+    inject(DestroyRef).onDestroy(() => this.compact?.removeEventListener('change', resize));
     this.apply();
     const systemChanged = () => {
       if (this.selected() === 'system') this.apply();
     };
     const storageChanged = (event: StorageEvent) => {
+      if (event.key === 'fittrack_nav_neutral' || event.key === null) {
+        this.neutralNav.set(this.readNeutral());
+        this.apply();
+      }
       if (event.key !== THEME_STORAGE_KEY && event.key !== EFFECTS_STORAGE_KEY && event.key !== null) return;
       if (event.key !== THEME_STORAGE_KEY) this.effects.set(this.readEffects());
       if (event.key !== EFFECTS_STORAGE_KEY) this.selected.set(this.readPreference());
@@ -130,7 +155,9 @@ export class ThemeService {
     this.document.documentElement.dataset['effects'] = this.effects();
     this.document.documentElement.dataset['renderer'] = this.isAndroid || this.reduceTransparency() ? 'solid' : 'default';
     this.document.documentElement.style.colorScheme = theme;
-    this.document.documentElement.style.backgroundColor = theme === 'dark' ? '#000000' : '#ffffff';
-    this.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff');
+    const canvas = this.mobile() ? (theme === 'dark' ? '#101915' : '#f7faf6') : (theme === 'dark' ? '#000000' : '#ffffff');
+    this.document.documentElement.dataset['navigation'] = this.neutralNav() ? 'neutral' : 'mint';
+    this.document.documentElement.style.backgroundColor = canvas;
+    this.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
   }
 }

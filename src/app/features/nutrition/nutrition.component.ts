@@ -177,6 +177,8 @@ export class NutritionComponent {
   });
   readonly hasReviewHistory = computed(() => this.records().filter(row => row.kind === 'complete').length >= 21);
   readonly week = computed(() => weeklyNutrition(this.records(), this.date()));
+  readonly weeklyPeak = computed(() => Math.max(1, this.target() ?? 0,
+    ...this.week().map(day => day.incomplete.kcal ? 0 : day.values.kcal)));
   readonly loggedDays = computed(() => this.week().filter((day) => day.count > 0).length);
   readonly average = computed(() =>
     Object.fromEntries(

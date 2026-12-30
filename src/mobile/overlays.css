@@ -1,0 +1,199 @@
+@layer compact {
+@media (max-width: 900px) {
+dialog, .ant-modal-content, .ant-modal-header, .ant-modal-body, .ant-modal-footer,.ant-drawer-content,.ant-drawer-header,.ant-drawer-body,.ant-select-dropdown,.ant-picker-dropdown .ant-picker-panel-container {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  border-color: var(--hairline) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+dialog, .ant-modal-content,.ant-picker-dropdown .ant-picker-panel-container {
+  border: none !important;
+  border-radius: 28px !important;
+}
+
+dialog::backdrop,.ant-modal-mask,.ant-drawer-mask {
+  background: rgb(0 26 21 / 42%) !important;
+  backdrop-filter: none !important;
+}
+
+dialog:is(.achievements-dialog,.program-dialog,.training-dialog,.nutrition-screen,.nutrition-editor:not(.portion-sheet)),.program-detail-screen,.training-screen,.nutrition-screen .chat-container {
+  border-radius: 0 !important;
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+}
+
+dialog:is(.portion-sheet,[aria-labelledby=water-title],[aria-labelledby=rest-picker-title]) {
+  width: min(100%,520px) !important;
+  max-width: 100% !important;
+  margin: auto auto 0 !important;
+  border-radius: 28px 28px 0 0 !important;
+  padding-bottom: max(20px,var(--safe-end)) !important;
+  max-height: 92dvh !important;
+  overflow-y: auto !important;
+}
+
+dialog:is(.portion-sheet,[aria-labelledby=water-title],[aria-labelledby=rest-picker-title])::before,.ant-drawer-bottom .ant-drawer-content::before {
+  content: "" !important;
+  display: block !important;
+  width: 36px !important;
+  height: 4px !important;
+  flex-shrink: 0 !important;
+  margin: 12px auto !important;
+  border-radius: 4px !important;
+  background: var(--outline) !important;
+}
+
+.ant-drawer-bottom .ant-drawer-content {
+  border-radius: 28px 28px 0 0 !important;
+}
+
+.ant-modal-title,.ant-drawer-title,.ant-modal-close,.ant-drawer-close,.app-confirmation h2 {
+  color: var(--ink) !important;
+  font-weight: 500 !important;
+  font-size: 21px !important;
+}
+
+.app-confirmation,.ant-modal-content {
+  --confirm-panel: var(--bg) !important;
+  --confirm-text: var(--ink) !important;
+  --confirm-secondary: var(--ink-secondary) !important;
+  --confirm-divider: var(--hairline) !important;
+  --confirm-danger: var(--red) !important;
+}
+
+.app-confirmation p,.ant-modal-body label {
+  color: var(--ink-secondary) !important;
+}
+
+.confirmation-stats>div {
+  background: var(--lav) !important;
+  color: var(--violet) !important;
+  border-radius: 18px !important;
+  padding: 12px !important;
+}
+
+.confirmation-actions button,.ant-modal-footer .ant-btn {
+  border: 0 !important;
+  border-radius: 32px !important;
+  min-height: 48px !important;
+  color: var(--deep) !important;
+  background: var(--surface) !important;
+  font-size: 15px !important;
+}
+
+.confirmation-actions :is(.confirmation-secondary,.confirmation-proceed:not(.confirmation-danger)),.ant-modal-footer .ant-btn-primary,.ant-picker-cell-selected .ant-picker-cell-inner,.ant-select-item-option-selected {
+  background: var(--accent) !important;
+  color: var(--on-primary) !important;
+}
+
+.confirmation-actions .confirmation-danger,.ant-modal-footer .ant-btn-dangerous {
+  background: var(--error-container) !important;
+  color: var(--red) !important;
+}
+
+.ant-message {
+  top: auto !important;
+  bottom: var(--dock-space) !important;
+  padding-inline: 12px !important;
+}
+
+.ant-message .ant-message-notice-content {
+  display: inline-flex !important;
+  align-items: center !important;
+  text-align: left !important;
+  background: var(--ink) !important;
+  color: var(--bg) !important;
+  border-radius: 14px !important;
+  min-height: 50px !important;
+  padding: 14px 18px !important;
+  font: 500 14px/1.45 var(--font-stack) !important;
+  box-shadow: none !important;
+}
+
+.ant-message-notice-content .anticon {
+  color: inherit !important;
+}
+
+.ant-picker-cell-in-view,.ant-picker-header,.ant-picker-header button,.ant-select-item {
+  color: var(--ink) !important;
+}
+
+.ant-picker-cell-inner {
+  border-radius: 50% !important;
+}
+
+input[type=range] {
+  accent-color: var(--accent) !important;
+  min-height: 44px !important;
+}
+
+:where(.remember-row,.badge-choice) input:checked+.switch-track,.badge-choice[aria-pressed=true] .switch-track {
+  background: var(--accent) !important;
+}
+
+ft-action.auth-primary .lg-button, .live-primary .lg-button,.summary-actions .summary-primary .lg-button {
+  background: var(--accent) !important;
+  color: var(--on-primary) !important;
+}
+
+:where(.auth-primary,.start-cta,.login-email-btn,.next-btn,.meal-next,.library-primary,.primary,.save-profile,.run-start) {
+  isolation: isolate !important;
+}
+
+:is(.start-cta,.login-email-btn,.next-btn,.meal-next,.library-primary,.main-actions .primary,.save-profile,.m-dock a,.login-content .lg-button,.register-content .lg-button,.live-primary .lg-button) {
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+:is(.start-cta,.login-email-btn,.next-btn,.meal-next,.library-primary,.main-actions .primary,.save-profile,.m-dock a,.login-content .lg-button,.register-content .lg-button,.live-primary .lg-button)::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  background: radial-gradient(circle,currentColor 68%,transparent 69%) center/100% auto !important;
+  opacity: 0 !important;
+  transform: scale(.04) !important;
+  transition: opacity .28s ease,transform .28s ease !important;
+}
+
+:is(.start-cta,.login-email-btn,.next-btn,.meal-next,.library-primary,.main-actions .primary,.save-profile,.m-dock a,.login-content .lg-button,.register-content .lg-button,.live-primary .lg-button):active::after {
+  opacity: .13 !important;
+  transform: scale(1.6) !important;
+  transition: transform .26s ease-out,opacity .06s ease-in !important;
+}
+
+
+}
+}
+
+@media (max-width:900px) and (prefers-reduced-motion:no-preference) {
+  @keyframes ft-panel-in { from { opacity:0; translate:0 10px } }
+  @keyframes ft-pill-in { from { scale:.6 1; opacity:.5 } }
+  @keyframes ft-track-in { from { scale:1 0 } }
+  @keyframes ft-gauge-in { from { stroke-dasharray:0 100 } }
+  .m-dock .current span { animation:ft-pill-in .24s cubic-bezier(.2,0,0,1) }
+  .m-gauge circle:last-child { animation:ft-gauge-in .33s ease-out }
+  .m-week-chart i { transform-origin:bottom; animation:ft-track-in .32s ease-out }
+  .m-email .login-email-form,.m-gauge+span,.active-program,.library-group,.session-summary,.nutrition-shell .insights,
+  .activity-calendar .day-detail,.setting-row,.meal-summary,.weight-change,dialog.portion-sheet[open],.workout-live .live-exercise-head {
+    animation:ft-panel-in .26s cubic-bezier(.2,0,0,1) backwards;
+  }
+}
+@media (max-width:900px) and (prefers-reduced-motion:reduce) {
+  @layer compact {
+    .route-shell :is(button,a,svg,circle,progress),.m-week-chart i,.m-gauge circle,.m-dock span,button::after,a::after { transition:none !important; animation:none !important }
+    .route-shell :is(a,button):active { scale:1 !important }
+  }
+}
+@media (max-width:900px) and (max-height:500px) {
+  @layer compact {
+    .run-dashboard:not(:has(.live-panel)) { padding-bottom:calc(68px + var(--safe-end)) !important }
+    ft-navigation .bar>.m-dock { padding-block:4px !important }
+    .run-top .weather-card { padding:0 !important }
+    .login-shell:not(.m-email)::before { height:130px !important; min-height:130px !important }
+    .live-panel .live-stats { padding:4px 0 !important }
+    .onboarding .step h1::after { display:none !important }
+  }
+}

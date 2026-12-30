@@ -1,3 +1,8 @@
+@if (secondary()) {
+  <button type="button" aria-label="Back" class="m-back" (click)="back()">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+  </button>
+} @else {
 <button
   type="button"
   class="hamburger"
@@ -12,6 +17,7 @@
   <span></span>
 </button>
 
+}
 <nz-drawer
   *ngIf="menuCreated()"
   [nzVisible]="open()"

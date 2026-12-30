@@ -1,0 +1,431 @@
+@layer compact {
+@media (max-width: 900px) {
+app-nutrition,.nutrition-editor,.portion-sheet,app-plate-review {
+  --nutrition-panel: var(--surface) !important;
+  --nutrition-control-bg: var(--foam) !important;
+  --nutrition-border: transparent !important;
+  --nutrition-muted: var(--ink-secondary) !important;
+  --nutrition-shadow: none !important;
+  --nutrition-blur: none !important;
+  --protein-color: var(--accent) !important;
+  --carbs-color: var(--violet) !important;
+  --fat-color: var(--rust) !important;
+  --nutrition-ring-track: var(--mint) !important;
+  --sheet-text: var(--ink) !important;
+  --sheet-secondary: var(--ink-secondary) !important;
+  --sheet-surface: var(--bg) !important;
+  --sheet-line: var(--hairline) !important;
+  --sheet-fact: var(--surface) !important;
+  --sheet-tag: var(--foam) !important;
+  --sheet-active: var(--mint) !important;
+  --sheet-accent: var(--accent) !important;
+  --meal-canvas: var(--foam) !important;
+  --meal-accent: var(--accent) !important;
+  --meal-muted: var(--ink-secondary) !important;
+  --meal-line: var(--outline) !important;
+  color: var(--ink) !important;
+}
+
+app-nutrition {
+  padding-inline: max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right)) !important;
+}
+
+app-nutrition :is(.dashboard-week,.nutrition-shell,.nutrition-header) {
+  width: 100% !important;
+  max-width: 680px !important;
+  margin-inline: auto !important;
+}
+
+.nutrition-header {
+  padding-top: calc(10px + var(--safe-top)) !important;
+  margin-bottom: 8px !important;
+}
+
+.nutrition-header .library {
+  color: var(--deep) !important;
+  background: var(--mint) !important;
+  padding-inline: 14px !important;
+}
+
+.nutrition-shell .overview {
+  padding: 0 !important;
+  margin-top: 14px !important;
+  background: none !important;
+  border: 0 !important;
+}
+
+.nutrition-shell .daily-heading {
+  margin: 0 !important;
+  border-radius: 26px 26px 0 0 !important;
+  background: var(--foam) !important;
+  padding: 14px 18px 0 !important;
+}
+
+.nutrition-shell .daily-summary {
+  background: var(--foam) !important;
+  border-radius: 0 0 26px 26px !important;
+  padding: 8px 18px 18px !important;
+}
+
+.nutrition-shell .daily-numbers dd,.daily-heading h2 {
+  color: var(--deep) !important;
+  font-weight: 500 !important;
+}
+
+.nutrition-shell .daily-numbers .energy strong {
+  font-size: clamp(26px,8vw,36px) !important;
+  line-height: 1.15 !important;
+}
+
+.calorie-ring strong {
+  color: var(--deep) !important;
+  font-weight: 500 !important;
+}
+
+.calorie-ring.over-goal::before {
+  background: conic-gradient(var(--rust) var(--progress),var(--peach) 0) !important;
+}
+
+ft-macro-summary {
+  --protein: var(--accent) !important;
+  --carbs: var(--violet) !important;
+  --fat: var(--rust) !important;
+  border: 0 !important;
+  padding: 12px 0 0 !important;
+}
+
+ft-macro-summary dl>div,.app-layout .metric,.progress-stats .stat-card,app-plate-review .macros>*,.meal-nutrients>div,.averages>div {
+  min-width: 0 !important;
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+  border: 0 !important;
+  padding: 12px clamp(8px,2.7vw,16px) !important;
+  border-radius: 18px !important;
+  text-align: left !important;
+  overflow-wrap: anywhere !important;
+  box-shadow: none !important;
+}
+
+ft-macro-summary dl>div:nth-child(2),.app-layout .metric:nth-child(2),.progress-stats .stat-card:nth-child(2),app-plate-review .macros>*:nth-child(2),.meal-nutrients>div:nth-child(2),.averages>div:nth-child(3) {
+  background: var(--lav) !important;
+  color: var(--violet) !important;
+}
+
+ft-macro-summary dl>div:nth-child(3),.app-layout .metric:nth-child(3),.progress-stats .stat-card:nth-child(3),app-plate-review .macros>*:nth-child(3),.meal-nutrients>div:nth-child(3),.averages>div:nth-child(4) {
+  background: var(--peach) !important;
+  color: var(--rust) !important;
+}
+
+ft-macro-summary dt i {
+  display: none !important;
+}
+
+:is(ft-macro-summary dl,.metric,.stat-card,.averages) :is(dt,dd,strong,small,span) {
+  color: inherit !important;
+  font-weight: 500 !important;
+}
+
+ft-macro-summary dt {
+  font-size: 13px !important;
+}
+
+ft-macro-summary dd {
+  font-size: clamp(17px,5vw,22px) !important;
+}
+
+.nutrition-shell .main-actions {
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 10px !important;
+}
+
+.main-actions .add-meal {
+  background: var(--foam) !important;
+}
+
+.main-actions .primary::before {
+  content: "+" !important;
+  margin-inline-end: 7px !important;
+  font-size: 19px !important;
+}
+
+.nutrition-shell :is(.insights,.meal) {
+  border: 0 !important;
+  border-radius: 24px !important;
+  padding: 14px 16px !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+}
+
+.meal-heading h2 {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  font-size: 18px !important;
+}
+
+.meal-symbol {
+  width: 42px !important;
+  height: 42px !important;
+  display: grid !important;
+  place-items: center !important;
+  border-radius: 50% !important;
+  background: var(--peach) !important;
+  color: var(--rust) !important;
+}
+
+.meal:nth-child(2) .meal-symbol {
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+}
+
+.meal:nth-child(3) .meal-symbol {
+  background: var(--lav) !important;
+  color: var(--violet) !important;
+}
+
+.meal:nth-child(4) .meal-symbol {
+  background: var(--lime) !important;
+  color: var(--olive) !important;
+}
+
+.meals .icon-button,.meal-tools .quiet {
+  background: var(--surface-strong) !important;
+  color: var(--accent) !important;
+  border: 0 !important;
+  border-radius: 26px !important;
+}
+
+.meal-summary,.meal-menu>div {
+  border: 0 !important;
+  border-radius: 18px !important;
+  background: var(--surface-strong) !important;
+  box-shadow: none !important;
+}
+
+.meal .entry {
+  color: var(--ink) !important;
+  background: none !important;
+  min-height: 52px !important;
+}
+
+.meal .entry small {
+  color: var(--ink-secondary) !important;
+}
+
+.m-week-chart {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: repeat(7,1fr) !important;
+  height: 112px !important;
+  margin: 22px 0 40px !important;
+  gap: 8px !important;
+}
+
+.m-week-chart>div {
+  position: relative !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: flex-end !important;
+}
+
+.m-week-chart i {
+  display: block !important;
+  width: min(78%,28px) !important;
+  border-radius: 24px !important;
+  background: color-mix(in srgb,var(--accent) 45%,var(--surface)) !important;
+  transition: height .3s ease !important;
+}
+
+.m-week-chart .current i {
+  background: var(--accent) !important;
+}
+
+.m-week-chart span {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  font-size: 12px !important;
+  color: var(--ink-secondary) !important;
+}
+
+.m-week-chart b {
+  position: absolute !important;
+  inset-inline: 0 !important;
+  border-top: 1px dashed var(--accent) !important;
+}
+
+.insights .day-link {
+  border-radius: 16px !important;
+  border: 0 !important;
+  min-height: 48px !important;
+  color: var(--ink) !important;
+  background: none !important;
+}
+
+.insights .day-link.current {
+  background: var(--mint) !important;
+  color: var(--deep) !important;
+}
+
+.insights .averages {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 8px !important;
+}
+
+.insights .averages>div:first-child {
+  background: var(--lime) !important;
+  color: var(--olive) !important;
+}
+
+:is(.nutrition-editor,.portion-sheet) :is(.dialog-head,.dialog-body,.find-panel,.library-panel,.portion-footer,.editor-actions,.portion-form) {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+  border-color: var(--hairline) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.nutrition-editor :is(.food-row,.saved-row,.ingredient,.portion-facts,.quantity-values,.result-list,.portion-food,.food-rows,.library-empty,.portion-energy) {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 18px !important;
+}
+
+.nutrition-editor :is(.saved-row,.ingredient,.food-row) {
+  padding: 14px !important;
+  min-height: 64px !important;
+}
+
+.nutrition-editor .food-row {
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--hairline) !important;
+}
+
+.nutrition-editor .food-rows {
+  overflow: hidden !important;
+}
+
+.nutrition-editor :is(.portion-food,.portion-energy) {
+  background: var(--foam) !important;
+  padding: 16px !important;
+}
+
+.nutrition-editor :is(.food-shortcuts,.library-actions,.photo-meals) button {
+  background: var(--surface) !important;
+  border: 0 !important;
+  border-radius: 22px !important;
+  min-height: 46px !important;
+  color: var(--deep) !important;
+  font-size: clamp(12px,3.4vw,15px) !important;
+}
+
+.nutrition-editor .photo-meals {
+  gap: 4px !important;
+  border: 0 !important;
+}
+
+.nutrition-editor .photo-meals button {
+  flex: 1 !important;
+}
+
+.nutrition-editor .photo-meals button::after {
+  display: none !important;
+}
+
+.nutrition-editor button[aria-pressed=true]:not(.flash) {
+  color: var(--deep) !important;
+  background: var(--mint) !important;
+}
+
+.nutrition-editor .photo-shortcut {
+  background: var(--foam) !important;
+  color: var(--deep) !important;
+  border-radius: 26px !important;
+}
+
+.nutrition-editor .scanner-preview {
+  border-radius: 24px !important;
+  background: #102e27 !important;
+  overflow: hidden !important;
+}
+
+.scanner-frame {
+  border-color: #abf1d6 !important;
+}
+
+app-plate-review .photo {
+  margin-inline: 0 !important;
+  border-radius: 24px !important;
+  background: var(--foam) !important;
+}
+
+app-plate-review .photo:not(.has-image) {
+  background: var(--foam) url('../../public/images/fuel.svg') center 26% / auto 60% no-repeat !important;
+}
+
+app-plate-review .place-setting {
+  visibility: hidden !important;
+}
+
+app-plate-review :is(.weight,.item,.total,.correct) {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border: 0 !important;
+  border-radius: 20px !important;
+}
+
+app-plate-review .total {
+  background: var(--foam) !important;
+}
+
+app-plate-review .primary, .portion-footer .primary,.quantity-sheet .primary {
+  background: var(--accent) !important;
+  color: var(--on-primary) !important;
+  border-radius: 32px !important;
+  min-height: 52px !important;
+}
+
+.nutrition-page .calorie-target {
+  background: var(--foam) !important;
+  border-radius: 26px !important;
+  padding: 20px !important;
+  text-align: left !important;
+  color: var(--deep) !important;
+}
+
+.nutrition-page .calorie-target strong {
+  font-size: 40px !important;
+  font-weight: 500 !important;
+}
+
+.nutrition-page .result-grid {
+  gap: 8px !important;
+  border: 0 !important;
+  background: none !important;
+  padding: 0 !important;
+}
+
+.nutrition-page .settings-card {
+  background: var(--surface) !important;
+  border: 0 !important;
+  border-radius: 24px !important;
+  box-shadow: none !important;
+}
+
+.nutrition-page .calc-row {
+  min-height: 56px !important;
+  color: var(--ink) !important;
+}
+
+.nutrition-page :is(.ant-input-number, .ant-select-selector) {
+  box-shadow: none !important;
+  background: var(--surface-strong) !important;
+  border-radius: 8px !important;
+  color: var(--ink) !important;
+}
+
+
+}
+}
