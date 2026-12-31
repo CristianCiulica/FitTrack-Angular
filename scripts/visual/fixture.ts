@@ -25,6 +25,15 @@ const records = [{
   kind: 'entry', date: localDateKey(), id:'demo-food', meal:'breakfast', amount:250,
   food:{name:'Greek yogurt with berries',basis:'g',origin:'manual',values:{kcal:96,protein:7,carbs:8,fat:4}},
 }];
+// Vary the six previous days to exercise the weekly nutrition chart.
+for (const [index, kcal] of [2160, 2480, 1780, 2200, 2850, 2040].entries()) {
+  const prior = new Date();
+  prior.setDate(prior.getDate() - index - 1);
+  records.push({
+    kind:'entry', date: localDateKey(prior), id:'sample-' + index, meal:'lunch', amount:100,
+    food:{name:'Daily total',basis:'g',origin:'manual',values:{kcal,protein:110,carbs:230,fat:70}},
+  });
+}
 const get = (path?: string) => path === '/me/measurements' ? of({entries:[
   {date:'2025-01-21',revision:1,cm:{waist:80.5,leftArm:31}},
   {date:'2025-01-01',revision:1,cm:{waist:81}},

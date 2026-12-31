@@ -11,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval } from 'rxjs';
@@ -22,7 +23,7 @@ import { localDateKey } from '../../../core/utils/weight-progress';
 @Component({
   selector: 'app-activity-calendar',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, DatePipe],
   templateUrl: './activity-calendar.component.html',
   styleUrl: './activity-calendar.component.scss',
 })

@@ -136,7 +136,7 @@
             <div>
               <dt>
                 {{ fact.key === 'kcal' ? 'Calories' : fact.label }}
-                <small>{{ avg.count }} days</small>
+                <small>{{ avg.count }} {{ avg.count === 1 ? 'day' : 'days' }}</small>
               </dt>
               <dd>
                 {{ avg.count ? (avg.value | number: '1.0-1') : '—' }}

@@ -49,6 +49,20 @@
   text-align: left !important;
 }
 
+/* WebKit paints glyphs separately from color, including saved credentials. */
+:is(.login-content,.register-content) .auth-input {
+  -webkit-text-fill-color: var(--ink) !important;
+  caret-color: var(--accent) !important;
+}
+:is(.login-content,.register-content) .auth-input::placeholder {
+  -webkit-text-fill-color: var(--ink-secondary) !important;
+}
+:is(.login-content,.register-content) .ant-form-item-has-error .auth-input {
+  border-color: var(--red) !important;
+}
+:is(.login-content,.register-content) .auth-input:-webkit-autofill {
+  box-shadow: inset 0 0 0 60px var(--surface-input) !important;
+}
 .login-shell, .register-shell {
   background: var(--bg) !important;
   color: var(--ink) !important;

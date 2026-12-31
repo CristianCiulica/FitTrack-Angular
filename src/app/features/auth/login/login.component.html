@@ -42,7 +42,7 @@
   <main class="login-content">
     <div class="login-center">
       @if (showEmailForm) {
-        <button type="button" class="m-back m-only" aria-label="Back" (click)="showEmailForm = false">
+        <button type="button" class="m-back m-only" aria-label="Back" (click)="toggleEmail()">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
         </button>
         <h1 class="m-only">Sign in</h1>
@@ -58,7 +58,7 @@
       <div class="login-actions">
         <app-auth-providers [stacked]="true" [continueLabel]="true" [disabled]="loading" (busyChange)="providerBusy = $event" />
 
-        <button type="button" class="login-email-btn" [attr.aria-expanded]="showEmailForm" (click)="showEmailForm = !showEmailForm">
+        <button type="button" class="login-email-btn" [attr.aria-expanded]="showEmailForm" (click)="toggleEmail()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="19" height="19">
             <rect x="2" y="4" width="20" height="16" rx="3" />
             <path d="m2 7 10 7 10-7" />

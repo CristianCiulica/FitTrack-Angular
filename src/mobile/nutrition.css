@@ -272,6 +272,31 @@ ft-macro-summary dd {
   gap: 8px !important;
 }
 
+.insights .averages>div {
+  display: grid !important;
+  justify-content: stretch !important;
+  align-content: start !important;
+  gap: 5px !important;
+}
+.insights .averages dt {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: space-between !important;
+  align-items: baseline !important;
+  font-size: 13px !important;
+  gap: 2px 6px !important;
+}
+.insights .averages small {
+  margin: 0 !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+}
+.insights .averages dd {
+  margin: 0 !important;
+  text-align: left !important;
+  font-size: clamp(18px,5vw,22px) !important;
+  line-height: 1.25 !important;
+}
 .insights .averages>div:first-child {
   background: var(--lime) !important;
   color: var(--olive) !important;
@@ -400,6 +425,26 @@ app-plate-review .primary, .portion-footer .primary,.quantity-sheet .primary {
   font-weight: 500 !important;
 }
 
+.nutrition-page .result-grid .metric > span:first-child {
+  text-transform: none !important;
+  font-size: 13px !important;
+  letter-spacing: normal !important;
+  font-weight: 500 !important;
+}
+.nutrition-page .result-grid .metric {
+  text-align: center !important;
+}
+@media (max-width: 360px) {
+  .nutrition-page .result-grid {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
+  }
+  .nutrition-page .result-grid .metric:first-child {
+    grid-column: 1 / -1 !important;
+    flex-direction: row !important;
+    justify-content: space-around !important;
+    align-items: center !important;
+  }
+}
 .nutrition-page .result-grid {
   gap: 8px !important;
   border: 0 !important;

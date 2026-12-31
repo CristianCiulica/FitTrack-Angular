@@ -50,19 +50,40 @@ for (const [engine, device, width, height, theme] of [
         await page.screenshot({path:'__screenshots__/' + id + '.png'});
         const capture = async (label, selector) => {
           await page.locator(selector).first().waitFor({ state: 'visible' });
-          await page.waitForTimeout(360);
-          await page.screenshot({path:'__screenshots__/' + id + '-' + label + '.png'});
+          await page.waitForTimeout(450);
+          await page.evaluate(async () => {
+            const animations = document.getAnimations().filter(a =>
+              a.playState === 'running' && Number(a.effect?.getComputedTiming().endTime) <= 1500);
+            await Promise.allSettled(animations.map(a => a.finished));
+          });
+          await page.screenshot({path:'__screenshots__/' + id + '-' + label + '.png', animations:'disabled'});
         };
         if (width <= 900) {
           if (path === 'auth/login') {
             await page.locator('.login-email-btn').click();
             await page.locator('#login-email').fill('alex@example.invalid');
             await capture('email', '#login-email');
+            const readable = await page.locator('#login-email').evaluate(el => {
+              const style = getComputedStyle(el);
+              return style.webkitTextFillColor === style.color && style.color !== style.backgroundColor;
+            });
+            assert.ok(readable, 'email field text should use the current theme');
+            await page.goBack();
+            await page.locator('.login-email-btn').waitFor();
+            await page.locator('.login-email-btn').click();
             await page.locator('.m-back').click();
             await page.locator('.login-email-btn').waitFor();
           }
           if (path === 'dashboard') {
             assert.equal(await page.locator('.m-gauge').count(),3);
+            await page.locator('.assistant-pair app-training-planner .lg-button').click();
+            await capture('training', '#training-planner-screen[open]');
+            await page.locator('.planner-close').click();
+            await page.locator('#training-planner-screen').waitFor({state:'hidden'});
+            await page.locator('.assistant-pair > ft-action .lg-button').click();
+            await capture('meals', '#nutrition-assistant-screen[open]');
+            await page.locator('.assistant-collapse').click();
+            await page.locator('#nutrition-assistant-screen').waitFor({state:'hidden'});
             await page.locator('app-activity-goals .goals-link').click();
             await capture('goals', '.goals-form');
           }
@@ -87,6 +108,12 @@ for (const [engine, device, width, height, theme] of [
             await capture('report','.m-week-chart');
             await page.locator('.main-actions button.primary').click();
             await capture('food','.nutrition-editor[open]');
+            await page.locator('.photo-shortcut').click();
+            await capture('photo', 'app-plate-review .quota .available');
+          }
+          if (path === 'progress') {
+            await page.locator('.progress-intro button[aria-label="Achievements"]').click();
+            await capture('achievements', 'dialog[open] .medal-row');
           }
           if (path === 'measurements') {
             await page.locator('.toolbar .primary').click();

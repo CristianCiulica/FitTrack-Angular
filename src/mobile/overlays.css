@@ -192,7 +192,26 @@ ft-action.auth-primary .lg-button, .live-primary .lg-button,.summary-actions .su
     .run-dashboard:not(:has(.live-panel)) { padding-bottom:calc(68px + var(--safe-end)) !important }
     ft-navigation .bar>.m-dock { padding-block:4px !important }
     .run-top .weather-card { padding:0 !important }
-    .login-shell:not(.m-email)::before { height:130px !important; min-height:130px !important }
+    .login-shell:not(.m-email) {
+      display: grid !important;
+      grid-template-columns: minmax(0, 42%) minmax(0, 1fr) !important;
+      align-items: center !important;
+    }
+    .login-shell:not(.m-email)::before {
+      width: 100% !important;
+      height: auto !important;
+      min-height: 0 !important;
+      aspect-ratio: 412 / 376 !important;
+      background-size: contain !important;
+      border-radius: 0 36px 36px 0 !important;
+      clip-path: none !important;
+    }
+    .login-shell:not(.m-email) .login-content { padding-block: 12px !important }
+    .login-shell:not(.m-email) :is(.login-actions,.login-center,.login-brand) { gap: 8px !important }
+    .login-shell:not(.m-email) .login-wordmark { font-size: 32px !important }
+    .login-shell:not(.m-email) .login-brand { margin: 0 !important }
+    .login-shell:not(.m-email) .login-brand p { font-size: 14px !important }
+    .login-shell:not(.m-email) .login-footer { padding-top: 8px !important }
     .live-panel .live-stats { padding:4px 0 !important }
     .onboarding .step h1::after { display:none !important }
   }

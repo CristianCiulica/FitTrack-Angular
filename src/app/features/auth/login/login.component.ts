@@ -3,7 +3,8 @@ import { AuthProvidersComponent } from '../auth-providers.component';
 import { FitAction } from '../../../shared/glisse/controls';
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { CommonModule } from '@angular/common';
 import { NzFormModule } from 'ng-zorro-antd/form';
@@ -38,15 +39,39 @@ export class LoginComponent {
   showEmailForm = false;
 
   constructor(
+    private route: ActivatedRoute,
     private fb: FormBuilder,
     private auth: AuthService,
     private router: Router,
     private message: NzMessageService,
   ) {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
+      this.showEmailForm = params.get('method') === 'email';
+      if (!this.showEmailForm) this.passwordVisible = false;
+    });
     this.form = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required]],
       remember: [false],
+    });
+  }
+
+  toggleEmail(): void {
+    // Keep the desktop disclosure inline. On mobile, system Back dismisses the form.
+    if (!window.matchMedia('(max-width: 900px)').matches && !this.route.snapshot.queryParamMap.has('method')) {
+      this.showEmailForm = !this.showEmailForm;
+      return;
+    }
+    if (this.showEmailForm && history.state?.fitTrackEmailEntry) {
+      history.back();
+      return;
+    }
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { method: this.showEmailForm ? null : 'email' },
+      queryParamsHandling: 'merge',
+      replaceUrl: this.showEmailForm,
+      state: { fitTrackEmailEntry: !this.showEmailForm },
     });
   }
 
