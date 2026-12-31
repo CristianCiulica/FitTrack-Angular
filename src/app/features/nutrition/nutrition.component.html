@@ -510,7 +510,7 @@
             <button type="button" class="text-button" (click)="manual(query)">Create “{{query}}”</button>
           }
           @if (searching()) {
-            <p class="status" role="status">
+            <p class="loading-region data-pending" role="status">
               {{
                 detectedCode()
                   ? 'Barcode detected · ' + detectedCode() + ' · Finding product…'

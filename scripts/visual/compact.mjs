@@ -56,10 +56,22 @@ for (const [engine, device, width, height, theme] of [
         await page.waitForTimeout(500);
         assert.equal(new URL(page.url()).pathname, '/' + path);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1), 'horizontal overflow');
+        const checkCards = async () => {
+          if (width > 900) return;
+          const clipped = await page.evaluate(() => {
+            const cards = document.querySelectorAll('.goal-line,.summary-metrics > div,.program-exercises article,.body-legend button,.recent-name,.meal-description,.assistant-options > button,.choice-stack > button,.ft-tour footer,.weight-card,.profile-form-card,.weather-card,.comparison > div');
+            return [...cards].filter(el => el.clientWidth && getComputedStyle(el).visibility === 'visible' &&
+              el.scrollWidth > el.clientWidth + 2).map(el => [el.className,el.textContent.trim().slice(0,40)]);
+          });
+          assert.deepEqual(clipped, [], 'overflowing cards: ' + JSON.stringify(clipped));
+        };
+        await checkCards();
         const dock = page.locator('.m-dock');
         if (width <= 900 && roots.includes(path)) {
           assert.equal(await dock.locator('a').count(), 5);
           assert.equal(await dock.locator('[aria-current=page]').count(), 1);
+          assert.ok(await dock.locator('a').evaluateAll(nodes => nodes.every(node =>
+            getComputedStyle(node).animationName === 'none' && getComputedStyle(node).transitionDuration === '0s')));
           const box = await dock.boundingBox();
           assert.ok(box && box.y + box.height <= height + 1 && box.x >= 0);
         } else {
@@ -75,6 +87,7 @@ for (const [engine, device, width, height, theme] of [
               a.playState === 'running' && Number(a.effect?.getComputedTiming().endTime) <= 1500);
             await Promise.allSettled(animations.map(a => a.finished));
           });
+          await checkCards();
           if (process.env.FITTRACK_SCREENSHOTS === '1') await page.screenshot({path:'__screenshots__/' + id + '-' + label + '.png', animations:'disabled'});
         };
         if (width <= 900) {
@@ -94,8 +107,9 @@ for (const [engine, device, width, height, theme] of [
             await page.locator('.login-email-btn').waitFor();
           }
           if (path === 'dashboard') {
-            assert.equal(await page.locator('.activity-rings .ring-progress').count(),3);
-            assert.ok(await page.locator('.activity-rings').isVisible());
+            assert.equal(await page.locator('.goal-line').count(),3);
+            assert.ok(await page.locator('.activity-rings').isHidden());
+            assert.ok(await page.locator('.goal-lines').isVisible());
             assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).backgroundColor),
               theme === 'dark' ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)');
             assert.equal(await page.locator('.dashboard-account').evaluate(el => getComputedStyle(el).animationName), 'none');
@@ -141,6 +155,20 @@ for (const [engine, device, width, height, theme] of [
             assert.equal(await page.locator('.m-week-chart i').count(),7);
             await page.locator('#nutrition-report').evaluate(el => el.scrollIntoView({block:'start', behavior:'instant'}));
             await capture('report','.m-week-chart');
+            // Hold camera permission pending so the very first scanner layout is observable.
+            await page.evaluate(() => Object.defineProperty(navigator,'mediaDevices',{ configurable:true,
+              value:{getUserMedia:() => new Promise(() => {})} }));
+            await page.locator('.main-actions .scan-button').first().click();
+            const frame = page.locator('.scanner-open .scanner-frame');
+            await frame.waitFor({state:'visible'});
+            for (const delay of [0,350]) {
+              if (delay) await page.waitForTimeout(delay);
+              const rect = await frame.boundingBox();
+              assert.ok(rect && Math.abs(rect.x + rect.width/2 - width/2) < 2 && Math.abs(rect.y + rect.height/2 - height/2) < 2,
+                'scanner not centered: ' + JSON.stringify(rect));
+            }
+            await page.locator('.scan-close').click();
+            await page.locator('.nutrition-editor[open]').evaluate(el => el.close());
             await page.locator('.main-actions button.primary').click();
             await capture('food','.nutrition-editor[open]');
             await page.locator('.photo-shortcut').click();
@@ -154,6 +182,9 @@ for (const [engine, device, width, height, theme] of [
             await page.locator('.toolbar .primary').click();
             await page.locator('.measurement-editor[open] .pin[aria-label=Waist]').click();
             await capture('waist','#measure-waist');
+            assert.equal(await page.locator('.measurement-editor').evaluate(el => getComputedStyle(el).borderRadius), '0px');
+            assert.equal(await page.locator('.atlas.zoomed').evaluate(el => getComputedStyle(el).backgroundColor),
+              theme === 'dark' ? 'rgb(59, 71, 38)' : 'rgb(228, 239, 255)');
             assert.equal(await page.locator('.atlas.zoomed').evaluate(el => getComputedStyle(el).borderRadius), '0px');
           }
           if (path === 'settings') {

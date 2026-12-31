@@ -1,3 +1,4 @@
+@import './mobile/polish.css';
 @import './mobile/welcome.css';
 @import './mobile/journeys.css';
 @import './mobile/pixel.css';
@@ -1156,13 +1157,14 @@ html.theme-wipe *, html.theme-wipe *::before, html.theme-wipe *::after {
   to { clip-path:circle(var(--wipe-radius) at var(--wipe-center)); }
 }
 
+@media (prefers-reduced-motion:no-preference) {
+  html:has(ft-navigation) { overscroll-behavior-y:none; }
+}
+@media (min-width:901px) {
 /* Each mask is painted by the real component, so grid reflow and safe areas
    are shared with the loaded state. No detached rectangles or copied sizes. */
 :where([data-skeleton]) { position:relative; }
 :where(.arriving [data-skeleton="block"], .startup .data-pending [data-skeleton="block"], .startup .data-pending[data-skeleton="block"]) { border-radius:16px; }
-@media (prefers-reduced-motion:no-preference) {
-  html:has(ft-navigation) { overscroll-behavior-y:none; }
-}
 [data-skeleton]::after {
   content:"";
   position:absolute; inset:0; z-index:4;
@@ -1203,6 +1205,8 @@ html.theme-wipe *, html.theme-wipe *::before, html.theme-wipe *::after {
     animation:ft-shimmer 1.15s ease-in-out infinite;
   }
   @keyframes ft-shimmer { to { background-position:0 0; } }
+}
+
 }
 
 /* Shared press and spring motion for binary choices. */

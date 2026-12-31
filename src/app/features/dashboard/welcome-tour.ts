@@ -1,5 +1,4 @@
 import { Component, ElementRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
-import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { FitnessArt } from '../onboarding/fitness-art';
 
@@ -31,23 +30,19 @@ import { FitnessArt } from '../onboarding/fitness-art';
         }
       </nav>
       <footer>
-        @if (index()) { <button type="button" (click)="move(-1)">Back</button> }
+        <button type="button" [disabled]="!index()" (click)="move(-1)">Back</button>
         <button type="button" class="ft-next" autofocus (click)="next()">{{ index() === stops.length - 1 ? 'Explore FitTrack' : 'Next' }}</button>
       </footer>
-      @if (index() === stops.length - 1) {
-        <button class="ft-plan-link" type="button" (click)="plan()">Open Push Pull Legs</button>
-      }
     </dialog>
   `
 })
 export class WelcomeTour {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('tour');
   private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
   private key = '';
   readonly index = signal(0);
   readonly stops = [
-    { icon: 'home', name: 'Home', title: 'Your day at a glance', copy: 'Follow your activity rings, log water and check your meals. Tap a date to look back at another day.' },
+    { icon: 'home', name: 'Home', title: 'Your day at a glance', copy: 'Track your goals, log water and check your meals. Tap a date to look back at another day.' },
     { icon: 'history', name: 'History', title: 'See how far you’ve come', copy: 'Find past workouts and runs by month. Open any session to review the details.' },
     { icon: 'workout', name: 'Workout', title: 'Start your first session', copy: 'Pick a routine or build your own. Log sets and reps as you go, with a timer for every rest.' },
     { icon: 'run', name: 'Run', title: 'Take your workout outside', copy: 'Tap Start run and allow location access to record your route, distance and pace.' },
@@ -79,10 +74,5 @@ export class WelcomeTour {
     if (history.state?.fitTrackWelcome) {
       history.replaceState({ ...history.state, fitTrackWelcome: false }, '');
     }
-  }
-
-  plan() {
-    this.finish();
-    this.router.navigate(['/start-workout'], { queryParams: { plan: 'push-pull-legs' } });
   }
 }

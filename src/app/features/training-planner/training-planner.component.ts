@@ -283,7 +283,7 @@ export class TrainingPlannerComponent {
     this.error.set('');
     this.swapIndex.set(null);
     this.persistDraft();
-    this.scrollTop();
+    this.scrollTop(true);
   }
   startAgain() {
     if (this.saving()) return;
@@ -296,7 +296,7 @@ export class TrainingPlannerComponent {
     this.error.set('');
     this.saveMessage.set('');
     this.persistDraft();
-    this.scrollTop();
+    this.scrollTop(true);
   }
   selectDay(index: number) {
     this.activeDay.set(index);
@@ -416,10 +416,13 @@ export class TrainingPlannerComponent {
     if (!this.destroyed)
       await this.router.navigate(['/start-workout'], { queryParams: { routine: clientId } });
   }
-  private scrollTop() {
+  private scrollTop(backward = false) {
     this.scrollBody.nativeElement.scrollTop = 0;
     setTimeout(() => {
-      if (!this.destroyed && this.opened()) this.focusHeading();
+      if (!this.destroyed && this.opened()) {
+        this.focusHeading();
+        this.motion?.enterStep(this.scrollBody.nativeElement, backward);
+      }
     });
   }
   private focusHeading() {

@@ -148,7 +148,7 @@
     .ft-tour nav button { display:grid !important; justify-items:center !important; gap:6px !important; padding:8px 0 !important; color:var(--ink-secondary) !important; font-size:clamp(11px,3vw,13px) !important }
     .ft-tour nav button[aria-current] { color:var(--deep) !important; background:var(--foam) !important; border-radius:18px !important }
     .ft-tour .ft-next { flex:1 !important; height:54px !important; background:var(--accent) !important; color:var(--on-primary) !important }
-    .ft-tour .ft-plan-link { display:block !important; margin:6px auto 0 !important }
+    .ft-tour footer button:disabled { opacity:.42 !important }
     @media (max-height:680px) {
       .onboarding:is([data-stage=body],[data-stage=goal],[data-stage=appearance]) ft-fitness-art,.onboarding .ft-plan-kit { display:none !important }
       .ft-tour ft-fitness-art { height:86px !important }

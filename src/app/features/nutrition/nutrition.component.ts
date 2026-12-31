@@ -389,8 +389,7 @@ export class NutritionComponent {
   }
 
   openAdd(meal: Meal, camera = false) {
-    this.open(meal, 'find');
-    if (camera && this.dialog().nativeElement.open) void this.startCamera();
+    this.open(meal, 'find', camera);
   }
   openEdit(entry: FoodEntry) {
     if (this.pending().some(row => row.id === entry.id)) {
@@ -414,7 +413,7 @@ export class NutritionComponent {
     this.name = meals.find((item) => item.id === meal)!.name;
   }
 
-  private open(meal: Meal, pane: ReturnType<typeof this.pane>) {
+  private open(meal: Meal, pane: ReturnType<typeof this.pane>, camera = false) {
     if (!this.loaded() || this.busy()) return;
     this.activeMeal.set(meal);
     this.foodFilter.set(this.recent().length ? 'Recent' : 'Common');
@@ -428,7 +427,11 @@ export class NutritionComponent {
     this.editId = null;
     this.ingredientIndex = null;
     this.transfer = undefined;
+    // Render the final layout before showModal measures and focuses the dialog.
+    this.scanning.set(camera);
+    this.changeDetector?.detectChanges();
     this.dialog().nativeElement.showModal();
+    if (camera) void this.startCamera();
   }
 
   close() {
@@ -539,7 +542,7 @@ export class NutritionComponent {
   }
 
   async startCamera() {
-    if (this.scanning()) return;
+    if (this.scanner) return;
     this.invalidateCatalog();
     this.catalogMessage.set('');
     this.editorError.set('');
@@ -547,6 +550,7 @@ export class NutritionComponent {
     this.scanner = request;
     this.detectedCode.set('');
     this.scanning.set(true);
+    this.changeDetector?.detectChanges();
     const onBarcode = (code: string) => {
       this.zone.run(() => {
         if (request.signal.aborted) return;

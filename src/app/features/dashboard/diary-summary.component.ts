@@ -152,7 +152,10 @@ export class DiarySummaryComponent {
       this.entries.set(null);
       this.unavailable.set(false);
       this.pending.set(false);
-      if (!owner) return;
+      if (!owner) {
+        this.unavailable.set(true);
+        return;
+      }
       const cache = new DiaryCache(owner);
       const show = (rows: NutritionRecord[] | undefined) => {
         if (this.auth.currentUser?.uid !== owner) return;

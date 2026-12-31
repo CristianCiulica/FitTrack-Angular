@@ -90,7 +90,7 @@
     <p role="alert">{{ status() }}</p>
   }
   @if (loading()) {
-    <p role="status">
+    <p class="loading-region data-pending" role="status">
       {{ image() ? 'Identifying foods and estimating portions…' : 'Preparing photo…' }}
     </p>
   }

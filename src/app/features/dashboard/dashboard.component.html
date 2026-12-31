@@ -34,6 +34,25 @@
 
         <section class="dash-card activity-panel" [class.data-pending]="loadingWorkouts() || loadingRuns()" data-skeleton="block" aria-labelledby="activity-title">
           <div class="dash-card-header"><h2 id="activity-title">Activity</h2><app-activity-goals /></div>
+          <div class="m-only goal-lines">
+            @for (metric of activityRings(); track metric.name) {
+              @let weekly = metric.name === 'Workouts';
+              @let unit = weekly ? '' : (metric.unit | lowercase);
+              <div class="goal-line">
+                <div class="goal-caption">
+                  <strong>{{ weekly ? 'Workouts this week' : metric.name }}</strong>
+                  <span>{{ metric.value | number:'1.0-0' }} / {{ metric.goal | number }} {{ unit }}</span>
+                </div>
+                <div class="goal-rail" aria-hidden="true">
+                  <div [style.width.%]="metric.progress"></div>
+                </div>
+                <small>
+                  @if (metric.value >= metric.goal) { Goal reached }
+                  @else { {{ metric.goal - metric.value | number:'1.0-0' }}{{ weekly ? '' : ' ' + unit }} left }
+                </small>
+              </div>
+            }
+          </div>
           <div class="activity-pair">
             <svg class="activity-rings" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
               @for (ring of activityRings(); track ring.name) {

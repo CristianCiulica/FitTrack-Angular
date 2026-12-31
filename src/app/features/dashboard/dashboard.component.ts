@@ -279,7 +279,7 @@ export class DashboardComponent implements OnInit {
     } else {
       this.assistantStep.set(this.assistantStepOrder[currentIndex + 1]);
     }
-    this.scrollAssistantToTop();
+    this.scrollAssistantToTop(false);
   }
 
   isAssistantOptionSelected(value: string): boolean {
@@ -298,27 +298,28 @@ export class DashboardComponent implements OnInit {
       const currentIndex = this.assistantStepOrder.indexOf(step);
       this.assistantStep.set(this.assistantStepOrder[currentIndex - 1]);
     }
-    this.scrollAssistantToTop();
+    this.scrollAssistantToTop(true);
   }
 
   resetAssistant() {
     this.assistantAnswers.set({});
     this.assistantResult.set(null);
     this.assistantStep.set('goal');
-    this.scrollAssistantToTop();
+    this.scrollAssistantToTop(true);
   }
 
   showAnotherRecipe() {
     const answers = this.assistantAnswers() as AssistantAnswers;
     this.assistantResult.set(createMealRecommendation(answers));
-    this.scrollAssistantToTop();
+    this.scrollAssistantToTop(false);
   }
 
-  private scrollAssistantToTop() {
+  private scrollAssistantToTop(backward?: boolean) {
     setTimeout(() => {
       const chatBody = this.chatBody?.nativeElement;
       if (!chatBody || !this.isChatOpen()) return;
       chatBody.scrollTop = 0;
+      if (backward !== undefined) this.assistantMotion?.enterStep(chatBody, backward);
       this.assistantHeading?.nativeElement.focus({ preventScroll: true });
     });
   }

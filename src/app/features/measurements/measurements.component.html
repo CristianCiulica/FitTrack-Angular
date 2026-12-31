@@ -131,9 +131,9 @@
       </div>
     </div>
     @if (!zoom) {
-      <div class="m-only body-legend">
+      <div class="m-only body-legend" aria-label="Measurement areas">
         @for (pin of legend; track pin.site.key) {
-          <button type="button" [disabled]="busy()" (click)="editing ? choose(pin.site) : open(undefined, pin.site)">
+          <button type="button" [disabled]="busy()" [class.recorded]="editing && validReading(pin.site.key)" (click)="editing ? choose(pin.site) : open(undefined, pin.site)">
             <b>{{markers[pin.site.key][0]}}</b>{{pin.site.name}}
           </button>
         }
