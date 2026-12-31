@@ -317,6 +317,8 @@ export class NutritionComponent {
         row.kind === 'entry' && row.date === date && (!meal || row.meal === meal),
     );
   }
+  readonly expandedMeal = signal<string | null>(null);
+
   async load(date: string) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < '1900-01-01' || date > this.today) return;
     if (this.busy()) return;
@@ -325,6 +327,7 @@ export class NutritionComponent {
     // Keep acknowledged portions visible if the subsequent diary read fails.
     const queuedAtStart = this.cache.pending();
     this.offline.set(false);
+    if (date !== this.date()) this.expandedMeal.set(null);
     this.date.set(date);
     this.error.set('');
     this.loaded.set(false);

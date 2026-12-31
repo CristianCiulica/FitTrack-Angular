@@ -475,6 +475,13 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
     return displayDistance(this.distanceMeters, this.profileService?.units() ?? 'metric').toFixed(2);
   }
 
+  get paceDisplay(): string {
+    const distance = displayDistance(this.distanceMeters, this.profileService?.units() ?? 'metric');
+    if (!distance || !this.elapsedSeconds) return '—';
+    const seconds = Math.round(this.elapsedSeconds / distance);
+    return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  }
+
   get elapsedDisplay(): string {
     const total = this.elapsedSeconds;
     const h = Math.floor(total / 3600);

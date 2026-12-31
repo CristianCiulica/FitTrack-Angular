@@ -73,10 +73,13 @@ export class MeasurementsComponent {
     const site = this.area();
     if (!site) return null;
     const point = landmarks[site.key];
+    const [,mx,my] = this.markers[site.key];
     // Center wide areas on the torso, even for an off-center pin.
     const x = point.width >= 30 ? 50 : point.x;
     const scale = Math.min(4.2, 1.12 / (point.width / 100));
     return {
+      compactTransform: `scale(${point.width >= 30 ? 2.8 : 3.6}) translate(${50 - (point.width >= 30 ? 50 : mx)}%, ${50 - my}%)`,
+      tapeWidth: (point.width >= 30 ? point.width + 2 : 16) + '%',
       contour: point.contour,
       mirrored: site.key.startsWith('left'),
       both: point.both,

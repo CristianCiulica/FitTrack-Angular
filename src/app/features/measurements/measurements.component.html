@@ -102,15 +102,15 @@
   <section class="atlas" [attr.data-skeleton]="editing ? null : 'block'" [class.zoomed]="zoom" [class.waist-detail]="zoom && area()?.key === 'waist'" aria-label="Body map">
     @if (!zoom) { <div class="map-heading"><span>Tap an area to measure</span></div> }
     <div class="scene">
-      <div class="figure" [style.transform]="zoom?.transform">
+      <div class="figure" [style.transform]="zoom?.transform" [style.--focus]="zoom?.compactTransform" [style.--tape]="zoom?.tapeWidth">
         <picture>
-          @if (!zoom) { <source media="(max-width:900px)" srcset="images/man.webp" /> }
+          <source media="(max-width:900px)" srcset="images/man.webp" />
           <img src="images/measurement-body.webp" alt="Body measurements, front view" draggable="false" />
         </picture>
         @for (pin of pins; track pin.site.key) {
           <button type="button" class="pin" [attr.data-number]="markers[pin.site.key][0]"
             [style.--mx]="markers[pin.site.key][1] + '%'" [style.--my]="markers[pin.site.key][2] + '%'" [style.left.%]="pin.x" [style.top.%]="pin.y"
-            [class.logged]="editing && validReading(pin.site.key)"
+            [class.measuring]="zoom && pin.site.key === area()?.key" [class.logged]="editing && validReading(pin.site.key)"
             [attr.aria-label]="pin.site.name" [disabled]="!!zoom || busy()"
             (click)="editing ? choose(pin.site) : open(undefined, pin.site)">
             @if (captions[pin.site.key]; as caption) {

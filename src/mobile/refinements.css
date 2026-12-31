@@ -3,20 +3,20 @@ dialog.portrait-hint[open] {
   border: none !important;
   color: var(--ink,#15201c) !important;
   background: var(--bg,#f7faf6) !important;
-  text-align: center;
-  font: 500 18px/1.5 Roboto,sans-serif;
-  margin: auto;
-  padding: 24px;
+  text-align: center !important;
+  font: 500 18px/1.5 Roboto,sans-serif !important;
+  margin: auto !important;
+  padding: 24px !important;
 }
-dialog.portrait-hint::backdrop { background:var(--bg,#f7faf6) }
+dialog.portrait-hint::backdrop { background:var(--bg,#f7faf6) !important }
 dialog.portrait-hint::before {
-  content: '';
-  display:block;
-  width:30px;
-  height:52px;
-  margin:0 auto 20px;
-  border:3px solid var(--accent,#006b58);
-  border-radius:8px;
+  content: '' !important;
+  display:block !important;
+  width:30px !important;
+  height:52px !important;
+  margin:0 auto 20px !important;
+  border:3px solid var(--accent,#006b58) !important;
+  border-radius:8px !important;
 }
 @media (max-width:900px) {
 :is(.choice-stack,.equipment-grid,.assistant-options,.goal-options,.plan-sessions,.profile-summary,.library-group,.month-list,.medal-list,.session-list,.meal-summary,.program-exercises,.summary-exercises,.app-menu-drawer .menu-link:not(.current)),
@@ -73,59 +73,60 @@ dialog.portrait-hint::before {
   color:var(--on-primary) !important;
 }
 .dashboard-week .calendar-day:has(.arc)::after { display:none !important }
-.dashboard-week .calendar-day:has(.arc) b { text-decoration:underline; text-underline-offset:3px }
+.dashboard-week .calendar-day:has(.arc) b { text-decoration:underline !important; text-underline-offset:3px !important }
 .dashboard-week .calendar-header h2 { font-size:16px !important }
 .dashboard-content .activity-panel { background:var(--lav) !important }
 .dashboard-mobile-header::after,.run-title::after {
-  content:'';
-  background:url('../../public/images/peaks.webp') right bottom/contain no-repeat;
-  width:clamp(64px,25vw,138px);
-  height:54px;
-  margin-left:auto;
+  content:'' !important;
+  background:url('../../public/images/peaks.webp') right bottom/contain no-repeat !important;
+  width:clamp(64px,25vw,138px) !important;
+  height:54px !important;
+  margin-left:auto !important;
 }
-.dashboard-mobile-header .dashboard-account { order:2 }
-.program-detail-band::after,.active-program::after,.library-section-heading:first-of-type::after {
-  content:'';
-  display:block;
-  background:url('../../public/images/lift.webp') center/contain no-repeat;
-  height:clamp(72px,24vw,124px);
+.dashboard-mobile-header .dashboard-account { order:2 !important }
+.active-program-copy::before,.program-detail-intro::before,.single-session-intro::before,.library-section-heading:has(+.library-group .preset-row)::after {
+  content:'' !important;
+  display:block !important;
+  background:url('../../public/images/lift.webp') center/contain no-repeat !important;
+  height:clamp(60px,19vw,108px) !important;
+  aspect-ratio:auto !important;
 }
-.library-section-heading:first-of-type::after { width:38%; height:58px }
+.library-section-heading:has(+.library-group .preset-row)::after { width:38% !important; height:58px !important }
 .run-dashboard .run-title {
-  display:flex;
-  align-items:center;
-  gap:6px;
-  width:100%;
-  padding:calc(6px + var(--safe-top)) 16px 6px 6px;
-  color:var(--ink);
-  background:var(--bg);
-  pointer-events:auto;
+  display:flex !important;
+  align-items:center !important;
+  gap:6px !important;
+  width:100% !important;
+  padding:calc(6px + var(--safe-top)) 16px 6px 6px !important;
+  color:var(--ink) !important;
+  background:var(--bg) !important;
+  pointer-events:auto !important;
 }
-.run-title strong { display:block; font-size:28px; font-weight:500; line-height:1.2 }
-.run-title small { font-size:13px; color:var(--ink-secondary) }
+.run-title strong { display:block !important; font-size:28px !important; font-weight:500 !important; line-height:1.2 !important }
+.run-title small { font-size:13px !important; color:var(--ink-secondary) !important }
 .run-dashboard .run-top { background:none !important; padding:10px 24px !important }
-.run-dashboard .run-top .weather-card { flex:0 1 auto !important; background:var(--surface) !important; max-width:100% }
-.run-dashboard .run-launch { margin-top:auto; padding-inline:16px }
+.run-dashboard .run-top .weather-card { flex:0 1 auto !important; background:var(--surface) !important; max-width:100% !important }
+.run-dashboard .run-launch { margin-top:auto !important; padding-inline:16px !important }
 .run-dashboard .run-start,.run-dashboard .run-start .lg-button { width:100% !important; max-width:640px !important }
 .run-layout .live-map:not(.active) {
   inset:calc(76px + var(--safe-top)) 16px calc(172px + var(--safe-end)) !important;
-  border-radius:24px;
-  overflow:hidden;
+  border-radius:24px !important;
+  overflow:hidden !important;
 }
 .run-layout .live-map:not(.active) .map.unavailable { background:var(--surface) !important }
-.run-layout .live-map:not(.active) .map-fallback { inset:56px 0 0; transform:none; overflow:auto; pointer-events:auto }
+.run-layout .live-map:not(.active) .map-fallback { inset:56px 0 0 !important; transform:none !important; overflow:auto !important; pointer-events:auto !important }
 .map-fallback .route-icon {
-  display:block;
-  height:clamp(68px,21dvh,220px);
-  width:100%;
-  background:url('../../public/images/nomap.webp') center / cover no-repeat;
-  border-radius:0;
+  display:block !important;
+  height:clamp(68px,21dvh,220px) !important;
+  width:100% !important;
+  background:url('../../public/images/nomap.webp') center / cover no-repeat !important;
+  border-radius:0 !important;
 }
-.route-icon svg { display:none }
+.route-icon svg { display:none !important }
 .live-map:not(.active) .idle-credit { bottom:4px !important }
 @media(max-height:660px) {
-  .map-fallback .route-icon { display:none }
-  .run-layout .live-map:not(.active) .map-fallback { top:84px }
+  .map-fallback .route-icon { display:none !important }
+  .run-layout .live-map:not(.active) .map-fallback { top:84px !important }
 }
 .run-top .wide-menu,.atlas:not(.zoomed) :is(.caption,.orientation,.map-heading),.atlas.waist-detail .scene { display:none !important }
 .measure-page .atlas:not(.zoomed),.measurement-editor .atlas:not(.zoomed) {
@@ -134,11 +135,11 @@ dialog.portrait-hint::before {
 }
 .atlas:not(.zoomed) .scene {
   inset:0 43% 0 0 !important;
-  background:var(--foam);
-  border-radius:45% 55% 43% 57% / 25% 35% 65% 75%;
+  background:var(--foam) !important;
+  border-radius:45% 55% 43% 57% / 25% 35% 65% 75% !important;
 }
-.atlas:not(.zoomed) .figure { aspect-ratio:128/314; width:min(40cqh,90cqw) }
-.atlas:not(.zoomed) .pin {
+.atlas:not(.zoomed) .figure { aspect-ratio:128/314 !important; width:min(40cqh,90cqw) !important }
+.atlas .pin {
   left:var(--mx) !important;
   top:var(--my) !important;
   width:32px !important;
@@ -146,43 +147,56 @@ dialog.portrait-hint::before {
   min-height:0 !important;
   background:none !important;
 }
+.atlas.zoomed .figure { aspect-ratio:128/314 !important; width:40cqh !important; transform:var(--focus) !important }
+.atlas.zoomed .muscle-highlight,.atlas.zoomed .pin.measuring::before { display:none !important }
+.atlas.zoomed .pin.measuring {
+  opacity:1 !important;
+  width:var(--tape) !important;
+  height:5px !important;
+  border-radius:2px !important;
+  border-bottom:2px solid #ffdc61 !important;
+  background:repeating-linear-gradient(90deg,#ffdc61 0 3px,#865124 3px 3.5px) !important;
+}
 .body-legend {
-  position:absolute;
-  right:0;
-  top:4px;
-  width:42%;
-  height:416px;
-  overflow:auto;
-  border-radius:18px;
-  background:var(--foam);
+  position:absolute !important;
+  right:0 !important;
+  top:4px !important;
+  width:42% !important;
+  height:416px !important;
+  overflow:auto !important;
+  border-radius:18px !important;
+  background:var(--foam) !important;
 }
 .body-legend button {
-  display:flex;
-  align-items:center;
-  gap:6px;
-  padding:0 5px;
-  width:100%;
-  height:32px;
-  text-align:left;
-  font-size:clamp(11px,3.2vw,14px);
+  display:flex !important;
+  align-items:center !important;
+  gap:6px !important;
+  padding:0 5px !important;
+  width:100% !important;
+  height:32px !important;
+  color:var(--ink) !important;
+  background:transparent !important;
+  border:0 !important;
+  text-align:left !important;
+  font-size:clamp(11px,3.2vw,14px) !important;
 }
 .atlas:not(.zoomed) .pin::before,.body-legend b {
-  content:attr(data-number);
-  display:grid;
-  place-items:center;
+  content:attr(data-number) !important;
+  display:grid !important;
+  place-items:center !important;
   width:23px !important;
   height:23px !important;
-  flex:none;
+  flex:none !important;
   color:#11251c !important;
   background:#e4f4ac !important;
   box-shadow:none !important;
-  font:600 13px/1 Roboto,sans-serif;
-  border-radius:50%;
+  font:600 13px/1 Roboto,sans-serif !important;
+  border-radius:50% !important;
   border:1px solid #bcdf70 !important;
 }
 .atlas:not(.zoomed) .pin.logged::before { background:#7ce6b4 !important }
 .measurement-editor .atlas.waist-detail { background:#d4f5e7 url('../../public/images/waist.webp') center/contain no-repeat !important }
-.nutrition-header h1 small { display:block; font-size:14px; color:var(--ink-secondary); font-weight:400; letter-spacing:0 }
+.nutrition-header h1 small { display:block !important; font-size:14px !important; color:var(--ink-secondary) !important; font-weight:400 !important; letter-spacing:0 !important }
 .nutrition-header .library {
   width:clamp(78px,32vw,150px) !important;
   min-width:0 !important;
@@ -191,42 +205,42 @@ dialog.portrait-hint::before {
   background:transparent url('../../public/images/apple.webp') right bottom/contain no-repeat !important;
   border-radius:0 !important;
 }
-.nutrition-header .library::after { content:'My foods'; position:absolute; bottom:0; right:0; background:var(--bg); color:var(--accent); font-size:12px; border-radius:12px; padding:2px 6px }
-.nutrition-header .library { position:relative }
-.nutrition-shell .overview { position:relative }
+.nutrition-header .library::after { content:'My foods' !important; position:absolute !important; bottom:0 !important; right:0 !important; background:var(--bg) !important; color:var(--accent) !important; font-size:12px !important; border-radius:12px !important; padding:2px 6px !important }
+.nutrition-header .library { position:relative !important }
+.nutrition-shell .overview { position:relative !important }
 .nutrition-shell :is(.daily-heading>div,.daily-numbers,.wide-value),app-nutrition .wide-value,.nutrition-shell .overview ft-macro-summary :is(.split,.split~small) { display:none !important }
 .nutrition-shell .daily-heading {
-  position:absolute;
-  right:0;
-  top:-2px;
-  z-index:2;
+  position:absolute !important;
+  right:0 !important;
+  top:-2px !important;
+  z-index:2 !important;
   background:none !important;
   padding:0 !important;
 }
 .nutrition-shell .daily-heading button { font-size:12px !important; height:32px !important; min-height:32px !important }
 .nutrition-shell .daily-summary {
   display:flex !important;
-  align-items:center;
-  justify-content:space-between;
+  align-items:center !important;
+  justify-content:space-between !important;
   background:var(--foam) !important;
   padding:24px 18px 14px !important;
   border-radius:22px !important;
-  overflow:hidden;
+  overflow:hidden !important;
 }
-.calorie-copy { display:grid; gap:4px; color:var(--ink); font-size:18px; font-weight:500; line-height:1.25 }
-.calorie-copy strong { font-size:clamp(27px,9vw,42px); letter-spacing:-.04em; font-weight:500 }
-.calorie-copy small { font-size:.65em }
-.calorie-copy a { color:var(--ink) !important; font-size:clamp(12px,3.4vw,15px); font-weight:400 }
-.daily-summary .calorie-ring { width:clamp(88px,27vw,122px) !important; margin-top:4px }
+.calorie-copy { display:grid !important; gap:4px !important; color:var(--ink) !important; font-size:18px !important; font-weight:500 !important; line-height:1.25 !important }
+.calorie-copy strong { font-size:clamp(27px,9vw,42px) !important; letter-spacing:-.04em !important; font-weight:500 !important }
+.calorie-copy small { font-size:.65em !important }
+.calorie-copy a { color:var(--ink) !important; font-size:clamp(12px,3.4vw,15px) !important; font-weight:400 !important }
+.daily-summary .calorie-ring { width:clamp(88px,27vw,122px) !important; margin-top:4px !important }
 .daily-summary .calorie-ring strong { font-size:clamp(18px,5.6vw,26px) !important }
 .daily-summary .calorie-ring::after {
-  content:'';
-  position:absolute;
-  inset:auto -20px -20px -38px;
-  height:34px;
-  background:url('../../public/images/sprigs.svg') center bottom/100% 100% no-repeat;
+  content:'' !important;
+  position:absolute !important;
+  inset:auto -20px -20px -38px !important;
+  height:34px !important;
+  background:url('../../public/images/sprigs.svg') center bottom/100% 100% no-repeat !important;
 }
-.nutrition-shell .overview ft-macro-summary dl { background:var(--lav); border-radius:20px; gap:0 !important; padding:12px 0 }
+.nutrition-shell .overview ft-macro-summary dl { background:var(--lav) !important; border-radius:20px !important; gap:0 !important; padding:12px 0 !important }
 .nutrition-shell .overview ft-macro-summary dl>div {
   background:transparent !important;
   color:var(--ink) !important;
@@ -235,17 +249,108 @@ dialog.portrait-hint::before {
   text-align:center !important;
 }
 .nutrition-shell .overview ft-macro-summary dl>div+div { border-left:1px solid color-mix(in srgb,var(--violet) 23%,transparent) !important }
-.nutrition-shell .overview ft-macro-summary dt { display:flex; justify-content:center; align-items:center; gap:4px; font-size:14px !important }
-.nutrition-shell .overview ft-macro-summary dt::before { content:''; width:24px; height:24px; background:url('../../public/images/facts.svg') left/300% 100% }
-.nutrition-shell .overview ft-macro-summary div:nth-child(2) dt::before { background-position:center }
-.nutrition-shell .overview ft-macro-summary div:nth-child(3) dt::before { background-position:right }
-.nutrition-shell .nutrient-share { display:block; font-size:clamp(10px,2.9vw,13px); font-weight:400 !important; margin-top:4px }
+.nutrition-shell .overview ft-macro-summary dt { display:flex !important; justify-content:center !important; align-items:center !important; gap:4px !important; font-size:14px !important }
+.nutrition-shell .overview ft-macro-summary dt::before { content:'' !important; width:24px !important; height:24px !important; background:url('../../public/images/facts.svg') left/300% 100% !important }
+.nutrition-shell .overview ft-macro-summary div:nth-child(2) dt::before { background-position:center !important }
+.nutrition-shell .overview ft-macro-summary div:nth-child(3) dt::before { background-position:right !important }
+.nutrition-shell .nutrient-share { display:block !important; font-size:clamp(10px,2.9vw,13px) !important; font-weight:400 !important; margin-top:4px !important }
 ft-macro-summary:not(.overview ft-macro-summary) .nutrient-share { display:none !important }
 .main-actions .add-meal { grid-area:1/2 !important; border:1px solid var(--outline) !important; background:transparent !important }
-.main-actions .with-photo { grid-column:1/-1; grid-row:2; justify-self:center; min-height:40px !important; height:40px !important; background:none !important }
+.main-actions .with-photo { grid-column:1/-1 !important; grid-row:2 !important; justify-self:center !important; min-height:40px !important; height:40px !important; background:none !important }
 .nutrition-shell .main-actions { margin:14px 0 4px !important; gap:4px 10px !important }
-.meals-title { display:flex; justify-content:space-between; align-items:center; margin:4px 6px 10px; font-size:16px }
-.meals-title h2 { margin:0; font-size:21px }
+.meals-title { display:flex !important; justify-content:space-between !important; align-items:center !important; margin:4px 6px 10px !important; font-size:16px !important }
+.meals-title h2 { margin:0 !important; font-size:21px !important }
 .meals .meal .meal-summary { background:transparent !important; padding:4px 0 !important }
+
+.nutrition-shell .meals .meal { padding:0 12px !important; border-radius:20px !important }
+.meals .compact-meal>:not(.meal-toggle),.meals .meal-heading h2 { display:none !important }
+.meals .meal-toggle {
+  border:none !important;
+  display:flex !important;
+  align-items:center !important;
+  gap:8px !important;
+  min-height:72px !important;
+  width:100% !important;
+  text-align:left !important;
+  padding:0 !important;
+  color:var(--ink) !important;
+  font-size:14px !important;
+  font-weight:500 !important;
+  background:none !important;
+}
+.meals .meal-description { flex:1 !important; min-width:0 !important; font-size:16px !important }
+.meals .meal-description small { display:block !important; font-size:13px !important; font-weight:400 !important; color:var(--ink-secondary) !important; overflow:hidden !important; text-overflow:ellipsis !important; white-space:nowrap !important }
+.meals .meal-toggle>svg { transition:transform .24s !important }
+.meals .meal-toggle[aria-expanded=true]>svg { transform:rotate(90deg) !important }
+.meals .meal:not(.compact-meal) { position:relative !important; padding-bottom:8px !important }
+.meals .meal:not(.compact-meal) .meal-heading { position:absolute !important; bottom:6px !important; right:66px !important }
+.meals .meal:nth-child(1) .meal-symbol { background:transparent url('../../public/images/bowl.svg') center/contain no-repeat !important }
+.meals .meal:first-child .meal-symbol svg { display:none !important }
+
+.run-dashboard .run-metrics {
+  width:100% !important;
+  max-width:640px !important;
+  margin:0 0 14px !important;
+  padding:15px 0 !important;
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  border-radius:20px !important;
+  color:var(--ink) !important;
+  background:var(--lav) !important;
+  text-align:center !important;
+}
+.run-metrics div { display:flex !important; flex-direction:column-reverse !important; gap:4px !important }
+.run-metrics div+div { border-left:1px solid color-mix(in srgb,var(--violet) 25%,transparent) !important }
+.run-metrics dt { font-size:13px !important; font-weight:400 !important }
+.run-metrics dd { margin:0 !important; font-size:clamp(16px,4.7vw,21px) !important; font-weight:500 !important; line-height:1.2 !important }
+@media (min-height:730px) {
+  .run-layout:has(.run-metrics) .live-map:not(.active) { bottom:calc(270px + var(--safe-end)) !important }
+}
+@media (max-height:729px) {
+  .run-dashboard .run-metrics { display:none !important }
+}
+
+.run-dashboard { justify-content:flex-start !important; flex-direction:column !important; padding-bottom:calc(94px + var(--safe-end)) !important }
+.run-dashboard .run-top .weather-card { max-height:40dvh !important; overflow-y:auto !important }
+.run-layout .live-map:not(.active) .map-fallback { inset:85px 0 20px !important; padding:0 12px !important }
+.map-fallback .route-icon { height:clamp(54px,calc(65dvh - 380px),200px) !important; border-radius:16px !important }
+.run-dashboard .run-title { min-height:calc(76px + var(--safe-top)) !important }
+.run-title small { display:block !important; line-height:1.15 !important }
+.run-title::after { flex-shrink:1 !important }
+.run-title>div { flex-shrink:0 !important }
+.run-dashboard .run-top .weather-card:has(.weather-error) { background:var(--surface-strong) !important; width:auto !important; padding:0 !important }
+.weather-error { min-height:0 !important; padding:9px 14px !important }
+.run-layout .run-dashboard .run-launch { width:100% !important; align-self:center !important }
+.run-layout .run-dashboard .run-launch .run-start { min-height:56px !important }
+@media(max-height:660px) {
+  .run-layout .live-map:not(.active) .map-fallback { inset:72px 0 16px !important }
+  .map-fallback .route-icon { display:none !important }
+}
+@media(max-width:355px) {
+  .nutrition-header .library { width:74px !important }
+  .nutrition-header h1 { font-size:26px !important }
+  .nutrition-header h1 small { font-size:12px !important }
+  .run-title small { font-size:12px !important }
+}
+.body-legend button { min-height:32px !important; justify-content:flex-start !important; border-radius:0 !important }
+.body-legend b { margin-right:1px !important }
+.atlas .figure picture img { inset:0 !important }
+.measurement-editor .atlas.waist-detail { background-size:cover !important }
+.atlas .pin::before { content:attr(data-number) !important; font-size:13px !important; font-weight:600 !important }
+.atlas:not(.zoomed) .pin::before { width:25px !important; height:25px !important }
+.nutrition-shell .overview ft-macro-summary dl { padding-block:14px !important }
+.nutrition-shell .overview ft-macro-summary dd { margin-top:5px !important }
+.nutrition-header .library::after { bottom:0 !important; right:6px !important; font-size:11px !important; line-height:16px !important }
+.nutrition-shell .daily-heading { top:0 !important; right:6px !important }
+.nutrition-shell .daily-heading button { padding:0 7px !important }
+.daily-summary .calorie-ring { margin-top:8px !important }
+.calorie-copy strong small { font-size:.65em !important }
+.nutrition-shell .main-actions .with-photo { min-height:42px !important }
+.main-actions .add-meal { gap:6px !important }
+.nutrition-shell .meal-toggle .meal-symbol { flex:none !important }
+.nutrition-shell .meal-toggle { border-radius:18px !important }
+.library-section-heading:has(+.library-group .preset-row) { display:flex !important; justify-content:space-between !important; align-items:center !important }
+:is(.step-track,.assistant-step-track) { height:4px !important; background:transparent !important; gap:5px !important }
+:is(.step-track,.assistant-step-track) span { height:4px !important }
 }
 }

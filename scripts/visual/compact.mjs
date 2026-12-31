@@ -24,6 +24,25 @@ for (const [engine, device, width, height, theme] of [
       const url = new URL(route.request().url());
       return url.origin === origin || ['data:', 'blob:'].includes(url.protocol) ? route.continue() : route.abort();
     });
+    if (width === 844) {
+      // Emulate Safari without a supported orientation lock.
+      await page.addInitScript(() => {
+        Object.defineProperty(window, 'orientation', { value:90, configurable:true });
+        if (screen.orientation) Object.defineProperty(screen.orientation, 'lock', { value:undefined });
+      });
+      await page.goto(origin + '/auth/login');
+      await page.locator('.portrait-hint[open]').waitFor();
+      await page.screenshot({path:'__screenshots__/portrait-guard.png'});
+      await page.setViewportSize({width:390,height:844});
+      await page.evaluate(() => {
+        Object.defineProperty(window, 'orientation', {value:0});
+        dispatchEvent(new Event('orientationchange'));
+      });
+      await page.locator('.portrait-hint').waitFor({state:'hidden'});
+      await page.locator('.login-email-btn').click();
+      await page.locator('#login-email').waitFor();
+      continue;
+    }
     const errors = [];
     page.on('pageerror', err => errors.push(err.message));
     for (const path of pages) {
@@ -78,6 +97,8 @@ for (const [engine, device, width, height, theme] of [
             assert.equal(await page.locator('.m-gauge').count(),3);
             await page.locator('.assistant-pair app-training-planner .lg-button').click();
             await capture('training', '#training-planner-screen[open]');
+            const goal = page.locator('.choice-stack .choice').first();
+            assert.equal(await goal.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
             await page.locator('.planner-close').click();
             await page.locator('#training-planner-screen').waitFor({state:'hidden'});
             await page.locator('.assistant-pair > ft-action .lg-button').click();
@@ -101,6 +122,11 @@ for (const [engine, device, width, height, theme] of [
             assert.ok(await dock.isHidden());
           }
           if (path === 'nutrition') {
+            const meal = page.locator('.meal-toggle').first();
+            await meal.click();
+            await page.locator('.meal-tools').first().waitFor({state:'visible'});
+            await meal.click();
+            await page.locator('.meal-tools').first().waitFor({state:'hidden'});
             await page.locator('[aria-controls=nutrition-report]').click();
             await page.locator('#nutrition-report .m-week-chart').waitFor({ state: 'visible' });
             assert.equal(await page.locator('.m-week-chart i').count(),7);

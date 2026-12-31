@@ -82,6 +82,11 @@
               </div>
             </nz-card>
           } @else {
+            <dl class="m-only run-metrics">
+              <div><dt>Distance</dt><dd>{{ distanceKm }} {{ distanceUnit }}</dd></div>
+              <div><dt>Time</dt><dd>{{ elapsedDisplay }}</dd></div>
+              <div><dt>Pace</dt><dd>{{ paceDisplay }} /{{ distanceUnit }}</dd></div>
+            </dl>
             <ft-action class="run-start" variant="filled" (pointerdown)="startRunPress($event)" (pointermove)="checkRunPress($event)"
               (pointerup)="checkRunPress($event)" (pointercancel)="runDragged = true"
               (keydown)="runDragged = false" (activated)="!runDragged && quickStartRun()">

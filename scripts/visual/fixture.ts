@@ -1,5 +1,6 @@
 // Test entry copied into a disposable workspace. Never part of the production bundle.
 import 'zone.js';
+import { preferPortrait } from './mobile/portrait';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { signal } from '@angular/core';
 import { Auth } from '@angular/fire/auth';
@@ -49,3 +50,5 @@ appConfig.providers.push(
     ? of({entry:{...data,date:path.split('/').pop(),revision:1}}) : get(), delete: get } },
 );
 bootstrapApplication(App, appConfig).catch(console.error);
+
+preferPortrait();

@@ -207,7 +207,19 @@
       @for (meal of (loaded() ? meals : meals.slice(0, 1)); track meal.id) {
         @let items = entriesFor(date(), meal.id);
         @let summary = summarize(items);
-        <section class="meal" data-skeleton="block">
+        <section class="meal" data-skeleton="block" [class.compact-meal]="expandedMeal() !== meal.id">
+          <button type="button" class="m-only meal-toggle"
+            [attr.aria-expanded]="expandedMeal() === meal.id"
+            (click)="expandedMeal.set(expandedMeal() === meal.id ? null : meal.id)">
+            <span class="meal-symbol" aria-hidden="true">
+              <svg class="m-symbol" viewBox="0 0 24 24"><use [attr.href]="'images/rounded.svg#' + (['breakfast','lunch','dinner','snack'][$index] || 'snack')"/></svg>
+            </span>
+            <span class="meal-description">{{ meal.name }}
+              <small>{{ items[0]?.food?.name || 'Nothing logged yet' }}{{ items.length > 1 ? ' + ' + (items.length - 1) : '' }}</small>
+            </span>
+            <span>{{ summary.incomplete.kcal ? '—' : (summary.values.kcal | number:'1.0-1') }} Cal</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
           <div class="meal-heading">
             <h2><span class="m-only meal-symbol" aria-hidden="true">
               <svg class="m-symbol" viewBox="0 0 24 24"><use [attr.href]="'images/rounded.svg#' + (['breakfast','lunch','dinner','snack'][$index] || 'snack')"/></svg>
