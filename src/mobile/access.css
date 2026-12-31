@@ -1,5 +1,54 @@
 @layer compact {
 @media (max-width: 900px) {
+:root[data-theme=dark] .login-shell:not(.m-email)::before,
+:root[data-theme=dark] .onboarding[data-stage=name] h1::after {
+  background-image: url('../../public/images/training-kit-night.svg') !important;
+  background-color: #163c32 !important;
+}
+
+:is(.settings-wrap,.onboarding) :is(.appearance-option,.theme-option) {
+  padding: 8px !important;
+  gap: 8px !important;
+}
+
+:is(.settings-wrap,.onboarding) :is(.appearance-options,.theme-options) {
+  gap: 6px !important;
+  padding-inline: 0 !important;
+}
+
+:is(.settings-wrap,.onboarding) :is(.appearance-preview,.theme-preview) {
+  outline: none !important;
+  max-width: 100% !important;
+}
+
+:is(.settings-wrap,.onboarding) :is(.preview-card,.preview-lines) i:first-child {
+  background: #006b58 !important;
+}
+
+.onboarding .preview-ring {
+  border-color: #006b58 #abf1d6 #006b58 #006b58 !important;
+}
+
+.onboarding ft-action.next-btn {
+  background: none !important;
+  height: auto !important;
+  padding: 0 !important;
+}
+
+.onboarding .next-btn .lg-button:disabled {
+  background: var(--surface) !important;
+  color: var(--ink-secondary) !important;
+  opacity: 1 !important;
+}
+
+.register-content .register-legal {
+  text-align: center !important;
+}
+
+.register-content .register-heading p {
+  text-align: left !important;
+}
+
 .login-shell, .register-shell {
   background: var(--bg) !important;
   color: var(--ink) !important;
@@ -24,12 +73,13 @@
 .login-shell:not(.m-email)::before {
   content: "" !important;
   position: static !important;
+  z-index: 0 !important;
   inset: auto !important;
   display: block !important;
   flex: none !important;
   min-height: 180px !important;
   height: clamp(195px,49svh,490px) !important;
-  background: var(--foam) url('../../public/images/training-kit.svg') center 55% / min(110%,540px) auto no-repeat !important;
+  background: var(--foam) url('../../public/images/training-kit.svg') center 55% / min(106%,540px) auto no-repeat !important;
   clip-path: ellipse(100% 100% at 50% 0) !important;
   opacity: 1 !important;
   pointer-events: none !important;
@@ -289,7 +339,7 @@
   color: var(--deep) !important;
 }
 
-.onboarding .next-btn {
+.onboarding .next-btn .lg-button {
   background: var(--accent) !important;
   color: var(--on-primary) !important;
   border-radius: 40px !important;

@@ -1,5 +1,32 @@
 @layer compact {
 @media (max-width: 900px) {
+.library-group:has(> .library-empty:only-child) {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.library-section-heading.compact h2, .history-content .month-heading h2 {
+  text-transform: none !important;
+}
+
+.training-dialog {
+  --planner-action: var(--accent) !important;
+  --planner-card: var(--surface) !important;
+  --planner-subtle: var(--foam) !important;
+}
+
+.training-dialog button.active {
+  color: var(--on-primary) !important;
+}
+
+.workout-live .review-ring {
+  background: conic-gradient(var(--accent) var(--complete),var(--hairline) 0) !important;
+}
+
+.workout-live .review-ring::before {
+  background: var(--bg) !important;
+}
+
 /* Training library and workout details */
 app-start-workout,app-workout-library,.workout-live,.program-dialog,.gym-plan-drawer {
   --ink: var(--m-text) !important;

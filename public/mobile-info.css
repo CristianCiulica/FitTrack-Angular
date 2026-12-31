@@ -1,4 +1,5 @@
-body { background:#f7faf6; color:#15201c; font-family:Roboto,Arial,sans-serif; }
+@font-face { font-family:"Fit Roboto"; src:url("fonts/roboto-latin.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
+body { background:#f7faf6; color:#15201c; font-family:"Fit Roboto",Roboto,Arial,sans-serif; }
 main { padding:calc(12px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom)); }
 a, .back { color:#006b58; font-weight:500; }
 .back { padding-inline:16px; min-height:48px; border-radius:28px; background:#d4f5e7; color:#002f27; }

@@ -26,7 +26,7 @@
   --error-container: #ffe7e3 !important;
   --outline: #74847e !important;
   --hairline: #ccd9d2 !important;
-  --font-stack: Roboto,"Fit Roboto",Arial,sans-serif !important;
+  --font-stack: "Fit Roboto",Roboto,Arial,sans-serif !important;
   --accent-strong: var(--accent) !important;
   --accent-deep: var(--accent) !important;
   --green: var(--accent) !important;
@@ -197,7 +197,7 @@ input::placeholder, textarea::placeholder {
   outline-offset: -2px !important;
 }
 
-:where(.route-shell, .ant-modal, .ant-drawer) :is(.primary,.start-cta,.auth-primary .lg-button,.next-btn,.library-primary,.meal-next,.primary-action,.save-profile,.weight-primary,.wm-btn-primary,.summary-primary,.save-session,.live-primary,.plan-start,.run-start,.ant-btn-primary,.save,.new-block-action),#startup-retry {
+:where(.route-shell, .ant-modal, .ant-drawer) :is(.primary,.start-cta,.auth-primary .lg-button,.next-btn .lg-button,.library-primary,.meal-next,.primary-action,.save-profile,.weight-primary,.wm-btn-primary,.summary-primary,.save-session,.live-primary,.plan-start,.run-start,.ant-btn-primary,.save,.new-block-action,.goals-form .save-goals,.activity-calendar .journal-link),#startup-retry {
   background: var(--accent) !important;
   color: var(--on-primary) !important;
   border: 0 !important;
@@ -444,6 +444,6 @@ ft-navigation .bar>.m-dock {
     font-style:normal;
     font-weight:100 900;
     font-display:swap;
-    src:url('https://cdn.jsdelivr.net/fontsource/fonts/roboto:vf@latest/latin-wght-normal.woff2') format('woff2');
+    src:url('../../public/fonts/roboto-latin.woff2') format('woff2');
   }
 }

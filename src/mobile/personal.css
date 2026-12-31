@@ -1,5 +1,46 @@
 @layer compact {
 @media (max-width: 900px) {
+.progress-page .activity-calendar {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.activity-calendar :is(.month,.calendar-top,.day-detail) {
+  background: var(--surface) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.activity-calendar .calendar-top {
+  border-radius: 24px 24px 0 0 !important;
+}
+
+.activity-calendar .month {
+  border-radius: 0 0 24px 24px !important;
+}
+
+.activity-calendar .day-detail .journal-status.trained {
+  background: transparent !important;
+  color: var(--accent) !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+}
+
+.day-detail .session-list {
+  padding: 6px 0 !important;
+  background: transparent !important;
+}
+
+.day-detail :is(.session-list strong,.journal-note,.journal-empty) {
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+}
+
+.day-detail .selection-dot.filled {
+  background: var(--accent) !important;
+  border: none !important;
+}
+
 .app-layout:not(.run-layout) .main-layout {
   padding-bottom: var(--dock-space) !important;
 }

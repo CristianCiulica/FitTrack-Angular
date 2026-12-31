@@ -48,24 +48,50 @@ for (const [engine, device, width, height, theme] of [
         }
         if (width <= 900 && secondary.includes(path)) assert.ok(await page.locator('app-menu .m-back').isVisible());
         await page.screenshot({path:'__screenshots__/' + id + '.png'});
+        const capture = async (label, selector) => {
+          await page.locator(selector).first().waitFor({ state: 'visible' });
+          await page.waitForTimeout(360);
+          await page.screenshot({path:'__screenshots__/' + id + '-' + label + '.png'});
+        };
         if (width <= 900) {
           if (path === 'auth/login') {
             await page.locator('.login-email-btn').click();
             await page.locator('#login-email').fill('alex@example.invalid');
+            await capture('email', '#login-email');
             await page.locator('.m-back').click();
             await page.locator('.login-email-btn').waitFor();
           }
-          if (path === 'dashboard') assert.equal(await page.locator('.m-gauge').count(),3);
+          if (path === 'dashboard') {
+            assert.equal(await page.locator('.m-gauge').count(),3);
+            await page.locator('app-activity-goals .goals-link').click();
+            await capture('goals', '.goals-form');
+          }
+          if (path === 'workouts') {
+            await page.locator('app-menu .hamburger').click();
+            await capture('menu','#mobile-navigation');
+          }
+          if (path === 'start-workout') {
+            await page.locator('.preset-row').first().click();
+            await capture('routine', '.program-dialog[open] .program-exercises');
+            await page.locator('.program-dialog[open] .library-primary').click();
+            await capture('timer','[aria-labelledby=rest-picker-title][open]');
+            await page.locator('[aria-labelledby=rest-picker-title][open] .start').click();
+            await capture('sets','.workout-live .live-exercise-head');
+            assert.ok(await dock.isHidden());
+          }
           if (path === 'nutrition') {
             await page.locator('[aria-controls=nutrition-report]').click();
+            await page.locator('#nutrition-report .m-week-chart').waitFor({ state: 'visible' });
             assert.equal(await page.locator('.m-week-chart i').count(),7);
+            await page.locator('#nutrition-report').evaluate(el => el.scrollIntoView({block:'start', behavior:'instant'}));
+            await capture('report','.m-week-chart');
             await page.locator('.main-actions button.primary').click();
-            await page.locator('.nutrition-editor[open]').waitFor();
+            await capture('food','.nutrition-editor[open]');
           }
           if (path === 'measurements') {
             await page.locator('.toolbar .primary').click();
             await page.locator('.measurement-editor[open] .pin[aria-label=Waist]').click();
-            await page.locator('#measure-waist').waitFor();
+            await capture('waist','#measure-waist');
           }
           if (path === 'settings') {
             await page.locator('.m-segments button:last-child').click();
