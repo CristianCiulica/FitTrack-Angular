@@ -1,5 +1,5 @@
 import { WelcomeTour } from './welcome-tour';
-import {effect} from '@angular/core';
+import {effect, untracked} from '@angular/core';
 import {trainingProgress} from '../../core/utils/training-progress';
 import {AuthService} from '../../core/services/auth.service';
 import {AchievementBadgeComponent} from '../../shared/components/achievement-badge/achievement-badge.component';
@@ -332,6 +332,24 @@ export class DashboardComponent implements OnInit {
 
   readonly loadingWorkouts = signal(true);
   readonly loadingRuns = signal(true);
+  readonly dialValue = signal(0);
+  private readonly dialMotion = effect((cleanup) => {
+    if (this.loadingRuns() || this.loadingWorkouts()) return;
+    const target = this.burnedKcal();
+    const from = untracked(this.dialValue);
+    if (target === from || !window.matchMedia?.('(max-width:900px) and (prefers-reduced-motion:no-preference)').matches) {
+      this.dialValue.set(target);
+      return;
+    }
+    const start = performance.now();
+    const tick = (time: number) => {
+      const t = Math.max(0, Math.min(1, (time - start) / 320));
+      this.dialValue.set(Math.round(target + (from - target) * (1 - t) ** 3));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    let frame = requestAnimationFrame(tick);
+    cleanup(() => cancelAnimationFrame(frame));
+  });
 
   private readonly badgeAuth=inject(AuthService);
   private readonly workoutsReady=signal(false);

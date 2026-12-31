@@ -854,7 +854,7 @@ export class NutritionComponent {
         { transform: 'scale(1)' }, { transform: 'scale(1.035)', offset: .36 }, { transform: 'scale(1)' }
       ], { duration: 580, easing: 'ease-out' });
       const row = document.querySelector<HTMLElement>('[data-food-id="' + CSS.escape(entry.id) + '"]');
-      if (row && row.getBoundingClientRect().top < innerHeight) {
+      if (row && innerWidth > 900 && row.getBoundingClientRect().top < innerHeight) {
         row.animate([{ translate: '0 12px', opacity: 0 }, { translate: '0 0', opacity: 1 }],
           { duration: 420, easing: 'ease-out' });
       }

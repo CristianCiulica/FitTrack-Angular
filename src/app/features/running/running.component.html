@@ -117,7 +117,7 @@
           </div>
         }
         @if (isTracking) {
-          <div class="live-status" role="status" [title]="statusText()">
+          <div class="live-status" [class.gps-recording]="!isPaused() && !isCalibrating && hasLocation" role="status" [title]="statusText()">
             @if (isPaused()) { Paused }
             @else if (gpsAccuracy !== undefined) { GPS · ±{{ gpsAccuracy | number: '1.0-0' }} m }
             @else { GPS · Searching }

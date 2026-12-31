@@ -34,24 +34,37 @@
 
         <section class="dash-card activity-panel" [class.data-pending]="loadingWorkouts() || loadingRuns()" data-skeleton="block" aria-labelledby="activity-title">
           <div class="dash-card-header"><h2 id="activity-title">Activity</h2><app-activity-goals /></div>
-          <div class="m-only goal-lines">
-            @for (metric of activityRings(); track metric.name) {
-              @let weekly = metric.name === 'Workouts';
-              @let unit = weekly ? '' : (metric.unit | lowercase);
-              <div class="goal-line">
-                <div class="goal-caption">
-                  <strong>{{ weekly ? 'Workouts this week' : metric.name }}</strong>
-                  <span><b>{{ metric.value | number:'1.0-0' }}</b> / {{ metric.goal | number }} {{ unit }}</span>
+          <div class="m-only activity-glance">
+            @let move = activityRings()[0];
+            <div class="energy-dial" [class.reached]="move.value >= move.goal">
+              <div class="dial-face">
+                <svg viewBox="0 0 200 160" aria-hidden="true" class="dial-arc">
+                  <path d="M32 143 A84 84 0 1 1 168 143" />
+                  <path d="M32 143 A84 84 0 1 1 168 143" pathLength="100" stroke-dasharray="100"
+                    [attr.stroke-dashoffset]="100 - move.progress" [attr.opacity]="move.progress ? 1 : 0" />
+                </svg>
+                <div class="dial-reading">
+                  <svg class="dial-flame" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M13 2c1 5-4 5-4 10-1.6-.8-2.2-2-2.3-3.5C4.8 10.1 4 12.2 4 14.3A8 8 0 0 0 10.7 22c-2-2-1.9-4.8 1.5-8.2-.3 2.4 3.9 4.1 1.3 8.2a8 8 0 0 0 6.5-7.9c0-4.3-2.8-8.3-7-12.1Z"/>
+                  </svg>
+                  <strong [attr.aria-label]="move.value + ' active calories'">{{ dialValue() | number:'1.0-0' }}</strong>
+                  <span>of {{ move.goal | number }} kcal</span>
                 </div>
-                <div class="goal-rail" aria-hidden="true">
-                  <div [style.width.%]="metric.progress"></div>
-                </div>
-                <small>
-                  @if (metric.value >= metric.goal) { Goal reached }
-                  @else { {{ metric.goal - metric.value | number:'1.0-0' }}{{ weekly ? '' : ' ' + unit }} left }
-                </small>
               </div>
-            }
+              <b>{{ move.value >= move.goal ? 'Goal reached' : ((move.goal - move.value | number:'1.0-0') + ' kcal left') }}</b>
+            </div>
+            <div class="activity-facts">
+              <div>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v3m6 3 2-2m-8 8 3-4"/>
+                </svg>Exercise</span>
+                <div><strong>{{ exerciseMinutes() | number }}</strong> / {{ exerciseGoal() }} min</div>
+              </div>
+              <div>
+                <span><svg class="m-symbol" viewBox="0 0 24 24" aria-hidden="true"><use href="images/rounded.svg#workout"/></svg>This week</span>
+                <div><strong>{{ activityWeekWorkouts() }}</strong> / {{ weeklyGoal() }} workouts</div>
+              </div>
+            </div>
           </div>
           <div class="activity-pair">
             <svg class="activity-rings" viewBox="0 0 160 160" aria-hidden="true" focusable="false">

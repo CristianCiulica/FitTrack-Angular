@@ -337,7 +337,34 @@ ft-macro-summary dd {
   padding: 16px !important;
 }
 
-.nutrition-editor :is(.food-shortcuts,.library-actions,.photo-meals) button {
+.nutrition-editor .library-actions {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:8px !important;
+  padding:4px 0 !important;
+  background:transparent !important;
+}
+.nutrition-editor .library-actions button {
+  justify-content:center !important;
+  padding:10px 8px !important;
+  min-width:0 !important;
+  min-height:52px !important;
+  height:auto !important;
+  color:var(--accent) !important;
+  background:transparent !important;
+  border:none !important;
+  font-size:14px !important;
+  line-height:1.35 !important;
+  white-space:normal !important;
+}
+.nutrition-editor .library-actions svg { flex:none }
+.nutrition-editor :is(.ingredient,.field,.food-row > span,.saved-row > div) { min-width:0 !important; overflow-wrap:anywhere }
+.nutrition-editor .food-shortcuts { background:transparent !important; gap:8px }
+@media (max-width:359px) {
+  .nutrition-editor .library-actions { grid-template-columns:1fr !important; gap:0 }
+  .nutrition-editor .library-actions button { justify-content:flex-start }
+}
+.nutrition-editor :is(.food-shortcuts,.photo-meals) button {
   background: var(--surface) !important;
   border: 0 !important;
   border-radius: 22px !important;
@@ -394,7 +421,25 @@ app-plate-review .place-setting {
   visibility: hidden !important;
 }
 
-app-plate-review :is(.weight,.item,.total,.correct) {
+app-plate-review .weight {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto !important;
+  gap:12px !important;
+  background:transparent !important;
+  border:0 !important;
+  padding:16px 0 !important;
+  color:var(--ink) !important;
+}
+app-plate-review .weight label { min-width:0 !important; overflow-wrap:anywhere !important; font-size:16px !important; font-weight:500 }
+app-plate-review .weight small { margin-top:4px !important; font-size:13px !important; color:var(--ink-secondary) !important; line-height:1.45 }
+app-plate-review .weight > div { background:transparent !important; border:1px solid var(--ink-secondary) !important; border-radius:8px !important; min-width:0 !important; padding:0 10px }
+app-plate-review .weight > div:focus-within { outline:2px solid var(--accent) }
+app-plate-review .weight input { min-width:0 !important; background:none !important; color:var(--ink) !important; width:7ch !important; padding:0 !important; border:0 !important }
+@media (max-width:359px) {
+  app-plate-review .weight { grid-template-columns:1fr }
+  app-plate-review .weight input { width:100% !important; text-align:left }
+}
+app-plate-review :is(.item,.total,.correct) {
   background: var(--surface) !important;
   color: var(--ink) !important;
   border: 0 !important;

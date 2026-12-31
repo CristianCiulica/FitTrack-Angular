@@ -153,7 +153,7 @@
           }
         </dl>
         <div class="m-only m-week-chart" aria-hidden="true">
-          @for (day of week(); track day.date) {
+          @for (day of week(); track $index) {
             <div [class.current]="date() === day.date">
               <i [style.height.%]="day.count && !day.incomplete.kcal ? day.values.kcal * 100 / weeklyPeak() : 0"></i>
               <span>{{ day.date + 'T12:00:00' | date:'EEE' }}</span>

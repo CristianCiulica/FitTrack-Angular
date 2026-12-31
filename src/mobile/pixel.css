@@ -24,11 +24,12 @@
   .dashboard-account { margin-left:auto !important }
   .dashboard-mobile-header { min-width:0 }
   .dashboard-brand { overflow-wrap:anywhere; letter-spacing:-.03em !important }
+  .app-menu-drawer .close-btn { z-index:2; width:48px !important; height:48px !important }
   .app-menu-drawer .menu-hero {
-    background:transparent !important;
+    background:light-dark(#dceaff,#18365d) !important;
     border-radius:0 !important;
     border-bottom:1px solid var(--hairline) !important;
-    padding:36px 22px 22px !important;
+    padding:calc(56px + var(--safe-top)) 22px 22px !important;
     color:var(--ink) !important;
   }
   .app-menu-drawer .hero-avatar { background:var(--accent) !important; color:var(--on-primary) !important }

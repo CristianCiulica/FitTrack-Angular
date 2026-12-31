@@ -59,7 +59,7 @@ for (const [engine, device, width, height, theme] of [
         const checkCards = async () => {
           if (width > 900) return;
           const clipped = await page.evaluate(() => {
-            const cards = document.querySelectorAll('.goal-line,.daily-heading,.calorie-copy,.meal-toggle,.summary-metrics > div,.program-exercises article,.body-legend button,.recent-name,.meal-description,.assistant-options > button,.choice-stack > button,.ft-tour footer,.weight-card,.profile-form-card,.weather-card,.comparison > div');
+            const cards = document.querySelectorAll('.activity-glance,.dial-reading,.activity-facts,.steps-row,.workout-live .live-stat,.library-actions button,app-plate-review .weight,.daily-heading,.calorie-copy,.meal-toggle,.summary-metrics > div,.program-exercises article,.body-legend button,.recent-name,.meal-description,.assistant-options > button,.choice-stack > button,.ft-tour footer,.weight-card,.profile-form-card,.weather-card,.comparison > div');
             return [...cards].filter(el => el.clientWidth && getComputedStyle(el).visibility === 'visible' &&
               el.scrollWidth > el.clientWidth + 2).map(el => [el.className,el.textContent.trim().slice(0,40)]);
           });
@@ -107,9 +107,9 @@ for (const [engine, device, width, height, theme] of [
             await page.locator('.login-email-btn').waitFor();
           }
           if (path === 'dashboard') {
-            assert.equal(await page.locator('.goal-line').count(),3);
+            assert.equal(await page.locator('.dial-arc path').count(),2);
             assert.ok(await page.locator('.activity-rings').isHidden());
-            assert.ok(await page.locator('.goal-lines').isVisible());
+            assert.ok(await page.locator('.activity-glance').isVisible());
             assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).backgroundColor),
               theme === 'dark' ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)');
             assert.equal(await page.locator('.dashboard-account').evaluate(el => getComputedStyle(el).animationName), 'none');
@@ -134,6 +134,9 @@ for (const [engine, device, width, height, theme] of [
             await page.locator('.month-rhythm').first().waitFor({state:'visible'});
             await page.locator('app-menu .hamburger').click();
             await capture('menu','#mobile-navigation');
+            assert.ok(await page.locator('#mobile-navigation .menu-hero').evaluate(el =>
+              Math.abs(el.getBoundingClientRect().top - el.parentElement.getBoundingClientRect().top) < 1 &&
+              getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)'));
           }
           if (path === 'start-workout') {
             await page.locator('.preset-row').first().click();
@@ -148,6 +151,19 @@ for (const [engine, device, width, height, theme] of [
             assert.ok(await dock.isHidden());
           }
           if (path === 'nutrition') {
+            await page.locator('.nutrition-header .library').click();
+            await capture('library','.library-actions');
+            const actions = page.locator('.library-actions button');
+            assert.equal(await actions.count(),2);
+            assert.ok(await actions.evaluateAll(buttons => buttons.every(b =>
+              getComputedStyle(b).backgroundColor === 'rgba(0, 0, 0, 0)' && b.clientHeight >= 48)));
+            await actions.first().click();
+            await capture('recipe','.nutrition-editor input[type=url]');
+            await page.locator('.nutrition-editor[open] [aria-label=Close]').first().click();
+            await page.locator('.nutrition-header .library').click();
+            await page.locator('.library-actions button').last().click();
+            await capture('find-food','.nutrition-editor[open] .find-panel');
+            await page.locator('.nutrition-editor[open] [aria-label=Close]').first().click();
             const report = page.locator('[aria-controls=nutrition-report]');
             assert.ok((await report.boundingBox()).height >= 48);
             assert.match(await page.locator('.calorie-copy').innerText(),/kcal/);
@@ -179,6 +195,7 @@ for (const [engine, device, width, height, theme] of [
             await capture('food','.nutrition-editor[open]');
             await page.locator('.photo-shortcut').click();
             await capture('photo', 'app-plate-review .quota .available');
+            assert.equal(await page.locator('app-plate-review .weight').evaluate(el => getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
           }
           if (path === 'progress') {
             await page.locator('.progress-intro button[aria-label="Achievements"]').click();

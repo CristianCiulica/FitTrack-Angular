@@ -6,7 +6,7 @@ let origin: { box: DOMRect; from: string; to: string } | undefined;
 
 export function captureCard(e: MouseEvent) {
   origin = undefined;
-  if (!motion() || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  if (window.matchMedia?.('(max-width:900px)').matches || !motion() || e.metaKey || e.ctrlKey || e.shiftKey) return;
   const link = (e.target as Element)?.closest?.('a');
   const card = link?.closest('.dash-card,.start-cta,.dashboard-account,.measurement-link,section');
   if (

@@ -345,8 +345,14 @@ app-start-workout,app-workout-library,.workout-live,.program-dialog,.gym-plan-dr
   background: var(--lav) !important;
   color: var(--violet) !important;
   border-radius: 20px !important;
-  padding: 10px 4px !important;
-  overflow-wrap: anywhere !important;
+  padding: 12px 14px !important;
+  box-sizing:border-box !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  gap:4px !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
 }
 
 .workout-live .live-stat:first-child {
@@ -359,7 +365,11 @@ app-start-workout,app-workout-library,.workout-live,.program-dialog,.gym-plan-dr
   color: var(--rust) !important;
 }
 
+.workout-live .live-stat label { font-size:13px !important; letter-spacing:0 !important; text-transform:none !important; margin:0 !important }
+.workout-live .live-stat .value { font-size:clamp(16px,4.7vw,21px) !important; font-weight:500 !important }
 .workout-live .live-stat :is(label,.value) {
+  white-space:normal !important;
+  max-width:100% !important;
   color: inherit !important;
 }
 

@@ -131,7 +131,7 @@
     <div class="live-progress-track" aria-hidden="true">
       <span [style.width.%]="progressPercent()"></span>
     </div>
-    <div class="live-progress-ring">@for (count of [completedSets()]; track count) { <strong>{{ count }}</strong> }<span>/ {{ totalSets() }} {{ hasTreadmill() ? 'steps' : 'sets' }}</span></div>
+    <div class="live-progress-ring">@for (count of [completedSets()]; track count) { <strong>@if (count > 0) { <svg class="m-only set-tick" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6" pathLength="1" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg> }{{ count }}</strong> }<span>/ {{ totalSets() }} {{ hasTreadmill() ? 'steps' : 'sets' }}</span></div>
   </div>
 
   <!-- ACTIVE -->
@@ -280,7 +280,7 @@
         }
       }
     </div>
-    <div class="timer-display">{{ restClock() }}</div>
+    <div class="timer-display" [class.last-seconds]="restTimeRemaining() > 0 && restTimeRemaining() <= 3">{{ restClock() }}</div>
     <div class="timer-adjust">
       <ft-action (activated)="addTime(-10)">-10s</ft-action>
       <ft-action (activated)="addTime(10)">+10s</ft-action>

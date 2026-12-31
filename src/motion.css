@@ -131,6 +131,7 @@ ft-water button:disabled {
   .dashboard-account:active svg {
     scale: 1.2 0.88;
   }
+  @media (min-width:901px) {
   .dashboard-content .dash-card {
     animation: ft-rise 0.42s backwards;
   }
@@ -142,6 +143,7 @@ ft-water button:disabled {
   }
   .dashboard-content .recent-section {
     animation-delay: 0.21s;
+  }
   }
   .activity-rings .ring-progress {
     transition: stroke-dasharray 0.8s cubic-bezier(0.2, 0.8, 0.3, 1);

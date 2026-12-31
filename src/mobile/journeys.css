@@ -143,7 +143,7 @@
   .live-panel .live-time strong { color:var(--ink) !important }
   .live-panel .live-pace { font-size:14px !important; color:var(--ink-secondary) !important; margin:6px 0 !important }
   .run-layout .live-panel .live-stats { background:var(--lav) !important; gap:0 !important; align-items:start !important }
-  .live-stats>div { display:flex !important; flex-direction:column-reverse !important; flex:1 !important; gap:3px !important; min-width:0 !important }
+  .run-layout .live-stats>div { display:flex !important; flex-direction:column-reverse !important; flex:1 !important; gap:3px !important; min-width:0 !important }
   .live-stats .sr-only { position:static !important; width:auto !important; height:auto !important; clip:auto !important; clip-path:none !important; font-size:13px !important; color:var(--ink-secondary) !important; white-space:normal !important; margin:0 !important }
   .live-panel .live-stats dd { color:var(--ink) !important; font-size:clamp(15px,4vw,19px) !important; overflow-wrap:anywhere !important; margin:0 !important }
   .run-hud .map-tools { margin-inline:12px !important; flex-wrap:wrap !important }
