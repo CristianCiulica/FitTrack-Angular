@@ -52,7 +52,12 @@ describe('First visit tour', () => {
     component.move(-1);
     expect(component.index()).toBe(0);
     for (let i = 0; i < component.stops.length; i++) {
+      TestBed.tick();
       expect(component.index()).toBe(i);
+      const actions = dialog.querySelectorAll('footer button');
+      expect(actions).toHaveLength(2);
+      expect(actions[0].disabled).toBe(i === 0);
+      expect(dialog.textContent).not.toContain('Open Push Pull Legs');
       component.next();
     }
     expect(dialog.close).toHaveBeenCalledOnce();

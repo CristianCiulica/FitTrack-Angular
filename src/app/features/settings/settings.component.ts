@@ -59,8 +59,12 @@ export class SettingsComponent implements OnInit {
   private readonly weights = inject(WeightService);
   private readonly nativeRun = inject(NativeRunService);
 
+  readonly profilePending = signal(true);
+
   ngOnInit(): void {
-    this.profileService.load().subscribe();
+    this.profileService.load().pipe(finalize(() => this.profilePending.set(false))).subscribe({
+      error: () => this.message.error('Could not load your profile. Check your connection.'),
+    });
   }
 
   setUnits(units: Units): void {

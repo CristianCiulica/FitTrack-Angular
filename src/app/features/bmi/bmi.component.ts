@@ -1,3 +1,4 @@
+import { finalize } from 'rxjs';
 import { activityFactor, calorieTarget } from '../../core/utils/nutrition-target';
 import { FitSlider } from '../../shared/glisse/controls';
 import { Component, computed, effect, inject, signal, OnDestroy } from '@angular/core';
@@ -68,8 +69,12 @@ export class BmiComponent implements OnDestroy {
   private patchTimer: ReturnType<typeof setTimeout> | null = null;
   private goalTimer: ReturnType<typeof setTimeout> | null = null;
 
+  readonly profilePending = signal(true);
+
   constructor() {
-    this.profileService.load().subscribe();
+    this.profileService.load().pipe(finalize(() => this.profilePending.set(false))).subscribe({
+      error: () => this.message.error('Could not load your profile. Check your connection.'),
+    });
     // seed from profile once, when it becomes available — includem si obiectivul,
     // ritmul si numarul de antrenamente alese la onboarding
     effect(() => {

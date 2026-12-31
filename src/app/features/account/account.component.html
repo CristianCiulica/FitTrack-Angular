@@ -48,7 +48,7 @@
             }
           </div>
         </header>
-        <section class="weight-journey" aria-labelledby="weight-journey-title">
+        <section class="weight-journey" [class.data-pending]="weightHistoryLoading()" [attr.aria-busy]="weightHistoryLoading()" aria-labelledby="weight-journey-title">
           <div class="journey-heading">
             <h2 id="weight-journey-title">Weight progress</h2>
             <a routerLink="/weight">History ›</a>
@@ -110,7 +110,7 @@
           </summary>
           <p class="badge-description">Choose earned badges to display on your profile.</p>
           @if (achievements.loading()) {
-            <p class="badge-message" role="status">Loading your achievements…</p>
+            <p class="badge-message loading-region data-pending" role="status">Loading your achievements…</p>
           } @else if (achievements.ready()) {
             <div class="badge-picker">
               @for (badge of achievements.badges(); track badge.id) {

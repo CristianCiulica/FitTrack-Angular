@@ -1,3 +1,8 @@
+@property --ft-shimmer-position {
+  syntax:"<percentage>";
+  inherits:false;
+  initial-value:100%;
+}
 @layer polish {
 @media (max-width:900px) {
   :root { --summary-ink:#000; --guide-bg:#e4efff; --guide-ink:#11386d }
@@ -106,7 +111,7 @@
     color:#342900 !important;
   }
   .body-legend button:focus-visible { outline:2px solid var(--guide-ink); outline-offset:-3px }
-  .session-summary .summary-exercises { min-height:min-content !important }
+  .session-summary .summary-exercises { min-height:88px !important; overflow-y:auto !important }
   .measurement-editor form,.measurement-editor header,.measurement-editor footer,
   .atlas,.atlas .scene,.body-legend,.exercise-order { border-radius:0 !important }
   .atlas,.atlas:not(.zoomed) .scene,.body-legend,.exercise-order {
@@ -157,9 +162,9 @@
     display:none !important;
   }
   :is(.dash-card,app-diary-summary,.weather-card,.month,.profile-overview,.profile-form,
-      .activity-calendar,.collection,.nutrition-shell > .overview,.loading-region).data-pending,
+      .weight-journey,.nutrition-page,.setting-row,.activity-calendar,.collection,.nutrition-shell > .overview,.loading-region).data-pending,
   .measure-page.data-pending .overview,.weight-page.data-pending .weight-card:first-of-type {
-    background:linear-gradient(110deg, var(--surface) 30%, var(--bg) 50%, var(--surface) 70%) 100% 0 / 300% 100% !important;
+    background:linear-gradient(110deg, var(--surface) 30%, var(--bg) 50%, var(--surface) 70%) var(--ft-shimmer-position) 0 / 300% 100% !important;
     border-radius:20px !important;
     border-color:transparent !important;
     box-shadow:none !important;
@@ -170,7 +175,8 @@
       animation:region-loading 1.35s ease-in-out infinite !important;
     }
   }
-  .loading-region.data-pending { min-height:84px; margin-block:12px }
-  @keyframes region-loading { to { background-position:0 0 } }
+  .loading-region.data-pending { min-height:72px; margin-block:12px }
+  .profile-overview.data-pending .data-pending { animation:none !important }
+  @keyframes region-loading { to { --ft-shimmer-position:0% } }
 }
 }
