@@ -311,7 +311,7 @@ ft-macro-summary dd {
 }
 
 .nutrition-editor :is(.food-row,.saved-row,.ingredient,.portion-facts,.quantity-values,.result-list,.portion-food,.food-rows,.library-empty,.portion-energy) {
-  background: var(--surface) !important;
+  background: transparent !important;
   color: var(--ink) !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -319,11 +319,11 @@ ft-macro-summary dd {
 }
 
 .nutrition-editor :is(.saved-row,.ingredient,.food-row) {
-  padding: 14px !important;
+  padding: 14px 4px !important;
   min-height: 64px !important;
 }
 
-.nutrition-editor .food-row {
+.nutrition-editor :is(.food-row,.saved-row,.ingredient) {
   border-radius: 0 !important;
   border-bottom: 1px solid var(--hairline) !important;
 }

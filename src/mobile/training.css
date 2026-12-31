@@ -135,6 +135,16 @@ app-start-workout,app-workout-library,.workout-live,.program-dialog,.gym-plan-dr
   font-weight: 500 !important;
 }
 
+.program-exercises > article {
+  padding-inline: 4px !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.program-exercises > article + article {
+  border-top: 1px solid var(--hairline) !important;
+}
+
 .library-row {
   min-height: 74px !important;
   background: none !important;

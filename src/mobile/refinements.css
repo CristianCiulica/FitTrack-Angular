@@ -1,5 +1,6 @@
 @layer mobileDetail {
 dialog.portrait-hint[open] {
+  outline:none !important;
   border: none !important;
   color: var(--ink,#15201c) !important;
   background: var(--bg,#f7faf6) !important;
@@ -181,7 +182,6 @@ dialog.portrait-hint::before {
   font-size:clamp(11px,3.2vw,14px) !important;
 }
 .atlas:not(.zoomed) .pin::before,.body-legend b {
-  content:attr(data-number) !important;
   display:grid !important;
   place-items:center !important;
   width:23px !important;
@@ -201,8 +201,10 @@ dialog.portrait-hint::before {
   width:clamp(78px,32vw,150px) !important;
   min-width:0 !important;
   height:70px !important;
+  padding:0 0 16px !important;
+  background-origin:content-box !important;
   color:transparent !important;
-  background:transparent url('../../public/images/apple.webp') right bottom/contain no-repeat !important;
+  background:transparent url('../../public/images/apple.webp') right top/contain no-repeat content-box !important;
   border-radius:0 !important;
 }
 .nutrition-header .library::after { content:'My foods' !important; position:absolute !important; bottom:0 !important; right:0 !important; background:var(--bg) !important; color:var(--accent) !important; font-size:12px !important; border-radius:12px !important; padding:2px 6px !important }

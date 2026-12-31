@@ -27,4 +27,12 @@ export function preferPortrait() {
   document.addEventListener('pointerup', ask, { once: true });
   ask();
   update();
+  return () => {
+    orientation?.removeEventListener('change', update);
+    window.removeEventListener('orientationchange', update);
+    window.removeEventListener('resize', update);
+    document.removeEventListener('fullscreenchange', ask);
+    document.removeEventListener('pointerup', ask);
+    hint.remove();
+  };
 }

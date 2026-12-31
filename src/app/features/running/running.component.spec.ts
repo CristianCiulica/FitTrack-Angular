@@ -42,6 +42,16 @@ describe('Running GPS lifecycle', () => {
     vi.unstubAllGlobals();
   });
 
+  it('shows a pace only when both time and distance are available', () => {
+    expect(component.paceDisplay).toBe('—');
+    component.elapsedSeconds = 317;
+    expect(component.paceDisplay).toBe('—');
+    component.distanceMeters = 1000;
+    expect(component.paceDisplay).toBe('5:17');
+    component.distanceMeters = 2000;
+    expect(component.paceDisplay).toBe('2:39');
+  });
+
   it('ignores an old location request after stop and restart', () => {
     component.startTracking();
     const oldSuccess = geo.getCurrentPosition.mock.calls[0][0];

@@ -175,7 +175,7 @@ ft-navigation:has(.m-secondary) .main-layout {
 }
 
 .medal-row,.badge-choice {
-  background: var(--surface) !important;
+  background: transparent !important;
   color: var(--ink) !important;
   border: 0 !important;
   border-radius: 18px !important;
