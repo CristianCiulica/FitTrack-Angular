@@ -195,6 +195,8 @@ for (const [engine, device, width, height, theme] of [
             await capture('food','.nutrition-editor[open]');
             await page.locator('.photo-shortcut').click();
             await capture('photo', 'app-plate-review .quota .available');
+            if (width < 360) assert.ok(await page.locator('app-plate-review .weight').evaluate(el =>
+              el.querySelector('label').getBoundingClientRect().bottom <= el.querySelector('input').getBoundingClientRect().top));
             assert.equal(await page.locator('app-plate-review .weight').evaluate(el => getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
           }
           if (path === 'progress') {

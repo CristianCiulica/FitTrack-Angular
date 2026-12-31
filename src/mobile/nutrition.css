@@ -436,7 +436,7 @@ app-plate-review .weight > div { background:transparent !important; border:1px s
 app-plate-review .weight > div:focus-within { outline:2px solid var(--accent) }
 app-plate-review .weight input { min-width:0 !important; background:none !important; color:var(--ink) !important; width:7ch !important; padding:0 !important; border:0 !important }
 @media (max-width:359px) {
-  app-plate-review .weight { grid-template-columns:1fr }
+  app-plate-review .weight { grid-template-columns:minmax(0,1fr) !important }
   app-plate-review .weight input { width:100% !important; text-align:left }
 }
 app-plate-review :is(.item,.total,.correct) {
