@@ -60,7 +60,7 @@ export class NavigationComponent {
     { path:'/workouts', name:'History', icon:'history' },
     { path:'/start-workout', name:'Workout', icon:'workout' },
     { path:'/running', name:'Run', icon:'run' },
-    { path:'/nutrition', name:'Nutrition', icon:'nutrition' }
+    { path:'/nutrition', name:'Nutrition', icon:'apple' }
   ];
   readonly isRoot = computed(() => this.tabs.some(tab => this.currentUrl().split(/[?#]/)[0] === tab.path));
   readonly isDashboard = computed(() => this.currentUrl().startsWith('/dashboard'));

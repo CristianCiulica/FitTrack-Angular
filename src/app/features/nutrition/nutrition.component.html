@@ -1,6 +1,6 @@
 <header #diaryTop class="page-heading nutrition-header">
   <app-menu />
-  <h1>Nutrition</h1>
+  <h1>Nutrition<small class="m-only">Fuel your training</small></h1>
   <button
     type="button"
     class="quiet library"
@@ -50,6 +50,12 @@
     </div>
     <div class="daily-content">
       <div #dailySummary class="daily-summary">
+        <div class="m-only calorie-copy">
+          @let known = loaded() && !totals().incomplete.kcal;
+          <span>{{ target() && known ? (remaining() >= 0 ? 'Calories left' : 'Calories over') : 'Calories logged' }}</span>
+          <strong>{{ !loaded() ? '—' : ((target() && known ? (remaining() >= 0 ? remaining() : -remaining()) : displayedKcal()) | number:'1.0-0') }} <small>Cal</small></strong>
+          <a routerLink="/nutrition-goals">{{ loaded() ? (displayedKcal() | number:'1.0-1') : '—' }}{{ loaded() && !known ? '+' : '' }} {{ target() ? 'of ' + (target() | number:'1.0-0') + ' Cal' : 'Cal · Set goal' }}</a>
+        </div>
         <dl class="daily-numbers">
           <div>
             <dt>Daily goal</dt>
@@ -76,8 +82,9 @@
             @if (ringMacros() && loaded()) {
               @for(m of macros;track m.key){<small>{{m.key.slice(0,1).toUpperCase()}} {{(totals().values[m.key] | number:'1.0-0') ?? '—'}} g</small>}
             } @else if (loaded() && target() !== null && !totals().incomplete.kcal) {
-              <strong>{{ (remaining() >= 0 ? remaining() : -remaining()) | number: '1.0-0' }}</strong>
-              <small>{{ remaining() >= 0 ? 'kcal left' : 'kcal over' }}</small>
+              <strong class="m-only">{{ (displayedKcal() * 100 / (target() || 1)) | number:'1.0-0' }}%</strong>
+              <strong class="wide-value">{{ (remaining() >= 0 ? remaining() : -remaining()) | number: '1.0-0' }}</strong>
+              <small class="wide-value">{{ remaining() >= 0 ? 'kcal left' : 'kcal over' }}</small>
             } @else {
               <strong>—</strong><small>kcal left</small>
             }
@@ -105,7 +112,7 @@
     </button>
     <button
       type="button"
-      class="quiet scan-button"
+      class="quiet scan-button" [class.with-photo]="photoEnabled()"
       [disabled]="!loaded() || busy()"
       (click)="openAdd(suggestedMeal(), true)"
     >
@@ -113,7 +120,7 @@
     </button>
     @if (photoEnabled() || (!loaded() && !error())) {
       <button type="button" class="quiet scan-button add-meal" [disabled]="!loaded() || busy()" (click)="addMealPhoto()">
-        <ng-container [ngTemplateOutlet]="mealPhotoIcon" /> Add meal from photo
+        <ng-container [ngTemplateOutlet]="mealPhotoIcon" /><span class="wide-value">Add meal from photo</span><span class="m-only">Scan meal</span>
       </button>
     }
   </div>
@@ -195,6 +202,7 @@
     }
   }
   @if (loaded() || !error()) {
+    <div class="m-only meals-title"><h2>Meals</h2><span>{{ displayedKcal() | number:'1.0-1' }}{{ totals().incomplete.kcal ? '+' : '' }} Cal</span></div>
     <section class="meals" aria-label="Meals" [ftHandoff]="!loaded()" [attr.inert]="!loaded() ? '' : null">
       @for (meal of (loaded() ? meals : meals.slice(0, 1)); track meal.id) {
         @let items = entriesFor(date(), meal.id);

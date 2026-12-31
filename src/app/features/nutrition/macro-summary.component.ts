@@ -25,6 +25,7 @@ import { macroShare, summarize } from './nutrition-math';
             <dd>
               {{ data.values[macro.key] | number: '1.0-1'
               }}{{ data.incomplete[macro.key] ? '+' : '' }} <small>g</small>
+              @if (showSplit()) { <span class="m-only nutrient-share">{{ share(data.values, macro.key) | number:'1.0-0' }}% of energy</span> }
             </dd>
           </div>
         }

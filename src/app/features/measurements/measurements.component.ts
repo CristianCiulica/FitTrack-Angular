@@ -60,7 +60,15 @@ export class MeasurementsComponent {
     leftForearm: 'Forearm', hips: 'Hips', leftThigh: 'Thigh', rightCalf: 'Calf',
   };
   readonly area = signal<Site | null>(null);
+  // Percent coordinates on the compact illustration, in reading order.
+  readonly markers: Record<Key, [number, number, number]> = {
+    neck:[1,50,17.5], chest:[2,50,27.5], waist:[3,50,43], hips:[4,50,52.3],
+    rightArm:[5,13,36], leftArm:[6,87.5,36], rightThigh:[7,33.5,69.5], leftThigh:[8,71,69.5],
+    shoulders:[9,76,23], rightForearm:[10,9,47], leftForearm:[11,91,47],
+    rightCalf:[12,30,84], leftCalf:[13,72,84]
+  };
   readonly pins = sites.map(site => ({site, ...landmarks[site.key]}));
+  readonly legend = [...this.pins].sort((a,b) => this.markers[a.site.key][0] - this.markers[b.site.key][0]);
   readonly focus = computed(() => {
     const site = this.area();
     if (!site) return null;

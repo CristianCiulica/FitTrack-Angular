@@ -16,8 +16,9 @@
         </section>
       }
       <div class="run-dashboard" *ngIf="!isTracking && !finishedRun()">
+        <div class="m-only run-title"><app-menu/><div><strong>Running</strong><small>Track runs, build endurance</small></div></div>
         <div class="run-top">
-          <app-menu></app-menu>
+          <app-menu class="wide-menu"></app-menu>
           <div class="weather-card" data-skeleton="block" [class.data-pending]="weatherLoading" [ngClass]="weatherTheme">
           <div class="weather-content weather-loading" *ngIf="weatherLoading">
             Checking local conditions…

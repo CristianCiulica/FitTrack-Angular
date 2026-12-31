@@ -1,0 +1,251 @@
+@layer mobileDetail {
+dialog.portrait-hint[open] {
+  border: none !important;
+  color: var(--ink,#15201c) !important;
+  background: var(--bg,#f7faf6) !important;
+  text-align: center;
+  font: 500 18px/1.5 Roboto,sans-serif;
+  margin: auto;
+  padding: 24px;
+}
+dialog.portrait-hint::backdrop { background:var(--bg,#f7faf6) }
+dialog.portrait-hint::before {
+  content: '';
+  display:block;
+  width:30px;
+  height:52px;
+  margin:0 auto 20px;
+  border:3px solid var(--accent,#006b58);
+  border-radius:8px;
+}
+@media (max-width:900px) {
+:is(.choice-stack,.equipment-grid,.assistant-options,.goal-options,.plan-sessions,.profile-summary,.library-group,.month-list,.medal-list,.session-list,.meal-summary,.program-exercises,.summary-exercises,.app-menu-drawer .menu-link:not(.current)),
+:is(.choice-stack,.equipment-grid,.assistant-options,.goal-options,.profile-summary,.workout-count-picker) button,
+.plan-sessions>div,.wizard-main .choice,.assistant-body .assistant-options button {
+  background:transparent !important;
+  box-shadow:none !important;
+  border-radius:0 !important;
+  outline-offset:0 !important;
+}
+:is(.choice-stack,.equipment-grid,.assistant-options,.goal-options) button {
+  border:0 !important;
+  padding-inline:4px !important;
+  min-height:58px !important;
+}
+:is(.choice-stack,.equipment-grid,.assistant-options,.goal-options) button:not(:focus-visible) { outline:none !important }
+:is(.choice-stack,.equipment-grid,.assistant-options,.goal-options) button[aria-pressed=true] {
+  color:var(--accent) !important;
+  font-weight:600 !important;
+}
+:is(.choice-stack,.assistant-options,.goal-options,.library-group,.plan-sessions,.month-list)>*+* {
+  border-top:1px solid var(--hairline) !important;
+}
+:is(.wizard-main,.assistant-body) :is(.step-track,.assistant-step-track)>span:not(.complete,.completed) {
+  background:var(--hairline) !important;
+}
+:is(.choice-stack,.assistant-options,.equipment-grid) button[aria-pressed=true] .selection-dot {
+  background:var(--accent) !important;
+  box-shadow:inset 0 0 0 3px var(--bg) !important;
+  border-color:var(--accent) !important;
+}
+:root[data-theme=dark] {
+  --bg:#051712 !important;
+  --surface:#122b22 !important;
+  --dock:#0b211a !important;
+  --foam:#14382c !important;
+  --accent:#8af5c3 !important;
+  --lav:#29253a !important;
+  --mint:#20573e !important;
+}
+.dashboard-week .calendar-day {
+  border-radius:13px !important;
+  background:var(--surface) !important;
+  min-height:48px !important;
+  padding:3px 0 !important;
+}
+.dashboard-week .calendar-days { gap:clamp(4px,1.7vw,10px) !important; margin:0 !important }
+.dashboard-week .calendar-day[aria-pressed=true] {
+  background:var(--mint) !important;
+  color:var(--deep) !important;
+}
+[data-theme=dark] .dashboard-week .calendar-day[aria-pressed=true] {
+  background:var(--accent) !important;
+  color:var(--on-primary) !important;
+}
+.dashboard-week .calendar-day:has(.arc)::after { display:none !important }
+.dashboard-week .calendar-day:has(.arc) b { text-decoration:underline; text-underline-offset:3px }
+.dashboard-week .calendar-header h2 { font-size:16px !important }
+.dashboard-content .activity-panel { background:var(--lav) !important }
+.dashboard-mobile-header::after,.run-title::after {
+  content:'';
+  background:url('../../public/images/peaks.webp') right bottom/contain no-repeat;
+  width:clamp(64px,25vw,138px);
+  height:54px;
+  margin-left:auto;
+}
+.dashboard-mobile-header .dashboard-account { order:2 }
+.program-detail-band::after,.active-program::after,.library-section-heading:first-of-type::after {
+  content:'';
+  display:block;
+  background:url('../../public/images/lift.webp') center/contain no-repeat;
+  height:clamp(72px,24vw,124px);
+}
+.library-section-heading:first-of-type::after { width:38%; height:58px }
+.run-dashboard .run-title {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  width:100%;
+  padding:calc(6px + var(--safe-top)) 16px 6px 6px;
+  color:var(--ink);
+  background:var(--bg);
+  pointer-events:auto;
+}
+.run-title strong { display:block; font-size:28px; font-weight:500; line-height:1.2 }
+.run-title small { font-size:13px; color:var(--ink-secondary) }
+.run-dashboard .run-top { background:none !important; padding:10px 24px !important }
+.run-dashboard .run-top .weather-card { flex:0 1 auto !important; background:var(--surface) !important; max-width:100% }
+.run-dashboard .run-launch { margin-top:auto; padding-inline:16px }
+.run-dashboard .run-start,.run-dashboard .run-start .lg-button { width:100% !important; max-width:640px !important }
+.run-layout .live-map:not(.active) {
+  inset:calc(76px + var(--safe-top)) 16px calc(172px + var(--safe-end)) !important;
+  border-radius:24px;
+  overflow:hidden;
+}
+.run-layout .live-map:not(.active) .map.unavailable { background:var(--surface) !important }
+.run-layout .live-map:not(.active) .map-fallback { inset:56px 0 0; transform:none; overflow:auto; pointer-events:auto }
+.map-fallback .route-icon {
+  display:block;
+  height:clamp(68px,21dvh,220px);
+  width:100%;
+  background:url('../../public/images/nomap.webp') center / cover no-repeat;
+  border-radius:0;
+}
+.route-icon svg { display:none }
+.live-map:not(.active) .idle-credit { bottom:4px !important }
+@media(max-height:660px) {
+  .map-fallback .route-icon { display:none }
+  .run-layout .live-map:not(.active) .map-fallback { top:84px }
+}
+.run-top .wide-menu,.atlas:not(.zoomed) :is(.caption,.orientation,.map-heading),.atlas.waist-detail .scene { display:none !important }
+.measure-page .atlas:not(.zoomed),.measurement-editor .atlas:not(.zoomed) {
+  height:424px !important;
+  background:transparent !important;
+}
+.atlas:not(.zoomed) .scene {
+  inset:0 43% 0 0 !important;
+  background:var(--foam);
+  border-radius:45% 55% 43% 57% / 25% 35% 65% 75%;
+}
+.atlas:not(.zoomed) .figure { aspect-ratio:128/314; width:min(40cqh,90cqw) }
+.atlas:not(.zoomed) .pin {
+  left:var(--mx) !important;
+  top:var(--my) !important;
+  width:32px !important;
+  height:32px !important;
+  min-height:0 !important;
+  background:none !important;
+}
+.body-legend {
+  position:absolute;
+  right:0;
+  top:4px;
+  width:42%;
+  height:416px;
+  overflow:auto;
+  border-radius:18px;
+  background:var(--foam);
+}
+.body-legend button {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:0 5px;
+  width:100%;
+  height:32px;
+  text-align:left;
+  font-size:clamp(11px,3.2vw,14px);
+}
+.atlas:not(.zoomed) .pin::before,.body-legend b {
+  content:attr(data-number);
+  display:grid;
+  place-items:center;
+  width:23px !important;
+  height:23px !important;
+  flex:none;
+  color:#11251c !important;
+  background:#e4f4ac !important;
+  box-shadow:none !important;
+  font:600 13px/1 Roboto,sans-serif;
+  border-radius:50%;
+  border:1px solid #bcdf70 !important;
+}
+.atlas:not(.zoomed) .pin.logged::before { background:#7ce6b4 !important }
+.measurement-editor .atlas.waist-detail { background:#d4f5e7 url('../../public/images/waist.webp') center/contain no-repeat !important }
+.nutrition-header h1 small { display:block; font-size:14px; color:var(--ink-secondary); font-weight:400; letter-spacing:0 }
+.nutrition-header .library {
+  width:clamp(78px,32vw,150px) !important;
+  min-width:0 !important;
+  height:70px !important;
+  color:transparent !important;
+  background:transparent url('../../public/images/apple.webp') right bottom/contain no-repeat !important;
+  border-radius:0 !important;
+}
+.nutrition-header .library::after { content:'My foods'; position:absolute; bottom:0; right:0; background:var(--bg); color:var(--accent); font-size:12px; border-radius:12px; padding:2px 6px }
+.nutrition-header .library { position:relative }
+.nutrition-shell .overview { position:relative }
+.nutrition-shell :is(.daily-heading>div,.daily-numbers,.wide-value),app-nutrition .wide-value,.nutrition-shell .overview ft-macro-summary :is(.split,.split~small) { display:none !important }
+.nutrition-shell .daily-heading {
+  position:absolute;
+  right:0;
+  top:-2px;
+  z-index:2;
+  background:none !important;
+  padding:0 !important;
+}
+.nutrition-shell .daily-heading button { font-size:12px !important; height:32px !important; min-height:32px !important }
+.nutrition-shell .daily-summary {
+  display:flex !important;
+  align-items:center;
+  justify-content:space-between;
+  background:var(--foam) !important;
+  padding:24px 18px 14px !important;
+  border-radius:22px !important;
+  overflow:hidden;
+}
+.calorie-copy { display:grid; gap:4px; color:var(--ink); font-size:18px; font-weight:500; line-height:1.25 }
+.calorie-copy strong { font-size:clamp(27px,9vw,42px); letter-spacing:-.04em; font-weight:500 }
+.calorie-copy small { font-size:.65em }
+.calorie-copy a { color:var(--ink) !important; font-size:clamp(12px,3.4vw,15px); font-weight:400 }
+.daily-summary .calorie-ring { width:clamp(88px,27vw,122px) !important; margin-top:4px }
+.daily-summary .calorie-ring strong { font-size:clamp(18px,5.6vw,26px) !important }
+.daily-summary .calorie-ring::after {
+  content:'';
+  position:absolute;
+  inset:auto -20px -20px -38px;
+  height:34px;
+  background:url('../../public/images/sprigs.svg') center bottom/100% 100% no-repeat;
+}
+.nutrition-shell .overview ft-macro-summary dl { background:var(--lav); border-radius:20px; gap:0 !important; padding:12px 0 }
+.nutrition-shell .overview ft-macro-summary dl>div {
+  background:transparent !important;
+  color:var(--ink) !important;
+  padding:0 4px !important;
+  border-radius:0 !important;
+  text-align:center !important;
+}
+.nutrition-shell .overview ft-macro-summary dl>div+div { border-left:1px solid color-mix(in srgb,var(--violet) 23%,transparent) !important }
+.nutrition-shell .overview ft-macro-summary dt { display:flex; justify-content:center; align-items:center; gap:4px; font-size:14px !important }
+.nutrition-shell .overview ft-macro-summary dt::before { content:''; width:24px; height:24px; background:url('../../public/images/facts.svg') left/300% 100% }
+.nutrition-shell .overview ft-macro-summary div:nth-child(2) dt::before { background-position:center }
+.nutrition-shell .overview ft-macro-summary div:nth-child(3) dt::before { background-position:right }
+.nutrition-shell .nutrient-share { display:block; font-size:clamp(10px,2.9vw,13px); font-weight:400 !important; margin-top:4px }
+ft-macro-summary:not(.overview ft-macro-summary) .nutrient-share { display:none !important }
+.main-actions .add-meal { grid-area:1/2 !important; border:1px solid var(--outline) !important; background:transparent !important }
+.main-actions .with-photo { grid-column:1/-1; grid-row:2; justify-self:center; min-height:40px !important; height:40px !important; background:none !important }
+.nutrition-shell .main-actions { margin:14px 0 4px !important; gap:4px 10px !important }
+.meals-title { display:flex; justify-content:space-between; align-items:center; margin:4px 6px 10px; font-size:16px }
+.meals-title h2 { margin:0; font-size:21px }
+.meals .meal .meal-summary { background:transparent !important; padding:4px 0 !important }
+}
+}
