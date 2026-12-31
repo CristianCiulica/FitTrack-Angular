@@ -121,7 +121,6 @@ dialog.portrait-hint::before {
   .run-layout .live-map:not(.active) .map-fallback { top:84px !important }
 }
 .run-top .wide-menu,.atlas:not(.zoomed) :is(.caption,.orientation,.map-heading),.atlas.waist-detail .scene { display:none !important }
-.atlas:not(.zoomed) .scene { inset:0 45% 0 0 !important }
 .atlas:not(.zoomed) .figure { aspect-ratio:128/314 !important; width:min(40cqh,90cqw) !important }
 .atlas .pin {
   left:var(--mx) !important;

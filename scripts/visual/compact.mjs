@@ -191,6 +191,7 @@ for (const [engine, device, width, height, theme] of [
             assert.equal(await legend.locator('button').count(),13);
             assert.ok(await legend.evaluate(el => el.scrollHeight <= el.clientHeight + 1 &&
               [...el.children].every(row => row.getBoundingClientRect().height >= 48)));
+            assert.ok(await legend.evaluate(el => el.previousElementSibling.getBoundingClientRect().right <= el.getBoundingClientRect().left + 1));
             await legend.locator('button').last().click();
             await page.locator('.measurement-editor [aria-label="All areas"]').click();
             await page.locator('.measurement-editor[open] .pin[aria-label=Waist]').click();
