@@ -236,7 +236,29 @@ for (const [engine, device, width, height, theme] of [
             assert.equal(await page.locator('.atlas.zoomed').evaluate(el => getComputedStyle(el).borderRadius), '0px');
           }
           if (path === 'settings') {
-            assert.deepEqual(await page.locator('.appearance-option .appearance-label').allTextContents().then(labels => labels.map(label => label.trim())), ['Light','Dark']);
+            const palettes = [
+              ['Olive', 'rgb(6, 27, 20)', 'dark'],
+              ['Dark', 'rgb(0, 0, 0)', 'dark'],
+              ['Light', 'rgb(255, 255, 255)', 'light'],
+              ['Blue', 'rgb(227, 239, 255)', 'light'],
+            ];
+            const options = page.locator('[aria-label="Appearance"] .appearance-option');
+            assert.deepEqual((await options.locator('.appearance-label').allTextContents()).map(label => label.trim()),
+              palettes.map(([label]) => label));
+            await page.evaluate(() => history.replaceState(history.state, '', location.pathname));
+            for (const [label, canvas, scheme] of palettes) {
+              const option = options.filter({hasText:label});
+              assert.equal(await option.locator('.appearance-preview').evaluate(el => getComputedStyle(el).backgroundColor),canvas);
+              await option.click();
+              await page.waitForFunction(color => getComputedStyle(document.documentElement).backgroundColor === color &&
+                !document.documentElement.classList.contains('theme-wipe'),canvas);
+              await page.reload({waitUntil:'domcontentloaded'});
+              await option.waitFor({state:'visible'});
+              assert.equal(await option.getAttribute('aria-pressed'),'true');
+              assert.equal(await page.locator('html').getAttribute('data-theme'),scheme);
+              assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor),canvas);
+              await checkCards();
+            }
           }
         }
         assert.deepEqual(errors, []);

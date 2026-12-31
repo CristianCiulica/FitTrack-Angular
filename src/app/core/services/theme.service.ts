@@ -4,12 +4,24 @@ import { DOCUMENT } from '@angular/common';
 import { computed, DestroyRef, Injectable, inject, signal } from '@angular/core';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
+export const mobileThemes = ['olive', 'dark', 'light', 'blue'] as const;
+type Palette = typeof mobileThemes[number];
+type Choice = Palette | 'system';
+const canvasColors: Record<Palette, string> = {
+  olive: '#061b14', dark: '#000000', light: '#ffffff', blue: '#e3efff',
+};
+function baseTheme(choice: Choice): ThemePreference {
+  return choice === 'olive' ? 'dark' : choice === 'blue' ? 'light' : choice;
+}
 export type EffectStyle = 'glass' | 'blur';
 const EFFECTS_STORAGE_KEY = 'fittrack_effects';
 export const THEME_STORAGE_KEY = 'fittrack_theme';
 
-function preference(value: string | null): ThemePreference {
-  return value === 'light' || value === 'dark' ? value : 'system';
+function preference(value: string | null): Choice {
+  // Before the four palettes, saved "dark" meant the green canvas on phones.
+  if (value === 'dark') return 'olive';
+  if (value === 'black') return 'dark';
+  return value === 'light' || value === 'blue' || value === 'olive' ? value : 'system';
 }
 
 
@@ -20,7 +32,7 @@ export class ThemeService {
   private readonly media = this.window?.matchMedia?.('(prefers-color-scheme: dark)');
   private readonly compact = this.window?.matchMedia?.('(max-width: 900px)');
   readonly mobile = signal(this.compact?.matches ?? false);
-  private readonly selected = signal<ThemePreference>(this.readPreference());
+  private readonly selected = signal<Choice>(this.readPreference());
   readonly isAndroid = lightweightGlass(this.window?.navigator.userAgent ?? '', Capacitor.getPlatform());
   private readonly effects = signal<EffectStyle>(this.readEffects());
   private readonly reduced = this.window?.matchMedia?.('(prefers-reduced-transparency: reduce), (prefers-contrast: more)');
@@ -29,7 +41,12 @@ export class ThemeService {
   readonly effectStyle = this.effects.asReadonly();
   private readonly resolved = signal<'light' | 'dark'>('light');
 
-  readonly preference = this.selected.asReadonly();
+  readonly preference = computed(() => baseTheme(this.selected()));
+  readonly palette = computed(() => {
+    const choice = this.selected();
+    if (!this.mobile()) return this.resolved();
+    return choice === 'system' ? (this.resolved() === 'dark' ? 'olive' : 'light') : choice;
+  });
   readonly theme = this.resolved.asReadonly();
 
   constructor() {
@@ -66,8 +83,8 @@ export class ThemeService {
   private wipe?: ViewTransition;
   private choice = 0;
 
-  setPreference(value: ThemePreference, trigger?: EventTarget | null): void {
-    const next = value === 'system' ? (this.media?.matches ? 'dark' : 'light') : value;
+  setPreference(value: Choice, trigger?: EventTarget | null): void {
+    const next = value === 'system' ? (this.media?.matches ? 'dark' : 'light') : baseTheme(value);
     const root = this.document.documentElement;
     const choice = ++this.choice;
     this.wipe?.skipTransition();
@@ -99,10 +116,10 @@ export class ThemeService {
     });
   }
 
-  private commitPreference(value: ThemePreference): void {
+  private commitPreference(value: Choice): void {
     this.selected.set(value);
     try {
-      this.window?.localStorage.setItem(THEME_STORAGE_KEY, value);
+      this.window?.localStorage.setItem(THEME_STORAGE_KEY, value === 'dark' ? 'black' : value);
     } catch {
       // Appearance still works for this session when browser storage is unavailable.
     }
@@ -122,7 +139,7 @@ export class ThemeService {
     catch { return 'glass'; }
   }
 
-  private readPreference(): ThemePreference {
+  private readPreference(): Choice {
     try {
       return preference(this.window?.localStorage.getItem(THEME_STORAGE_KEY) ?? null);
     } catch {
@@ -131,14 +148,15 @@ export class ThemeService {
   }
 
   private apply(): void {
-    const choice = this.selected();
+    const choice = this.preference();
     const theme = choice === 'system' ? (this.media?.matches ? 'dark' : 'light') : choice;
     this.resolved.set(theme);
     this.document.documentElement.dataset['theme'] = theme;
     this.document.documentElement.dataset['effects'] = this.effects();
     this.document.documentElement.dataset['renderer'] = this.isAndroid || this.reduceTransparency() ? 'solid' : 'default';
     this.document.documentElement.style.colorScheme = theme;
-    const canvas = theme === 'dark' ? (this.mobile() ? '#061b14' : '#000000') : '#ffffff';
+    const canvas = canvasColors[this.palette()];
+    this.document.documentElement.style.setProperty('--page-canvas', canvas);
     this.document.documentElement.style.backgroundColor = canvas;
     this.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
   }

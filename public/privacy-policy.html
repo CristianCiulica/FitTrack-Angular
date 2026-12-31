@@ -15,12 +15,7 @@
     p { margin: 8px 0; }
     .updated { font-size: 14px; }
   </style>
-  <script>
-    try {
-      const theme = localStorage.getItem('fittrack_theme');
-      if (theme === 'light' || theme === 'dark') document.documentElement.style.colorScheme = theme;
-    } catch { /* Use the system theme when storage is unavailable. */ }
-  </script>
+  <script src="mobile-info.js"></script>
   <link rel="stylesheet" href="mobile-info.css" media="(max-width: 900px)">
 </head>
 <body>

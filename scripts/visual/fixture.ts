@@ -12,7 +12,7 @@ import { ApiService } from './app/core/services/api.service';
 import { localDateKey } from './app/core/utils/weight-progress';
 
 const query = new URLSearchParams(location.search);
-localStorage.setItem('fittrack_theme', query.get('theme') === 'dark' ? 'dark' : 'light');
+if (query.has('theme')) localStorage.setItem('fittrack_theme', query.get('theme') === 'dark' ? 'dark' : 'light');
 localStorage.setItem('fittrack_effects', query.get('effect') === 'blur' ? 'blur' : 'glass');
 const user = { uid: 'visual-test', email: 'alex@example.invalid', displayName: 'Alex Morgan' };
 const profile = { ...user, heightCm: 180, weightKg: 78, age: 27, sex: 'male', units: 'metric',

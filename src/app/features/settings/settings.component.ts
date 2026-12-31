@@ -15,7 +15,7 @@ import { AppMenuComponent } from '../../shared/components/app-menu/app-menu.comp
 import { AuthService } from '../../core/services/auth.service';
 import { ProfileService } from '../../core/services/profile.service';
 import { Units } from '../../core/models/user-profile.model';
-import { ThemeService } from '../../core/services/theme.service';
+import { mobileThemes, ThemeService } from '../../core/services/theme.service';
 import { WorkoutService } from '../../core/services/workout.service';
 import { RunningSessionService } from '../../core/services/running-session.service';
 import { WeightService } from '../../core/services/weight.service';
@@ -42,7 +42,7 @@ export class SettingsComponent implements OnInit {
   private readonly confirmation = inject(ConfirmationService);
   readonly appearance = inject(ThemeService);
   readonly effectOptions = ['glass', 'blur'] as const;
-  readonly mobileThemes = ['light', 'dark'] as const;
+  readonly mobileThemes = mobileThemes;
   readonly appearanceOptions = ['light', 'dark', 'system'] as const;
   private readonly profileService = inject(ProfileService);
   private readonly auth = inject(AuthService);

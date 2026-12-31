@@ -15,8 +15,8 @@
                 <button
                   type="button"
                   class="appearance-option"
-                  [class.selected]="(appearance.mobile() ? appearance.theme() : appearance.preference()) === option"
-                  [attr.aria-pressed]="(appearance.mobile() ? appearance.theme() : appearance.preference()) === option"
+                  [class.selected]="(appearance.mobile() ? appearance.palette() : appearance.preference()) === option"
+                  [attr.aria-pressed]="(appearance.mobile() ? appearance.palette() : appearance.preference()) === option"
                   (click)="appearance.setPreference(option, $event.currentTarget)"
                 >
                   <span

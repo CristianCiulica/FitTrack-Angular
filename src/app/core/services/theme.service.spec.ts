@@ -31,8 +31,35 @@ describe('Theme preference', () => {
     document.documentElement.removeAttribute('data-renderer');
     document.documentElement.style.removeProperty('color-scheme');
     document.documentElement.style.removeProperty('background-color');
+    document.documentElement.style.removeProperty('--page-canvas');
     window.history.replaceState({}, '', originalUrl);
   });
+  it.each([
+    ['olive', 'dark', '#061b14'],
+    ['dark', 'dark', '#000000'],
+    ['light', 'light', '#ffffff'],
+    ['blue', 'light', '#e3efff'],
+  ] as const)('restores the %s phone palette without changing its base scheme', (palette, scheme, color) => {
+    systemDark = true;
+    const service = TestBed.inject(ThemeService);
+    service.setPreference(palette);
+    expect(service.preference()).toBe(scheme);
+    expect(service.palette()).toBe(palette);
+    expect(document.documentElement.style.getPropertyValue('--page-canvas')).toBe(color);
+    const saved = localStorage.getItem(THEME_STORAGE_KEY)!;
+    service.setPreference('system');
+    localStorage.setItem(THEME_STORAGE_KEY, saved);
+    window.dispatchEvent(new StorageEvent('storage', { key: THEME_STORAGE_KEY }));
+    expect(service.palette()).toBe(palette);
+    expect(service.theme()).toBe(scheme);
+  });
+
+  it('keeps the existing green mobile background for legacy dark preferences', () => {
+    systemDark = true;
+    localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+    expect(TestBed.inject(ThemeService).palette()).toBe('olive');
+  });
+
   it('reveals from the selected control and cleans up after the transition', async () => {
     const service = TestBed.inject(ThemeService);
     const button = document.createElement('button');

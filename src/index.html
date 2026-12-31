@@ -19,10 +19,14 @@
     (function () {
       var choice = 'system';
       try { choice = localStorage.getItem('fittrack_theme') || 'system'; } catch (_) {}
-      var dark = choice === 'dark' || (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      var mobile = window.matchMedia('(max-width: 900px)').matches;
+      var dark = ['dark', 'black', 'olive'].includes(choice) ||
+        (!['light', 'blue'].includes(choice) && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-      var canvas = dark ? (window.matchMedia('(max-width: 900px)').matches ? '#061b14' : '#000000') : '#ffffff';
+      var canvas = dark ? (mobile && choice !== 'black' ? '#061b14' : '#000000')
+                        : (mobile && choice === 'blue' ? '#e3efff' : '#ffffff');
+      document.documentElement.style.setProperty('--page-canvas', canvas);
       document.documentElement.style.backgroundColor = canvas;
       document.querySelector('meta[name="theme-color"]').content = canvas;
     })();
@@ -47,8 +51,8 @@
     #app-startup button { border: 0; border-radius: 24px; padding: 12px 22px; background: #0071e3; color: white; font: inherit; cursor: pointer; }
     #app-startup [hidden] { display: none !important; }
     @media (max-width:900px) {
-      #app-startup { background:#ffffff; color:#062e6f; font-family:Roboto,Arial,sans-serif; }
-      html[data-theme="dark"] #app-startup { background:#061b14; color:#e8f0fe; }
+      #app-startup { background:var(--page-canvas,#ffffff); color:#062e6f; font-family:Roboto,Arial,sans-serif; }
+      html[data-theme="dark"] #app-startup { background:var(--page-canvas,#061b14); color:#e8f0fe; }
       #app-startup .startup-brand { font-weight:500; }
       #app-startup .startup-brand span { display:none; }
       #app-startup button { background:#0b57d0; min-height:52px; border-radius:32px; }

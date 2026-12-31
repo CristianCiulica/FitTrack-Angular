@@ -37,7 +37,16 @@
   .settings-wrap .appearance-options { grid-template-columns:repeat(2,minmax(0,1fr)) !important }
   .appearance-section .appearance-option:not(.selected) { background:none !important }
   .appearance-preview.preview-light { background:#fff !important }
-  .appearance-preview.preview-dark { background:#061b14 !important }
+  .appearance-preview.preview-dark { background:#000 !important }
+  .appearance-preview.preview-olive { background:#061b14 !important }
+  .appearance-preview.preview-blue { background:#e3efff !important }
+  .appearance-preview:is(.preview-dark,.preview-olive) .preview-card { background:#15171b !important }
+  .appearance-preview:is(.preview-dark,.preview-olive) .preview-dock { background:#22252b !important }
+  .appearance-preview:is(.preview-dark,.preview-olive) .preview-card i:first-child { background:#a8c7fa !important }
+  .settings-wrap .appearance-preview { height:104px; box-shadow:none !important }
+  .settings-wrap .appearance-option.selected .appearance-preview { outline:2px solid var(--accent) !important; outline-offset:3px }
+  .settings-wrap .appearance-label { font-weight:500; font-size:15px }
+  .settings-wrap .appearance-options { gap:16px; row-gap:18px }
   .dashboard-content .activity-panel { background:var(--surface) !important }
   .activity-pair .activity-rings { display:block !important; overflow:visible }
   .activity-panel .ring-measure { min-width:0 }
