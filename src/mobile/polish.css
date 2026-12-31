@@ -9,6 +9,40 @@
   :root { --summary-ink:#000; --guide-bg:#e4efff; --guide-ink:#11386d }
   :root[data-theme=dark] { --summary-ink:#fff; --guide-bg:#3b4726; --guide-ink:#e7f2c9 }
 
+  /* Share the canvas and column across tabs without tinting controls, cards or dialogs. */
+  :root {
+    --tab-gutter:max(16px,env(safe-area-inset-left),env(safe-area-inset-right));
+    --tab-bar-height:calc(80px + var(--safe-top));
+    scroll-padding-top:var(--tab-bar-height);
+  }
+  :is(.dashboard-content,.history-content,app-start-workout .mobile-menu-content:has(app-workout-library),
+      .run-layout .app-content:has(.run-dashboard),app-nutrition) {
+    box-sizing:border-box !important;
+    width:100% !important;
+    max-width:680px !important;
+    margin-inline:auto !important;
+    padding-inline:var(--tab-gutter) !important;
+    padding-top:0 !important;
+    background:var(--page-canvas) !important;
+  }
+  :is(.dashboard-mobile-header,.history-content > .page-heading,.library-heading,.run-dashboard .run-title,.nutrition-header) {
+    position:sticky !important;
+    top:0 !important;
+    z-index:12 !important;
+    box-sizing:border-box !important;
+    display:flex !important;
+    align-items:center !important;
+    width:100% !important;
+    min-height:var(--tab-bar-height) !important;
+    padding:var(--safe-top) 0 0 !important;
+    margin-top:0 !important;
+    gap:8px !important;
+    background:var(--page-canvas) !important;
+  }
+  :is(.dashboard-mobile-header,.history-content > .page-heading,.library-heading,.run-title,.nutrition-header) > app-menu {
+    margin:0 0 0 -10px !important;
+    align-self:center !important;
+  }
   .m-dock,.m-dock *,.m-dock *::before,.m-dock *::after {
     animation:none !important;
     transition:none !important;

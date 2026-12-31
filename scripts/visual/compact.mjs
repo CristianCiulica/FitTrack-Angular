@@ -68,6 +68,21 @@ for (const [engine, device, width, height, theme] of [
         await checkCards();
         const dock = page.locator('.m-dock');
         if (width <= 900 && roots.includes(path)) {
+          const header = page.locator('.dashboard-mobile-header,.history-content > .page-heading,.library-heading,.run-dashboard .run-title,.nutrition-header').first();
+          const menu = header.locator('app-menu .hamburger');
+          const expected = theme === 'dark' ? 'rgb(6, 27, 20)' : 'rgb(255, 255, 255)';
+          const geometry = await header.evaluate(el => {
+            const rect = el.getBoundingClientRect();
+            const style = getComputedStyle(el);
+            return [Math.round(rect.left), Math.round(rect.width), style.backgroundColor, style.backgroundImage];
+          });
+          assert.deepEqual(geometry,[16,width-32,expected,'none'],path + ' header');
+          const button = await menu.boundingBox();
+          assert.ok(button && Math.abs(button.x + button.width/2 - 30) < 1 &&
+            Math.abs(button.y + button.height/2 - 40) < 1, path + ' menu: ' + JSON.stringify(button));
+          await page.evaluate(() => window.scrollTo({top:150,behavior:'instant'}));
+          assert.ok(Math.abs((await menu.boundingBox()).y - button.y) < 1, path + ' menu moved on scroll');
+          await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
           assert.equal(await dock.locator('a').count(), 5);
           assert.equal(await dock.locator('[aria-current=page]').count(), 1);
           assert.ok(await dock.locator('a').evaluateAll(nodes => nodes.every(node =>
@@ -111,7 +126,7 @@ for (const [engine, device, width, height, theme] of [
             assert.ok(await page.locator('.activity-rings').isHidden());
             assert.ok(await page.locator('.activity-glance').isVisible());
             assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).backgroundColor),
-              theme === 'dark' ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)');
+              theme === 'dark' ? 'rgb(6, 27, 20)' : 'rgb(255, 255, 255)');
             assert.equal(await page.locator('.dashboard-account').evaluate(el => getComputedStyle(el).animationName), 'none');
             await page.locator('.calendar-day').last().click();
             await page.locator('.nutrition-card').first().waitFor({state:'visible'});

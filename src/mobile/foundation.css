@@ -2,6 +2,7 @@
 @media (max-width: 900px) {
 /* A mobile cascade layer isolates overrides of legacy component and vendor styles. */
 :root {
+  --page-canvas: #ffffff;
   --bg: #ffffff !important;
   --ink: #191c20 !important;
   --ink-secondary: #44474e !important;
@@ -39,12 +40,13 @@
   --safe-top: max(env(safe-area-inset-top),var(--safe-area-inset-top,0px)) !important;
   --safe-end: max(env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px)) !important;
   --dock-space: calc(94px + var(--safe-end)) !important;
-  background: var(--bg) !important;
+  background: var(--page-canvas) !important;
   color: var(--ink) !important;
   scroll-padding-bottom: var(--dock-space) !important;
 }
 
 :root[data-theme=dark] {
+  --page-canvas: #061b14;
   --bg: #000000 !important;
   --surface: #15171b !important;
   --surface-strong: #22252b !important;
@@ -86,13 +88,13 @@
   --ft-glass-surface: var(--surface) !important;
   --ft-glass-surface-strong: var(--surface-strong) !important;
   --ft-glass-surface-subtle: var(--surface) !important;
-  --ft-bg-top: var(--bg) !important;
-  --ft-bg-mid: var(--bg) !important;
-  --ft-bg-bottom: var(--bg) !important;
+  --ft-bg-top: var(--page-canvas) !important;
+  --ft-bg-mid: var(--page-canvas) !important;
+  --ft-bg-bottom: var(--page-canvas) !important;
   --lg-fill: var(--accent) !important;
   --lg-foreground: var(--on-primary) !important;
   --lg-edge: transparent !important;
-  background: var(--bg) !important;
+  background: var(--page-canvas) !important;
   color: var(--ink) !important;
   font-family: var(--font-stack) !important;
 }
@@ -263,7 +265,7 @@ input::placeholder, textarea::placeholder {
   justify-content: flex-start !important;
   gap: 8px !important;
   min-height: 56px !important;
-  background: var(--bg) !important;
+  background: var(--page-canvas) !important;
   border: none !important;
   box-shadow: none !important;
 }
@@ -425,7 +427,7 @@ ft-navigation .bar>.m-dock {
 }
 
 #app-startup {
-  background: var(--bg) !important;
+  background: var(--page-canvas) !important;
   font-family: var(--font-stack) !important;
   color: var(--ink) !important;
 }

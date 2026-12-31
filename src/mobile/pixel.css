@@ -37,7 +37,7 @@
   .settings-wrap .appearance-options { grid-template-columns:repeat(2,minmax(0,1fr)) !important }
   .appearance-section .appearance-option:not(.selected) { background:none !important }
   .appearance-preview.preview-light { background:#fff !important }
-  .appearance-preview.preview-dark { background:#000 !important }
+  .appearance-preview.preview-dark { background:#061b14 !important }
   .dashboard-content .activity-panel { background:var(--surface) !important }
   .activity-pair .activity-rings { display:block !important; overflow:visible }
   .activity-panel .ring-measure { min-width:0 }

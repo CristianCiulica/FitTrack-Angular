@@ -138,7 +138,7 @@ export class ThemeService {
     this.document.documentElement.dataset['effects'] = this.effects();
     this.document.documentElement.dataset['renderer'] = this.isAndroid || this.reduceTransparency() ? 'solid' : 'default';
     this.document.documentElement.style.colorScheme = theme;
-    const canvas = theme === 'dark' ? '#000000' : '#ffffff';
+    const canvas = theme === 'dark' ? (this.mobile() ? '#061b14' : '#000000') : '#ffffff';
     this.document.documentElement.style.backgroundColor = canvas;
     this.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
   }

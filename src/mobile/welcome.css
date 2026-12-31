@@ -56,7 +56,7 @@
     .onboarding .theme-option { padding:10px !important; background:var(--surface) !important }
     .onboarding .theme-option.selected { background:var(--foam) !important; outline:2px solid var(--accent) !important }
     .onboarding .theme-preview[data-appearance=light] { background:#fff !important; --preview-card:#edf2fc }
-    .onboarding .theme-preview[data-appearance=dark] { background:#000 !important; --preview-card:#20252d }
+    .onboarding .theme-preview[data-appearance=dark] { background:#061b14 !important; --preview-card:#20252d }
     .onboarding .theme-preview :is(.preview-activity,.preview-dock) { background:var(--preview-card) !important }
     .onboarding .theme-preview .preview-dock i,.onboarding .preview-lines i:first-child { background:#4485ed !important }
     .onboarding .preview-ring { border-color:#4485ed #b8d5ff #4485ed #4485ed !important }
