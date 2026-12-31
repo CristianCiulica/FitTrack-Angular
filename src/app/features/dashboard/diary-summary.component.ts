@@ -52,9 +52,7 @@ import { summarize } from '../nutrition/nutrition-math';
             </span>
           }
         </div>
-        @if (!entries() || entries()?.length) {
-          <ft-macro-summary [total]="entries() ? total() : null" />
-        }
+        <ft-macro-summary [class.m-only]="entries()?.length === 0" [total]="entries() ? total() : null" />
       }
       @if (pending()) {
         · Waiting to sync

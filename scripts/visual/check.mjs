@@ -115,9 +115,7 @@ try {
         if (platform === 'android') {
           assert.equal(layout.renderer, 'solid');
           if (path === 'settings') {
-            assert.deepEqual(await page.$eval('.m-segments button', buttons => buttons.map(e => e.innerText.trim())), ['Mint', 'Neutral']);
-            await page.locator('.m-segments button:last-child').click();
-            assert.equal(await page.$eval('html', root => root.dataset.navigation), 'neutral');
+            assert.deepEqual(await page.$$eval('.appearance-option .appearance-label', labels => labels.map(label => label.innerText.trim())), ['Light','Dark']);
           }
           assert.equal(layout.lenses, 0);
           if (path === 'dashboard') await page.waitForSelector('.m-dock a[aria-current="page"]');
@@ -263,7 +261,7 @@ try {
         assert.deepEqual(errors, []);
       } catch (error) {
         await mkdir('__screenshots__', { recursive: true });
-        await page.screenshot({ path: '__screenshots__/' + label + '.png' });
+        if (process.env.FITTRACK_SCREENSHOTS === '1') await page.screenshot({ path: '__screenshots__/' + label + '.png' });
         throw new Error(label, { cause: error });
       }
     }

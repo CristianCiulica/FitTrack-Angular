@@ -32,7 +32,7 @@ for (const [engine, device, width, height, theme] of [
       });
       await page.goto(origin + '/auth/login');
       await page.locator('.portrait-hint[open]').waitFor();
-      await page.screenshot({path:'__screenshots__/portrait-guard.png'});
+      if (process.env.FITTRACK_SCREENSHOTS === '1') await page.screenshot({path:'__screenshots__/portrait-guard.png'});
       await page.setViewportSize({width:390,height:844});
       await page.evaluate(() => {
         Object.defineProperty(window, 'orientation', {value:0});
@@ -66,7 +66,7 @@ for (const [engine, device, width, height, theme] of [
           assert.equal(await dock.count(), 0);
         }
         if (width <= 900 && secondary.includes(path)) assert.ok(await page.locator('app-menu .m-back').isVisible());
-        await page.screenshot({path:'__screenshots__/' + id + '.png'});
+        if (process.env.FITTRACK_SCREENSHOTS === '1') await page.screenshot({path:'__screenshots__/' + id + '.png'});
         const capture = async (label, selector) => {
           await page.locator(selector).first().waitFor({ state: 'visible' });
           await page.waitForTimeout(450);
@@ -75,7 +75,7 @@ for (const [engine, device, width, height, theme] of [
               a.playState === 'running' && Number(a.effect?.getComputedTiming().endTime) <= 1500);
             await Promise.allSettled(animations.map(a => a.finished));
           });
-          await page.screenshot({path:'__screenshots__/' + id + '-' + label + '.png', animations:'disabled'});
+          if (process.env.FITTRACK_SCREENSHOTS === '1') await page.screenshot({path:'__screenshots__/' + id + '-' + label + '.png', animations:'disabled'});
         };
         if (width <= 900) {
           if (path === 'auth/login') {
@@ -94,7 +94,15 @@ for (const [engine, device, width, height, theme] of [
             await page.locator('.login-email-btn').waitFor();
           }
           if (path === 'dashboard') {
-            assert.equal(await page.locator('.m-gauge').count(),3);
+            assert.equal(await page.locator('.activity-rings .ring-progress').count(),3);
+            assert.ok(await page.locator('.activity-rings').isVisible());
+            assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).backgroundColor),
+              theme === 'dark' ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)');
+            assert.equal(await page.locator('.dashboard-account').evaluate(el => getComputedStyle(el).animationName), 'none');
+            await page.locator('.calendar-day').last().click();
+            await page.locator('.nutrition-card').first().waitFor({state:'visible'});
+            await page.locator('.calendar-day').first().click();
+            await page.locator('.nutrition-card').first().waitFor({state:'visible'});
             await page.locator('.assistant-pair app-training-planner .lg-button').click();
             await capture('training', '#training-planner-screen[open]');
             const goal = page.locator('.choice-stack .choice').first();
@@ -109,6 +117,7 @@ for (const [engine, device, width, height, theme] of [
             await capture('goals', '.goals-form');
           }
           if (path === 'workouts') {
+            await page.locator('.month-rhythm').first().waitFor({state:'visible'});
             await page.locator('app-menu .hamburger').click();
             await capture('menu','#mobile-navigation');
           }
@@ -145,10 +154,10 @@ for (const [engine, device, width, height, theme] of [
             await page.locator('.toolbar .primary').click();
             await page.locator('.measurement-editor[open] .pin[aria-label=Waist]').click();
             await capture('waist','#measure-waist');
+            assert.equal(await page.locator('.atlas.zoomed').evaluate(el => getComputedStyle(el).borderRadius), '0px');
           }
           if (path === 'settings') {
-            await page.locator('.m-segments button:last-child').click();
-            assert.equal(await page.locator('html').getAttribute('data-navigation'), 'neutral');
+            assert.deepEqual(await page.locator('.appearance-option .appearance-label').allTextContents().then(labels => labels.map(label => label.trim())), ['Light','Dark']);
           }
         }
         assert.deepEqual(errors, []);
@@ -156,7 +165,7 @@ for (const [engine, device, width, height, theme] of [
       } catch (error) {
         console.error(id,error);
         failures.push(id);
-        await page.screenshot({path:'__screenshots__/' + id + '-error.png'}).catch(() => {});
+        if (process.env.FITTRACK_SCREENSHOTS === '1') await page.screenshot({path:'__screenshots__/' + id + '-error.png'}).catch(() => {});
       }
     }
   } finally { await browser.close(); }

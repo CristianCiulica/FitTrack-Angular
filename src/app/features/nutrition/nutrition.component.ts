@@ -589,6 +589,14 @@ export class NutritionComponent {
     }
   }
 
+  enterBarcode() {
+    this.stopCamera();
+    this.updateQuery('');
+    this.searchOpen.set(true);
+    this.changeDetector?.detectChanges();
+    this.catalogField()?.nativeElement.focus({preventScroll:true});
+  }
+
   stopCamera() {
     this.torchTrack.set(null);
     this.torchPending.set(false);

@@ -114,10 +114,32 @@ export class WorkoutsComponent implements OnInit {
   });
   readonly hasMore = computed(() => this.timeline().length > this.visibleCount());
   private readonly monthTotals = computed(() => {
-    const totals = new Map<string, number>();
+    // Aggregate before paging so showing more rows never changes a month's figures.
+    const totals = new Map<string, { count: number; activeDays: number; days: number[]; peak: number;
+      seconds: number; timed: number; distance: number; volume: number }>();
     for (const entry of this.timeline()) {
-      const month = activityDateKey(entry.date)?.slice(0, 7) ?? '';
-      totals.set(month, (totals.get(month) ?? 0) + 1);
+      const date = activityDateKey(entry.date);
+      const month = date?.slice(0, 7) ?? '';
+      let total = totals.get(month);
+      if (!total) {
+        const last = month ? new Date(Number(month.slice(0, 4)), Number(month.slice(5)), 0).getDate() : 0;
+        total = { count: 0, activeDays: 0, days: Array(last).fill(0), peak: 0,
+          seconds: 0, timed: 0, distance: 0, volume: 0 };
+        totals.set(month, total);
+      }
+      total.count++;
+      if (date) {
+        const index = Number(date.slice(8)) - 1;
+        if (total.days[index] === 0) total.activeDays++;
+        total.peak = Math.max(total.peak, ++total.days[index]);
+      }
+      const duration = entry.run?.durationSeconds ?? entry.workout?.durationSeconds;
+      if (duration != null) {
+        total.seconds += duration;
+        total.timed++;
+      }
+      if (entry.run) total.distance += entry.run.distanceMeters;
+      if (entry.workout) total.volume += this.getWorkoutVolume(entry.workout);
     }
     return totals;
   });
@@ -131,7 +153,7 @@ export class WorkoutsComponent implements OnInit {
       if (!groups.has(month)) groups.set(month, []);
       groups.get(month)!.push(entry);
     }
-    return Array.from(groups, ([month, entries]) => ({ month, entries, total: this.monthTotals().get(month) ?? entries.length })).sort((a,b) =>
+    return Array.from(groups, ([month, entries]) => ({ month, entries, total: this.monthTotals().get(month)?.count ?? entries.length, summary: this.monthTotals().get(month) })).sort((a,b) =>
       this.filter() === 'Workouts' && this.sortColumn() === 'date' && this.sortDirection() === 'ascend'
         ? a.month.localeCompare(b.month) : b.month.localeCompare(a.month));
   });

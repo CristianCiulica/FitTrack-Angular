@@ -2,21 +2,21 @@
 dialog.portrait-hint[open] {
   outline:none !important;
   border: none !important;
-  color: var(--ink,#15201c) !important;
-  background: var(--bg,#f7faf6) !important;
+  color: var(--ink,#191c20) !important;
+  background: var(--bg,#ffffff) !important;
   text-align: center !important;
   font: 500 18px/1.5 Roboto,sans-serif !important;
   margin: auto !important;
   padding: 24px !important;
 }
-dialog.portrait-hint::backdrop { background:var(--bg,#f7faf6) !important }
+dialog.portrait-hint::backdrop { background:var(--bg,#ffffff) !important }
 dialog.portrait-hint::before {
   content: '' !important;
   display:block !important;
   width:30px !important;
   height:52px !important;
   margin:0 auto 20px !important;
-  border:3px solid var(--accent,#006b58) !important;
+  border:3px solid var(--accent,#0b57d0) !important;
   border-radius:8px !important;
 }
 @media (max-width:900px) {
@@ -49,15 +49,6 @@ dialog.portrait-hint::before {
   box-shadow:inset 0 0 0 3px var(--bg) !important;
   border-color:var(--accent) !important;
 }
-:root[data-theme=dark] {
-  --bg:#051712 !important;
-  --surface:#122b22 !important;
-  --dock:#0b211a !important;
-  --foam:#14382c !important;
-  --accent:#8af5c3 !important;
-  --lav:#29253a !important;
-  --mint:#20573e !important;
-}
 .dashboard-week .calendar-day {
   border-radius:13px !important;
   background:var(--surface) !important;
@@ -76,8 +67,8 @@ dialog.portrait-hint::before {
 .dashboard-week .calendar-day:has(.arc)::after { display:none !important }
 .dashboard-week .calendar-day:has(.arc) b { text-decoration:underline !important; text-underline-offset:3px !important }
 .dashboard-week .calendar-header h2 { font-size:16px !important }
-.dashboard-content .activity-panel { background:var(--lav) !important }
-.dashboard-mobile-header::after,.run-title::after {
+.dashboard-content .activity-panel { background:var(--surface) !important }
+.run-title::after {
   content:'' !important;
   background:url('../../public/images/peaks.webp') right bottom/contain no-repeat !important;
   width:clamp(64px,25vw,138px) !important;
@@ -88,7 +79,7 @@ dialog.portrait-hint::before {
 .active-program-copy::before,.program-detail-intro::before,.single-session-intro::before,.library-section-heading:has(+.library-group .preset-row)::after {
   content:'' !important;
   display:block !important;
-  background:url('../../public/images/lift.webp') center/contain no-repeat !important;
+  background:url('../../public/images/bench.webp') center/contain no-repeat !important;
   height:clamp(60px,19vw,108px) !important;
   aspect-ratio:auto !important;
 }
@@ -194,8 +185,8 @@ dialog.portrait-hint::before {
   border-radius:50% !important;
   border:1px solid #bcdf70 !important;
 }
-.atlas:not(.zoomed) .pin.logged::before { background:#7ce6b4 !important }
-.measurement-editor .atlas.waist-detail { background:#d4f5e7 url('../../public/images/waist.webp') center/contain no-repeat !important }
+.atlas:not(.zoomed) .pin.logged::before { background:#a8c7fa !important }
+.measurement-editor .atlas.waist-detail { background:#e8f0fe url('../../public/images/waist-guide.svg') center/contain no-repeat !important }
 .nutrition-header h1 small { display:block !important; font-size:14px !important; color:var(--ink-secondary) !important; font-weight:400 !important; letter-spacing:0 !important }
 .nutrition-header .library {
   width:clamp(78px,32vw,150px) !important;
@@ -204,7 +195,7 @@ dialog.portrait-hint::before {
   padding:0 0 16px !important;
   background-origin:content-box !important;
   color:transparent !important;
-  background:transparent url('../../public/images/apple.webp') right top/contain no-repeat content-box !important;
+  background:transparent url('../../public/images/fruit.webp') right top/contain no-repeat content-box !important;
   border-radius:0 !important;
 }
 .nutrition-header .library::after { content:'My foods' !important; position:absolute !important; bottom:0 !important; right:0 !important; background:var(--bg) !important; color:var(--accent) !important; font-size:12px !important; border-radius:12px !important; padding:2px 6px !important }
@@ -286,7 +277,6 @@ ft-macro-summary:not(.overview ft-macro-summary) .nutrient-share { display:none 
 .meals .meal-toggle[aria-expanded=true]>svg { transform:rotate(90deg) !important }
 .meals .meal:not(.compact-meal) { position:relative !important; padding-bottom:8px !important }
 .meals .meal:not(.compact-meal) .meal-heading { position:absolute !important; bottom:6px !important; right:66px !important }
-.meals .meal:nth-child(1) .meal-symbol { background:transparent url('../../public/images/bowl.svg') center/contain no-repeat !important }
 .meals .meal:first-child .meal-symbol svg { display:none !important }
 
 .run-dashboard .run-metrics {

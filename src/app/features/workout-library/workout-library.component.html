@@ -151,7 +151,7 @@
   <div class="library-group" data-skeleton="block">
     @for (routine of filteredSessions(); track routine.name) {
       <button type="button" class="library-row preset-row" (click)="viewRoutine(routine)">
-        <span class="session-mark" aria-hidden="true">
+        <span class="session-mark" [attr.data-art]="routineArt(routine.name)" aria-hidden="true">
            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6m4-9v12m0-6h10m0-6v12m4-9v6"/></svg>
         </span>
         <span class="library-row-open">
@@ -171,7 +171,7 @@
   <div class="library-group" data-skeleton="block">
     @for (routine of visibleCustom(); track routine.id) {
       <article class="library-row">
-        <span class="session-mark" aria-hidden="true">
+        <span class="session-mark" [attr.data-art]="routineArt(routine.name)" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6m4-9v12m0-6h10m0-6v12m4-9v6"/></svg>
         </span>
         <button type="button" class="library-row-open" (click)="viewRoutine(routine)">
@@ -423,7 +423,7 @@
           </section>
         </div>
       } @else {
-        <section class="single-session-intro">
+        <section class="single-session-intro" [attr.data-art]="routineArt(previewTitle())">
           <h2 id="program-detail-title">
             {{ previewTitle() }}
           </h2>

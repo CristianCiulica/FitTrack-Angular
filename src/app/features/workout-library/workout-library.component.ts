@@ -74,6 +74,13 @@ export class WorkoutLibraryComponent {
   private readonly message = inject(NzMessageService);
   readonly blockPage = signal(0);
   readonly selectedProgram = signal<WorkoutProgram | null>(null);
+  routineArt(name: string): string {
+    if (/pull|back|lat pulldown|biceps/i.test(name)) return 'pulldown';
+    if (/leg|squat|lower|glute|deadlift/i.test(name)) return 'squat';
+    if (/push|upper|chest|bench|press|triceps/i.test(name)) return 'bench';
+    return 'gymbag';
+  }
+
   readonly selectedRoutine = signal<WorkoutRoutine | null>(null);
   readonly selectedSavedId = signal<string | null>(null);
   readonly selectedEnrollment = signal<ProgramEnrollment | null>(null);

@@ -92,6 +92,13 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
   elapsedSeconds = 0;
 
   readonly mapUnavailable = signal(false);
+  readonly mapExpanded = signal(false);
+
+  toggleMap(): void {
+    this.mapExpanded.update(value => !value);
+    this.resizeMap();
+  }
+
   private tiles?: L.TileLayer;
   private map?: L.Map;
 
@@ -246,6 +253,7 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
   // GPS tracking logic
   startTracking() {
     if (this.isTracking || this.destroyed || this.recoveredRun) return;
+    this.mapExpanded.set(false);
     if (this.nativeRun?.available) { void this.startNativeRun(); return; }
     if (!navigator.geolocation) {
       this.message.error('Geolocation is not supported on this device.');
@@ -537,6 +545,7 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
     this.polylineCasing = L.polyline(this.routePoints, { color: '#16325b', weight: 9, opacity: .6, interactive: false }).addTo(this.map);
     this.polyline = L.polyline(this.routePoints, { color: '#3987ff', weight: 5, opacity: 1, interactive: false }).addTo(this.map);
     this.drawStartMarker();
+    if (this.initialPosition && !this.isTracking && !this.recoveredRun) this.updateMarker(this.initialPosition, false);
     this.resizeMap();
   }
 
@@ -1072,6 +1081,7 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
         this.initialPosition = L.latLng(latitude, longitude);
         if (this.map && !this.isTracking) {
           this.map.setView([latitude, longitude], 17);
+          if (!this.recoveredRun) this.updateMarker(this.initialPosition, false);
         }
         this.weatherReads.add(this.weatherService.getWeatherByCoords(latitude, longitude).subscribe({
           next: (summary) => {

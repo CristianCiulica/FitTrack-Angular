@@ -454,6 +454,11 @@
         </svg>
         <p>Center the barcode in the frame</p>
       </div>
+      @if (scanning()) {
+        <button type="button" class="m-only barcode-manual" (click)="enterBarcode()">
+          <ng-container [ngTemplateOutlet]="scanIcon" /> Enter barcode manually
+        </button>
+      }
     </div>
     @switch (pane()) {
       @case ('photo') {

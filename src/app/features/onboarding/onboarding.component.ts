@@ -1,3 +1,4 @@
+import { FitnessArt } from './fitness-art';
 import { FitSlider, FitAction } from '../../shared/glisse/controls';
 import { Component, ElementRef, Injector, OnInit, afterNextRender, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -19,7 +20,7 @@ const STEP_ORDER: Step[] = ['name', 'appearance', 'age', 'body', 'goal', 'traini
 @Component({
   selector: 'app-onboarding',
   standalone: true,
-  imports: [FitSlider, FitAction, CommonModule, FormsModule, NzButtonModule, NzInputNumberModule, NzIconModule],
+  imports: [FitnessArt, FitSlider, FitAction, CommonModule, FormsModule, NzButtonModule, NzInputNumberModule, NzIconModule],
   templateUrl: './onboarding.component.html',
   styleUrls: ['./onboarding.component.scss'],
 })
@@ -37,6 +38,9 @@ export class OnboardingComponent implements OnInit {
     { value: 'dark', label: 'Dark' },
     { value: 'system', label: 'Auto' },
   ] as const;
+
+  readonly availableThemes = computed(() => this.appearance.mobile() ? this.themes.slice(0, 2) : this.themes);
+  readonly selectedTheme = computed(() => this.appearance.mobile() ? this.appearance.theme() : this.appearance.preference());
 
   readonly step = signal<Step>('name');
   readonly saving = signal(false);
@@ -222,12 +226,14 @@ export class OnboardingComponent implements OnInit {
         goal: this.goal(),
         goalRate: this.goalRate(),
         weeklyWorkoutGoal: this.weeklyWorkoutGoal(),
-        theme: this.appearance.preference(),
+        theme: this.selectedTheme(),
       })
       .subscribe({
         next: () => {
           this.saving.set(false);
-          if (explorePlan) this.router.navigate(['/start-workout'], { queryParams: { plan: 'push-pull-legs' } });
+          if (this.appearance.mobile()) {
+            this.router.navigate(['/dashboard'], { replaceUrl: true, state: { fitTrackWelcome: true } });
+          } else if (explorePlan) this.router.navigate(['/start-workout'], { queryParams: { plan: 'push-pull-legs' } });
           else this.router.navigate(['/dashboard']);
         },
         error: () => {

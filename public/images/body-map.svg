@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 314" fill="none">
+ <defs>
+  <g id="arm">
+   <path fill="#f3b18a" d="M8 151l10 2-1 10c6 8 4 14 2 14l-4-7 1 17c0 3-4 3-6 0l-5-8z"/>
+   <path fill="#1b60c6" d="M46 57Q24 58 21 75l-9 37q-6 11-6 45l13 3 12-36 11-33z"/>
+   <path fill="#15489e" d="M36 77l-13 40-7 42 3 1 12-36 11-33z"/>
+   <path fill="#91bdff" d="M6 151l14 3-1 6-13-3z"/>
+  </g>
+  <g id="leg">
+   <path fill="#12396b" d="M40 143q-14 40-7 81-6 25-2 68h14l9-65 10-42 2-30z"/>
+   <path fill="#20529a" d="M36 162q-10 34-3 62-6 25-2 68h4l4-64z"/>
+   <path fill="#fcfcff" d="M30 283h16l-1 13H31z"/>
+   <path fill="#3479de" d="M30 292q7 6 15 1v15l-27 2v-5q10-6 12-13"/>
+   <path fill="#a2c9ff" d="M18 307h27v4H18z"/>
+  </g>
+ </defs>
+ <use href="#leg"/><use href="#leg" transform="translate(128) scale(-1 1)"/>
+ <use href="#arm"/><use href="#arm" transform="translate(128) scale(-1 1)"/>
+ <path fill="#f4b184" d="M55 35h18l1 14 10 6-20 19-20-19 10-6z"/>
+ <path fill="#d78a67" d="M55 33h18v13l-18 4z"/>
+ <path fill="#ffc59d" d="M49 17l30-1-2 17q-7 14-13 13t-13-12z"/>
+ <path fill="#152136" d="M50 29Q39 0 63 4q23-2 15 24l-4-10q-11 2-20-1z"/>
+ <path fill="#2268d5" d="M52 50q12 11 24 0l22 10q-12 44-9 63l5 31q-32 6-60 0l5-31q3-19-9-63z"/>
+ <path fill="#1651ab" d="M37 88l8 13-2 30-2 24-7-1 5-31zM91 88l-8 13 2 30 2 24 7-1-5-31z"/>
+ <path fill="#80b5ff" d="M51 50q13 12 26 0l3 2q-15 17-32 0z"/>
+</svg>

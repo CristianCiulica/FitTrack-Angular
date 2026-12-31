@@ -22,6 +22,27 @@
             <h2>{{ group.month ? ((group.month + '-01') | date:'MMMM y') : 'Undated' }}</h2>
             <span>{{ group.total | number }} {{ group.total === 1 ? 'activity' : 'activities' }}</span>
           </div>
+          @if (group.summary; as stats) {
+            @if (stats.days.length) {
+              <div class="m-only training-month">
+                <div class="month-highlights">
+                  <div><strong>{{ stats.activeDays }}</strong><span>{{ stats.activeDays === 1 ? 'Active day' : 'Active days' }}</span></div>
+                  <div><strong>{{ stats.timed ? durationLabel(stats.seconds) : '—' }}</strong><span>{{ stats.timed === stats.count ? 'Total time' : 'Logged time' }}</span></div>
+                  @if (filter() === 'Runs' || (!stats.volume && stats.distance)) {
+                    <div><strong>{{ distanceValue(stats.distance) | number:'1.0-2' }}</strong><span>Distance ({{ distanceUnit }})</span></div>
+                  } @else {
+                    <div><strong>{{ displayLoad(stats.volume) | number:'1.0-0' }}</strong><span>Volume ({{ weightUnit }})</span></div>
+                  }
+                </div>
+                <div class="month-rhythm" role="img" [attr.aria-label]="stats.activeDays + ' active days out of ' + stats.days.length + '. Peak of ' + stats.peak + ' activities in a day.'">
+                  @for (sessions of stats.days; track $index) {
+                    <i [class.logged]="sessions" [style.height.%]="sessions ? 35 + sessions * 65 / stats.peak : 15"></i>
+                  }
+                </div>
+                <div class="month-axis" aria-hidden="true"><span>1</span><span>8</span><span>15</span><span>22</span><span>{{ stats.days.length }}</span></div>
+              </div>
+            }
+          }
           <div class="month-list" data-skeleton="block">
             @for (entry of group.entries; track entry.key) {
               @let open = expanded().has(entry.key);
@@ -36,6 +57,7 @@
                         </svg>
                       } @else { <span class="type-icon" nz-icon nzType="ft:run"></span> }
                     }
+                    @if (open) { <span class="m-only type-icon" nz-icon nzType="ft:run" aria-hidden="true"></span> }
                     <span class="entry-name"><strong>{{ run.indoor ? (run.mode === 'walking' ? 'Treadmill walk' : 'Treadmill run') : (run.mode === 'walking' ? 'Walk' : 'Run') }}</strong>
                       <small>{{ run.startedAt | date:'d MMM, HH:mm' }}</small>
                       @if (run.id.startsWith('r_') || run.id.startsWith('indoor:w_')) { <small role="status">Waiting to sync</small> }
@@ -53,6 +75,7 @@
                       <span><strong>{{ formatPace(run) }} @if (run.distanceMeters >= 20) { <small>/{{ distanceUnit }}</small> }</strong><small>Pace</small></span>
                       <span><strong>{{ run.indoor && run.indoor.calories === null ? '—' : run.calories }} @if (!run.indoor || run.indoor.calories !== null) { <small>kcal</small> }</strong><small>Energy</small></span>
                     </span>
+                      <span class="m-only detail-toggle">Session details</span>
                     </summary>
                       <dl class="detail-list">
                         <dt>Average speed</dt><dd>{{ speedValue(run.averageSpeedKmh) | number:'1.1-1' }} {{ distanceUnit }}/h</dd>
@@ -68,6 +91,8 @@
                 } @else if (entry.workout; as w) {
                   @let count = getExerciseCount(w);
                   <button class="entry-heading" type="button" [attr.aria-expanded]="open" (click)="toggleEntry(entry.key)">
+                    <img class="m-only session-art" alt="" width="50" height="50" loading="lazy"
+                      [src]="w.name.toLowerCase().includes('push') || w.name.toLowerCase().includes('chest') ? 'images/bench.webp' : 'images/gymbag.webp'">
                     <span class="entry-name"><strong>{{ w.name }}</strong><small>{{ w.date | date:'d MMM' }} · {{ count }} {{ count === 1 ? 'exercise' : 'exercises' }}</small>
                       @if (w.id?.startsWith('w_') || w.pendingUpdate) { <small role="status">Waiting to sync</small> }</span>
                     <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" /></svg>
@@ -83,7 +108,7 @@
                         <p><strong>Treadmill walk</strong><br>{{ durationLabel(record.seconds) }} · ~{{ treadmillEnergy(record) }} kcal estimated</p>
                       }
                       @for (ex of w.exercises; track $index) {
-                        <p><strong>{{ ex.exerciseName }}</strong> · {{ ex.muscleGroup }}<br>{{ ex.sets }} {{ ex.sets === 1 ? 'set' : 'sets' }} ·
+                        <p class="history-movement"><span class="m-only movement-step">{{ $index + 1 }}</span><strong>{{ ex.exerciseName }}</strong> · {{ ex.muscleGroup }}<br>{{ ex.sets }} {{ ex.sets === 1 ? 'set' : 'sets' }} ·
                           {{ ex.setReps?.length ? formatSetReps(ex.setReps!, ex.repUnit) : ex.reps + (ex.repUnit === 'seconds' ? ' sec' : ' reps') }} ·
                           {{ ex.setWeights?.length ? formatSetWeights(ex.setWeights!) : displayLoad(ex.weight) + ' ' + weightUnit }}
                           @for (drop of ex.dropSets; track $index) { <br>Drop · set {{ drop.setIndex + 1 }}: {{ drop.reps }} reps × {{ displayLoad(drop.weight) }} {{ weightUnit }} }

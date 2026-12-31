@@ -70,6 +70,9 @@ describe('History separates actual strength and indoor cardio', () => {
     expect(component.filteredWorkouts().map((w) => w.id)).toEqual(['strength']);
     expect(component.runningSessions().map((s) => s.id)).toEqual(['indoor:cardio']);
     expect(component.runningSessions()[0].indoor?.calories).toBeNull();
+    expect(component.months()[0].summary).toMatchObject({
+      count: 2, activeDays: 1, seconds: 1800, timed: 1, distance: 2000, peak: 2,
+    });
     records.update(items => [...items, { ...strength, id: 'older', date: '2025-12-31' }]);
     expect(component.months().map(group => group.month)).toEqual(['2026-10', '2025-12']);
     component.filter.set('Runs');
@@ -103,6 +106,8 @@ it('sorts within each calendar month before slicing the first page', () => {
   expect(component.months()[0].entries[0].workout?.name).toBe('Upper 60');
   expect(component.months()[0].entries).toHaveLength(30);
   expect(component.months()[0].total).toBe(31);
+  expect(component.months()[0].summary?.days).toHaveLength(31);
+  expect(component.months()[0].summary?.days[9]).toBe(31);
   component.visibleCount.set(60);
   expect(component.months().map(group => group.entries.length)).toEqual([31,4]);
   component.sortWorkouts(1);

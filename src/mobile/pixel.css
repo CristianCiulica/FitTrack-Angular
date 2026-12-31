@@ -1,0 +1,173 @@
+@layer pixel {
+@media (max-width:900px) {
+  /* Use the same press surface on Safari and Chromium. */
+  html,body,button,a,label,[role=button],summary { -webkit-tap-highlight-color:transparent !important }
+  .m-dock a,.m-dock a:active,.m-dock a:focus {
+    border-radius:28px !important;
+    background:transparent !important;
+    scale:1 !important;
+    user-select:none;
+    -webkit-user-select:none;
+    touch-action:manipulation;
+  }
+  .m-dock a::after,.m-dock a::before { content:none !important }
+  .m-dock a:not(:focus-visible) { outline:none !important }
+  .m-dock a.current { color:var(--accent) !important }
+  .m-dock a.current span { background:var(--mint) !important; color:var(--deep) !important }
+  .m-dock svg { transform-origin:center; overflow:visible }
+  .dashboard-account,.dashboard-account svg {
+    transition:none !important;
+    animation:none !important;
+    transform:none !important;
+    scale:1 !important;
+  }
+  .dashboard-account { margin-left:auto !important }
+  .dashboard-mobile-header { min-width:0 }
+  .dashboard-brand { overflow-wrap:anywhere; letter-spacing:-.03em !important }
+  .app-menu-drawer .menu-hero {
+    background:transparent !important;
+    border-radius:0 !important;
+    border-bottom:1px solid var(--hairline) !important;
+    padding:36px 22px 22px !important;
+    color:var(--ink) !important;
+  }
+  .app-menu-drawer .hero-avatar { background:var(--accent) !important; color:var(--on-primary) !important }
+  .app-menu-drawer .hero-copy { overflow-wrap:anywhere; color:var(--ink) !important }
+  .settings-wrap .appearance-options { grid-template-columns:repeat(2,minmax(0,1fr)) !important }
+  .appearance-section .appearance-option:not(.selected) { background:none !important }
+  .appearance-preview.preview-light { background:#fff !important }
+  .appearance-preview.preview-dark { background:#000 !important }
+  .dashboard-content .activity-panel { background:var(--surface) !important }
+  .activity-pair .activity-rings { display:block !important; overflow:visible }
+  .activity-panel .ring-measure { min-width:0 }
+  .activity-panel .ring-measure > div { font-weight:500; line-height:1.15 }
+  .nutrition-card .dash-card-header a { color:var(--accent); min-height:44px; display:flex; align-items:center }
+  .workout-live .rest-next {
+    width:100% !important;
+    min-width:0 !important;
+    padding:0 12px !important;
+    background:transparent !important;
+    border:none !important;
+    box-shadow:none !important;
+    grid-template-columns:minmax(0,1fr);
+    gap:6px !important;
+  }
+  .rest-next strong,.workout-live .live-exercise-head h1,.program-detail-screen h2,.meal-description {
+    text-wrap:balance;
+    min-width:0;
+    overflow-wrap:anywhere;
+    white-space:normal !important;
+  }
+  .rest-next strong { font-size:clamp(20px,6.1vw,28px) !important; line-height:1.2 !important; font-weight:500 !important }
+  .measurement-editor .atlas.zoomed {
+    border-radius:0 !important;
+    mask-image:none !important;
+    -webkit-mask-image:none !important;
+    background-color:var(--foam) !important;
+  }
+  .atlas.zoomed .pin :is(.tooltip,.caption),.atlas.zoomed .pin:not(.measuring) { display:none !important }
+  .atlas .figure img { border-radius:0 !important }
+  .atlas:not(.zoomed) .scene { border-radius:18px !important; background:var(--surface) !important }
+  .atlas:not(.zoomed) .pin::before,.body-legend b {
+    color:#062e6f !important;
+    background:#d3e3fd !important;
+    border:1px solid #a8c7fa !important;
+  }
+  .atlas:not(.zoomed) .pin.logged::before { background:#0b57d0 !important; color:white !important }
+  .measurement-editor .instructions { background:transparent !important; padding:8px 0 !important }
+  .measurement-editor .comparison { background:var(--surface) !important; padding:12px !important }
+  .measurement-editor .comparison>* { min-width:0; overflow-wrap:anywhere }
+  /* Use one illustration per routine, from the library through to the preview. */
+  .session-mark,.single-session-intro { --kit:url('../../public/images/gymbag.webp') }
+  [data-art=bench] { --kit:url('../../public/images/bench.webp') }
+  [data-art=pulldown] { --kit:url('../../public/images/pulldown.webp') }
+  [data-art=squat] { --kit:url('../../public/images/squat.webp') }
+  .library-row .session-mark {
+    width:54px !important;
+    height:54px !important;
+    border-radius:0 !important;
+    background:var(--kit) center/contain no-repeat !important;
+  }
+  .session-mark svg,.meal-toggle .meal-symbol svg { display:none !important }
+  .single-session-intro::before { background-image:var(--kit) !important }
+  .single-session-intro { display:flow-root }
+  .library-section-heading:has(+.library-group .preset-row)::after { display:none !important }
+  .nutrition-header .library {
+    padding:0 0 20px !important;
+    width:82px !important;
+    height:78px !important;
+    background-position:center !important;
+  }
+  .nutrition-header .library::after {
+    right:0 !important;
+    width:100% !important;
+    text-align:center;
+    padding:0 !important;
+    font-size:13px !important;
+    font-weight:500 !important;
+    line-height:20px !important;
+    background:none !important;
+  }
+  .meals .meal:nth-child(1) { --dish:url('../../public/images/oats.webp') }
+  .meals .meal:nth-child(2) { --dish:url('../../public/images/chicken.webp') }
+  .meals .meal:nth-child(3) { --dish:url('../../public/images/salmon.webp') }
+  .meals .meal:nth-child(4) { --dish:url('../../public/images/banana.webp') }
+  .meals .meal-toggle .meal-symbol {
+    background:var(--dish) center/contain no-repeat !important;
+    width:clamp(42px,12vw,56px) !important;
+    height:clamp(42px,12vw,56px) !important;
+    border-radius:0 !important;
+  }
+  /* Keep the camera and its detection rectangle in the same coordinate system. */
+  dialog.nutrition-editor.scanner-open {
+    background:#000 !important;
+    padding:0 !important;
+    inset:0 !important;
+    margin:0 !important;
+    width:100% !important;
+    height:100dvh !important;
+    max-height:100dvh !important;
+    border-radius:0 !important;
+  }
+  .scanner-open .dialog-head {
+    top:calc(12px + var(--safe-top)) !important;
+    grid-template-columns:48px minmax(0,1fr) 48px !important;
+    display:grid !important;
+    background:transparent !important;
+    z-index:4 !important;
+  }
+  .scanner-open .dialog-head h2 { color:#fff !important; font-size:21px !important }
+  .scanner-open .scan-control,.barcode-manual {
+    min-height:48px !important;
+    border:none !important;
+    border-radius:30px !important;
+    background:#22252b !important;
+    color:white !important;
+  }
+  .scanner-open .scan-control { width:48px !important }
+  .scanner-open .flash[aria-pressed=true],.scanner-open .barcode-manual {
+    color:#062e6f !important;
+    background:#d3e3fd !important;
+  }
+  .scanner-open .scanner-preview { border-radius:0 !important; background:#000 !important }
+  .scanner-open .scanner-frame { box-shadow:0 0 0 150vmax #0009 !important }
+  .scanner-frame svg { stroke:#a8c7fa !important; stroke-width:8 !important; filter:none !important }
+  .scanner-frame::after { background:#a8c7fa !important; box-shadow:none !important }
+  .scanner-frame p { color:white !important; font-size:16px !important; top:calc(100% + 24px) !important }
+  .barcode-manual {
+    position:absolute;
+    inset:auto 24px calc(24px + var(--safe-end));
+    min-height:52px !important;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+    font-size:16px;
+    font-weight:500;
+  }
+}
+@media (max-width:900px) and (prefers-reduced-motion:no-preference) {
+  .scanner-frame::after { animation:scanLine 2.2s ease-in-out infinite alternate }
+  @keyframes scanLine { from{ top:14% } to{ top:86% } }
+}
+}

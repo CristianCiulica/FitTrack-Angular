@@ -108,6 +108,18 @@ describe('New account onboarding', () => {
     component.heightCm.set(170); component.next(); expect(component.step()).toBe('goal');
   });
 
+  it('finishes mobile setup on Home with the tour only after a successful save', () => {
+    component.appearance.mobile.set(true);
+    expect(component.availableThemes().map(option => option.value)).toEqual(['light', 'dark']);
+    reachPlan();
+    component.finish();
+    expect(navigate).not.toHaveBeenCalled();
+    response.next({}); response.complete(); TestBed.tick();
+    expect(navigate).toHaveBeenCalledWith(['/dashboard'], {
+      replaceUrl: true, state: { fitTrackWelcome: true },
+    });
+  });
+
   it('saves the theme and Later opens Home only after saving succeeds', () => {
     reachPlan();
     component.appearance.setPreference('dark');

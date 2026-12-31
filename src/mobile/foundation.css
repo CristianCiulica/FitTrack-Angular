@@ -2,30 +2,30 @@
 @media (max-width: 900px) {
 /* A mobile cascade layer isolates overrides of legacy component and vendor styles. */
 :root {
-  --bg: #F7FAF6 !important;
-  --ink: #15201C !important;
-  --ink-secondary: #4A5D57 !important;
-  --ink-tertiary: #4A5D57 !important;
-  --ink-quaternary: #52655e !important;
-  --accent: #006B58 !important;
+  --bg: #ffffff !important;
+  --ink: #191c20 !important;
+  --ink-secondary: #44474e !important;
+  --ink-tertiary: #44474e !important;
+  --ink-quaternary: #51555e !important;
+  --accent: #0b57d0 !important;
   --on-primary: #fff !important;
-  --deep: #002F27 !important;
-  --surface: #E7EFEA !important;
+  --deep: #062e6f !important;
+  --surface: #f0f4f9 !important;
   --surface-strong: #fff !important;
-  --surface-input: #F7FAF6 !important;
-  --mint: #ABF1D6 !important;
-  --foam: #D4F5E7 !important;
+  --surface-input: #ffffff !important;
+  --mint: #d3e3fd !important;
+  --foam: #e8f0fe !important;
   --lav: #E7DFFF !important;
   --violet: #5C4691 !important;
   --peach: #FFE1C5 !important;
   --rust: #924B17 !important;
   --lime: #E4F4AC !important;
   --olive: #405412 !important;
-  --dock: #E8F0EB !important;
+  --dock: #f0f4f9 !important;
   --red: #a63229 !important;
   --error-container: #ffe7e3 !important;
-  --outline: #74847e !important;
-  --hairline: #ccd9d2 !important;
+  --outline: #74777f !important;
+  --hairline: #d9dce3 !important;
   --font-stack: "Fit Roboto",Roboto,Arial,sans-serif !important;
   --accent-strong: var(--accent) !important;
   --accent-deep: var(--accent) !important;
@@ -45,20 +45,20 @@
 }
 
 :root[data-theme=dark] {
-  --bg: #101915 !important;
-  --surface: #1d2c26 !important;
-  --surface-strong: #263b32 !important;
-  --surface-input: #15211b !important;
-  --ink: #edf8f2 !important;
-  --ink-secondary: #bfd1c8 !important;
-  --ink-tertiary: #b3c9bf !important;
-  --ink-quaternary: #b3c9bf !important;
-  --accent: #86e6c6 !important;
-  --on-primary: #002f27 !important;
-  --deep: #d7ffec !important;
-  --mint: #235745 !important;
-  --foam: #153d34 !important;
-  --dock: #172720 !important;
+  --bg: #000000 !important;
+  --surface: #15171b !important;
+  --surface-strong: #22252b !important;
+  --surface-input: #101114 !important;
+  --ink: #f2f3f5 !important;
+  --ink-secondary: #c4c6cf !important;
+  --ink-tertiary: #b4b7c1 !important;
+  --ink-quaternary: #b4b7c1 !important;
+  --accent: #a8c7fa !important;
+  --on-primary: #062e6f !important;
+  --deep: #d3e3fd !important;
+  --mint: #0842a0 !important;
+  --foam: #102849 !important;
+  --dock: #101114 !important;
   --lav: #372e4d !important;
   --violet: #d9c7ff !important;
   --peach: #492e1c !important;
@@ -67,13 +67,10 @@
   --olive: #e4f4ac !important;
   --red: #ffb4aa !important;
   --error-container: #4d231e !important;
-  --hairline: #3a5046 !important;
-  --outline: #91a69c !important;
+  --hairline: #303238 !important;
+  --outline: #8e9199 !important;
 }
 
-:root[data-navigation=neutral] {
-  --dock: var(--bg) !important;
-}
 
 :root, body, ft-navigation, .ft-gradient-theme, ft-navigation > :not(aside), .app-layout, .app-content, .onboarding, .main-layout {
   --ft-primary-blue: var(--accent) !important;
@@ -130,7 +127,7 @@ body :where(.route-shell,.cdk-overlay-container) :where(button, input, select, t
 
 :where(button,a,select,label) {
   touch-action: manipulation !important;
-  -webkit-tap-highlight-color: rgba(0,107,88,.13) !important;
+  -webkit-tap-highlight-color: transparent !important;
 }
 
 :where(button,a) {

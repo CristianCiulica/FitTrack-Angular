@@ -142,12 +142,12 @@ ft-action.auth-primary .lg-button, .live-primary .lg-button,.summary-actions .su
   isolation: isolate !important;
 }
 
-:is(.start-cta,.login-email-btn,.next-btn,.meal-next,.library-primary,.main-actions .primary,.save-profile,.m-dock a,.login-content .lg-button,.register-content .lg-button,.live-primary .lg-button) {
+:is(.start-cta,.login-email-btn,.next-btn,.meal-next,.library-primary,.main-actions .primary,.save-profile,.login-content .lg-button,.register-content .lg-button,.live-primary .lg-button) {
   position: relative !important;
   overflow: hidden !important;
 }
 
-:is(.start-cta,.login-email-btn,.next-btn,.meal-next,.library-primary,.main-actions .primary,.save-profile,.m-dock a,.login-content .lg-button,.register-content .lg-button,.live-primary .lg-button)::after {
+:is(.start-cta,.login-email-btn,.next-btn,.meal-next,.library-primary,.main-actions .primary,.save-profile,.login-content .lg-button,.register-content .lg-button,.live-primary .lg-button)::after {
   content: "" !important;
   position: absolute !important;
   inset: 0 !important;
@@ -158,7 +158,7 @@ ft-action.auth-primary .lg-button, .live-primary .lg-button,.summary-actions .su
   transition: opacity .28s ease,transform .28s ease !important;
 }
 
-:is(.start-cta,.login-email-btn,.next-btn,.meal-next,.library-primary,.main-actions .primary,.save-profile,.m-dock a,.login-content .lg-button,.register-content .lg-button,.live-primary .lg-button):active::after {
+:is(.start-cta,.login-email-btn,.next-btn,.meal-next,.library-primary,.main-actions .primary,.save-profile,.login-content .lg-button,.register-content .lg-button,.live-primary .lg-button):active::after {
   opacity: .13 !important;
   transform: scale(1.6) !important;
   transition: transform .26s ease-out,opacity .06s ease-in !important;
@@ -174,16 +174,16 @@ ft-action.auth-primary .lg-button, .live-primary .lg-button,.summary-actions .su
   @keyframes ft-track-in { from { scale:1 0 } }
   @keyframes ft-gauge-in { from { stroke-dasharray:0 100 } }
   .m-dock .current span { animation:ft-pill-in .24s cubic-bezier(.2,0,0,1) }
-  .m-gauge circle:last-child { animation:ft-gauge-in .33s ease-out }
+  .activity-rings .ring-progress { animation:ft-gauge-in .33s ease-out }
   .m-week-chart i { transform-origin:bottom; animation:ft-track-in .32s ease-out }
-  .m-email .login-email-form,.m-gauge+span,.active-program,.library-group,.session-summary,.nutrition-shell .insights,
+  .m-email .login-email-form,.active-program,.library-group,.session-summary,.nutrition-shell .insights,
   .activity-calendar .day-detail,.setting-row,.meal-summary,.weight-change,dialog.portion-sheet[open],.workout-live .live-exercise-head {
     animation:ft-panel-in .26s cubic-bezier(.2,0,0,1) backwards;
   }
 }
 @media (max-width:900px) and (prefers-reduced-motion:reduce) {
   @layer compact {
-    .route-shell :is(button,a,svg,circle,progress),.m-week-chart i,.m-gauge circle,.m-dock span,button::after,a::after { transition:none !important; animation:none !important }
+    .route-shell :is(button,a,svg,circle,progress),.m-week-chart i,.activity-rings circle,.m-dock span,button::after,a::after { transition:none !important; animation:none !important }
     .route-shell :is(a,button):active { scale:1 !important }
   }
 }

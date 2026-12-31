@@ -3,7 +3,7 @@
 :root[data-theme=dark] .login-shell:not(.m-email)::before,
 :root[data-theme=dark] .onboarding[data-stage=name] h1::after {
   background-image: url('../../public/images/training-kit-night.svg') !important;
-  background-color: #163c32 !important;
+  background-color: #132847 !important;
 }
 
 :is(.settings-wrap,.onboarding) :is(.appearance-option,.theme-option) {
@@ -22,11 +22,11 @@
 }
 
 :is(.settings-wrap,.onboarding) :is(.preview-card,.preview-lines) i:first-child {
-  background: #006b58 !important;
+  background: #0b57d0 !important;
 }
 
 .onboarding .preview-ring {
-  border-color: #006b58 #abf1d6 #006b58 #006b58 !important;
+  border-color: #0b57d0 #d3e3fd #0b57d0 #0b57d0 !important;
 }
 
 .onboarding ft-action.next-btn {
@@ -185,7 +185,7 @@
   margin: 20px auto 4px !important;
   height: clamp(76px,16svh,160px) !important;
   border-radius: 24px !important;
-  background: var(--foam) url('../../public/images/plates.svg') center/contain no-repeat !important;
+  background: var(--foam) url('../../public/images/gymbag.webp') center/contain no-repeat !important;
 }
 
 .login-center .m-back,.register-center .m-back {
@@ -271,7 +271,7 @@
   display: block !important;
   margin: 20px auto !important;
   height: clamp(95px,22dvh,210px) !important;
-  background: var(--foam) url('../../public/images/plates.svg') center/contain no-repeat !important;
+  background: var(--foam) url('../../public/images/gymbag.webp') center/contain no-repeat !important;
   border-radius: 28px !important;
 }
 
@@ -323,17 +323,17 @@
 }
 
 :where(.onboarding,.settings-wrap) :is(.preview-activity,.preview-card) {
-  background: #d4f5e7 !important;
+  background: #e8f0fe !important;
 }
 
 :where(.onboarding,.settings-wrap) .preview-dock {
-  background: #e8f0eb !important;
+  background: #f0f4f9 !important;
   border: 0 !important;
   box-shadow: none !important;
 }
 
 :where(.onboarding,.settings-wrap) .preview-dock i {
-  background: #006b58 !important;
+  background: #0b57d0 !important;
 }
 
 :where(.onboarding,.settings-wrap) :is(.bmi-hero,.recommended-plan,.starting-projection,.pace-field) {

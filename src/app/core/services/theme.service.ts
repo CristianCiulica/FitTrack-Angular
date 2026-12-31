@@ -20,19 +20,6 @@ export class ThemeService {
   private readonly media = this.window?.matchMedia?.('(prefers-color-scheme: dark)');
   private readonly compact = this.window?.matchMedia?.('(max-width: 900px)');
   readonly mobile = signal(this.compact?.matches ?? false);
-  readonly neutralNav = signal(this.readNeutral());
-
-  setNeutral(value: boolean): void {
-    this.neutralNav.set(value);
-    try { this.window?.localStorage.setItem('fittrack_nav_neutral', String(value)); } catch { /* session only */ }
-    this.apply();
-  }
-
-  private readNeutral(): boolean {
-    try { return this.window?.localStorage.getItem('fittrack_nav_neutral') === 'true'; }
-    catch { return false; }
-  }
-
   private readonly selected = signal<ThemePreference>(this.readPreference());
   readonly isAndroid = lightweightGlass(this.window?.navigator.userAgent ?? '', Capacitor.getPlatform());
   private readonly effects = signal<EffectStyle>(this.readEffects());
@@ -57,10 +44,6 @@ export class ThemeService {
       if (this.selected() === 'system') this.apply();
     };
     const storageChanged = (event: StorageEvent) => {
-      if (event.key === 'fittrack_nav_neutral' || event.key === null) {
-        this.neutralNav.set(this.readNeutral());
-        this.apply();
-      }
       if (event.key !== THEME_STORAGE_KEY && event.key !== EFFECTS_STORAGE_KEY && event.key !== null) return;
       if (event.key !== THEME_STORAGE_KEY) this.effects.set(this.readEffects());
       if (event.key !== EFFECTS_STORAGE_KEY) this.selected.set(this.readPreference());
@@ -155,8 +138,7 @@ export class ThemeService {
     this.document.documentElement.dataset['effects'] = this.effects();
     this.document.documentElement.dataset['renderer'] = this.isAndroid || this.reduceTransparency() ? 'solid' : 'default';
     this.document.documentElement.style.colorScheme = theme;
-    const canvas = this.mobile() ? (theme === 'dark' ? '#101915' : '#f7faf6') : (theme === 'dark' ? '#000000' : '#ffffff');
-    this.document.documentElement.dataset['navigation'] = this.neutralNav() ? 'neutral' : 'mint';
+    const canvas = theme === 'dark' ? '#000000' : '#ffffff';
     this.document.documentElement.style.backgroundColor = canvas;
     this.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
   }

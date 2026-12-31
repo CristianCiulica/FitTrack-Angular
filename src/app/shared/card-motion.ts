@@ -10,7 +10,7 @@ export function captureCard(e: MouseEvent) {
   const link = (e.target as Element)?.closest?.('a');
   const card = link?.closest('.dash-card,.start-cta,.dashboard-account,.measurement-link,section');
   if (
-    link?.matches('[data-window="back"], [aria-label^="Back"]') ||
+    link?.matches('.dashboard-account, [data-window="back"], [aria-label^="Back"]') ||
     !link ||
     !card ||
     link.closest('aside') ||

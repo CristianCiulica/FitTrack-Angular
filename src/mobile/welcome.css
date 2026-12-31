@@ -1,0 +1,172 @@
+@layer welcome {
+  @keyframes ft-setup-forward {
+    from { opacity:0; transform:translateX(18px) }
+  }
+  @keyframes ft-setup-back {
+    from { opacity:0; transform:translateX(-18px) }
+  }
+  @keyframes ft-gear-rise {
+    from { opacity:0; transform:translateY(12px) scale(.8) rotate(-8deg) }
+    72% { transform:scale(1.035) rotate(2deg) }
+  }
+  @keyframes ft-goal-pop {
+    from { opacity:0; transform:scale(.7) }
+  }
+  @keyframes ft-tour-show {
+    from { opacity:0; transform:translateY(32px) }
+  }
+  @keyframes ft-trace { from { stroke-dashoffset:1 } }
+  @media (max-width:900px) {
+    .onboarding {
+      --accent:inherit !important;
+      --accent-deep:inherit !important;
+      --surface-strong:inherit !important;
+      grid-template-columns:minmax(0,1fr) !important;
+    }
+    .onboarding::before,.onboarding .step h1::after,.onboarding .back-button.hidden,.onboarding .plan-top { display:none !important }
+    .onboarding :is(.onboarding-card,.onboarding-body,.step,.dual-field>div,.projection-grid>div,.profile-summary button) {
+      min-width:0 !important;
+      box-sizing:border-box !important;
+      overflow-wrap:anywhere !important;
+    }
+    .onboarding .head-row { margin-bottom:8px !important }
+    .onboarding .step-count { font-size:14px !important; color:var(--ink-secondary) !important }
+    .onboarding .brand span,.onboarding .ft-greeting { color:var(--accent) !important }
+    .onboarding .ft-greeting { font-size:16px !important; font-weight:500 !important; margin:0 0 6px !important }
+    .onboarding .progress-track { height:5px !important; background:var(--surface) !important }
+    .onboarding .onboarding-body {
+      padding:clamp(16px,3.2dvh,28px) 2px !important;
+      flex-direction:column !important;
+      align-items:stretch !important;
+      scroll-padding-block:20px !important;
+    }
+    .onboarding .step { flex:none !important; margin-block:auto !important }
+    .onboarding .step h1 {
+      font-weight:500 !important;
+      font-size:clamp(26px,7vw,32px) !important;
+      line-height:1.16 !important;
+      letter-spacing:-.035em !important;
+      margin-bottom:14px !important;
+      outline:none !important;
+      text-wrap:balance;
+    }
+    .onboarding .lead { font-size:16px !important; line-height:1.45 !important; margin-bottom:20px !important }
+    .onboarding .field-label { font-size:14px !important }
+    .onboarding .theme-options { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:16px !important }
+    .onboarding .theme-option { padding:10px !important; background:var(--surface) !important }
+    .onboarding .theme-option.selected { background:var(--foam) !important; outline:2px solid var(--accent) !important }
+    .onboarding .theme-preview[data-appearance=light] { background:#fff !important; --preview-card:#edf2fc }
+    .onboarding .theme-preview[data-appearance=dark] { background:#000 !important; --preview-card:#20252d }
+    .onboarding .theme-preview :is(.preview-activity,.preview-dock) { background:var(--preview-card) !important }
+    .onboarding .theme-preview .preview-dock i,.onboarding .preview-lines i:first-child { background:#4485ed !important }
+    .onboarding .preview-ring { border-color:#4485ed #b8d5ff #4485ed #4485ed !important }
+    .onboarding .theme-label { flex-direction:row !important; justify-content:space-between !important; font-size:15px !important }
+    .onboarding .selected .selection-dot { background:var(--accent) !important; border-color:var(--accent) !important }
+    .onboarding .selected .selection-dot::after { border-color:var(--on-primary) !important }
+    .onboarding .big-number-field { background:transparent !important }
+    .onboarding .goal-options { gap:0 !important }
+    .onboarding .pace-field { padding:16px !important; margin-top:12px !important }
+    .onboarding .pace-head { font-size:14px !important; flex-wrap:wrap !important }
+    .onboarding .workout-count-picker { gap:4px !important }
+    .onboarding .workout-count-picker button {
+      border-radius:24px !important;
+      min-height:50px !important;
+      padding:0 !important;
+      font-size:18px !important;
+      color:var(--ink) !important;
+      background:var(--surface) !important;
+    }
+    .onboarding .workout-count-picker button.selected {
+      outline:none !important;
+      background:var(--accent) !important;
+      color:var(--on-primary) !important;
+    }
+    .onboarding .workout-count-caption { text-align:center !important; font-size:16px !important }
+    .onboarding .bmi-hero { flex-wrap:wrap !important; padding:16px !important; margin-top:12px !important }
+    .onboarding .profile-summary { gap:0 12px !important; margin:12px 0 !important }
+    .onboarding .profile-summary button { padding:10px 20px 10px 2px !important; font-size:15px !important }
+    .onboarding .starting-projection {
+      padding:18px !important;
+      margin:0 !important;
+      background:var(--foam) !important;
+      border-radius:24px !important;
+    }
+    .onboarding .projection-headline { margin:0 0 16px !important; font-size:16px !important; line-height:1.4 !important }
+    .onboarding .projection-grid {
+      display:grid !important;
+      grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr)) !important;
+      gap:14px !important;
+    }
+    .onboarding .projection-grid>div {
+      padding:0 !important;
+      border:none !important;
+      border-radius:0 !important;
+      background:transparent !important;
+    }
+    .onboarding .projection-grid span,.onboarding .projection-grid small { font-size:13px !important }
+    .onboarding .projection-grid strong { font-size:25px !important; font-weight:500 !important; line-height:1.2 !important }
+    .onboarding .recommended-plan { padding:18px !important }
+    .onboarding .ft-plan-kit { display:block !important; height:clamp(72px,15dvh,155px) !important; max-width:100% !important; margin:0 auto 12px !important; object-fit:contain !important }
+    .onboarding .plan-sessions { gap:0 !important }
+    .onboarding .plan-sessions>div { padding:12px 0 !important; min-width:0 !important; grid-template-columns:28px minmax(0,1fr) !important }
+    .onboarding .plan-sessions small,.onboarding .plan-note { font-size:14px !important; line-height:1.45 !important }
+    .onboarding .plan-note { display:block !important; margin-top:0 !important }
+    ft-fitness-art { display:block !important; height:clamp(90px,18dvh,182px) !important; margin:0 auto 16px !important }
+    ft-fitness-art svg { width:100% !important; height:100% !important; display:block !important }
+    .onboarding[data-stage=name] ft-fitness-art { height:clamp(145px,29dvh,260px) !important }
+    .onboarding:is([data-stage=body],[data-stage=goal],[data-stage=plan]) ft-fitness-art { height:clamp(78px,13dvh,138px) !important }
+    .ft-tour[open] {
+      position:fixed !important;
+      inset:auto 0 0 !important;
+      box-sizing:border-box !important;
+      width:min(100%,520px) !important;
+      max-width:none !important;
+      max-height:94dvh !important;
+      margin:0 auto !important;
+      overflow:auto !important;
+      overscroll-behavior:contain;
+      border-radius:32px 32px 0 0 !important;
+      padding:14px var(--gutter) calc(18px + var(--safe-end)) !important;
+      background:var(--bg) !important;
+      color:var(--ink) !important;
+    }
+    .ft-tour::backdrop { background:rgb(8 19 43 / 48%) !important }
+    .ft-tour :is(header,footer) { display:flex !important; align-items:center !important; justify-content:space-between !important; gap:10px !important }
+    .ft-tour header { font-size:14px !important; color:var(--ink-secondary) !important }
+    .ft-tour button {
+      background:none !important;
+      border:0 !important;
+      min-height:48px !important;
+      font:500 15px var(--font-stack) !important;
+      padding:0 10px !important;
+      color:var(--accent) !important;
+      border-radius:100px !important;
+    }
+    .ft-tour h2 { font-size:clamp(24px,6.8vw,30px) !important; line-height:1.18 !important; font-weight:500 !important; letter-spacing:-.035em !important; color:var(--ink) !important; margin:0 0 10px !important }
+    .ft-tour p { line-height:1.5 !important; font-size:16px !important; color:var(--ink-secondary) !important; margin:0 !important }
+    .ft-tour nav { display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)) !important; margin:18px -4px 20px !important }
+    .ft-tour nav button { display:grid !important; justify-items:center !important; gap:6px !important; padding:8px 0 !important; color:var(--ink-secondary) !important; font-size:clamp(11px,3vw,13px) !important }
+    .ft-tour nav button[aria-current] { color:var(--deep) !important; background:var(--foam) !important; border-radius:18px !important }
+    .ft-tour .ft-next { flex:1 !important; height:54px !important; background:var(--accent) !important; color:var(--on-primary) !important }
+    .ft-tour .ft-plan-link { display:block !important; margin:6px auto 0 !important }
+    @media (max-height:680px) {
+      .onboarding:is([data-stage=body],[data-stage=goal],[data-stage=appearance]) ft-fitness-art,.onboarding .ft-plan-kit { display:none !important }
+      .ft-tour ft-fitness-art { height:86px !important }
+      .ft-tour nav { margin-block:10px !important }
+    }
+    @media (max-height:470px) {
+      .onboarding ft-fitness-art { display:none !important }
+    }
+    @media (prefers-reduced-motion:no-preference) {
+      .onboarding .step-enter,.ft-tour-enter { animation:ft-setup-forward .29s ease-out both !important }
+      .onboarding .reverse .step-enter { animation-name:ft-setup-back !important }
+      .ft-tour[open] { animation:ft-tour-show .29s ease-out both !important }
+      .ft-gear,.ft-sparks,.onboarding .ft-plan-kit { transform-origin:center; transform-box:fill-box; animation:ft-gear-rise .34s cubic-bezier(.19,.85,.39,1) both !important }
+      .ft-sparks { animation-delay:.1s !important }
+      .ft-route-line { stroke-dasharray:1; animation:ft-trace .35s ease-out both !important }
+      .ft-tour nav button[aria-current] svg,.onboarding .workout-count-picker button.selected,.onboarding .selection-dot::after {
+        animation:ft-goal-pop .25s ease-out both !important;
+      }
+    }
+  }
+}

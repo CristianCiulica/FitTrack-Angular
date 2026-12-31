@@ -11,12 +11,12 @@
               <small>Make FitTrack feel at home on your device.</small>
             </div>
             <div class="appearance-options" role="group" aria-label="Appearance">
-              @for (option of appearanceOptions; track option) {
+              @for (option of (appearance.mobile() ? mobileThemes : appearanceOptions); track option) {
                 <button
                   type="button"
                   class="appearance-option"
-                  [class.selected]="appearance.preference() === option"
-                  [attr.aria-pressed]="appearance.preference() === option"
+                  [class.selected]="(appearance.mobile() ? appearance.theme() : appearance.preference()) === option"
+                  [attr.aria-pressed]="(appearance.mobile() ? appearance.theme() : appearance.preference()) === option"
                   (click)="appearance.setPreference(option, $event.currentTarget)"
                 >
                   <span
@@ -37,21 +37,15 @@
             </div>
             <p class="appearance-note">
               {{
-                appearance.preference() === 'system'
+                !appearance.mobile() && appearance.preference() === 'system'
                   ? 'Auto follows your device’s appearance.'
                   : 'Saved on this device.'
               }}
             </p>
           </section>
 
-          <section class="appearance-section effects-section" aria-labelledby="effects-title">
-            @if (appearance.mobile()) {
-              <strong id="effects-title">Navigation style</strong>
-              <div class="m-segments" role="group" aria-labelledby="effects-title">
-                <button type="button" [attr.aria-pressed]="!appearance.neutralNav()" (click)="appearance.setNeutral(false)">Mint</button>
-                <button type="button" [attr.aria-pressed]="appearance.neutralNav()" (click)="appearance.setNeutral(true)">Neutral</button>
-              </div>
-            } @else {
+          @if (!appearance.mobile()) {
+            <section class="appearance-section effects-section" aria-labelledby="effects-title">
               <div class="setting-copy">
               <strong id="effects-title">Navigation style</strong>
               <small>{{ appearance.isAndroid ? 'Default uses a solid background without blur.' : 'Glass is translucent. Opaque uses a solid background without blur.' }}</small>
@@ -72,8 +66,8 @@
               }
             </div>
           
-            }
-          </section>
+            </section>
+          }
 
           <div class="setting-row">
             <div class="setting-copy">

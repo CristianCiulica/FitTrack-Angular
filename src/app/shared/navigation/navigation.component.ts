@@ -24,7 +24,7 @@ import { FitTabBar } from '../glisse/controls';
         } @else if (isRoot()) {
           <nav class="m-dock" aria-label="Main navigation">
             @for (tab of tabs; track tab.path) {
-              <a [routerLink]="tab.path" routerLinkActive="current" ariaCurrentWhenActive="page">
+              <a [attr.data-tab]="tab.icon" [routerLink]="tab.path" (click)="animateTab($event)" routerLinkActive="current" ariaCurrentWhenActive="page">
                 <span><svg class="m-symbol" viewBox="0 0 24 24" aria-hidden="true"><use [attr.href]="'images/rounded.svg#' + tab.icon"/></svg></span>
                 {{tab.name}}
               </a>
@@ -88,6 +88,21 @@ export class NavigationComponent {
       }
     });
   }
+  animateTab(event: MouseEvent): void {
+    const link = event.currentTarget as HTMLElement;
+    const icon = link.querySelector('svg');
+    if (!icon?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const gestures: Record<string, string[]> = {
+      home: ['scale(1)', 'translateY(-4px) scale(1.08)', 'scale(1)'],
+      history: ['rotate(0)', 'rotate(-65deg)', 'rotate(0)'],
+      workout: ['translateY(0)', 'translateY(-5px) rotate(12deg)', 'translateY(0)'],
+      run: ['translateX(0)', 'translateX(-3px)', 'translateX(4px) rotate(9deg)', 'translateX(0)'],
+      apple: ['rotate(0)', 'rotate(-15deg)', 'rotate(12deg)', 'rotate(0)']
+    };
+    const transform = gestures[link.dataset['tab'] ?? ''];
+    if (transform) icon.animate({ transform }, { duration: 310, easing: 'ease-out' });
+  }
+
   private closeMenu(): void {
     const details = this.account()?.nativeElement;
     if (details) details.open = false;

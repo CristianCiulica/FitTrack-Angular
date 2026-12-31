@@ -372,12 +372,12 @@ ft-macro-summary dd {
 
 .nutrition-editor .scanner-preview {
   border-radius: 24px !important;
-  background: #102e27 !important;
+  background: #101114 !important;
   overflow: hidden !important;
 }
 
 .scanner-frame {
-  border-color: #abf1d6 !important;
+  border-color: #d3e3fd !important;
 }
 
 app-plate-review .photo {

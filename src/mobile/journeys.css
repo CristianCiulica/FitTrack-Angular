@@ -1,0 +1,277 @@
+@layer journeys {
+@media (max-width:900px) {
+  /* Let the map consume the actual remaining space after the live controls. */
+  .run-layout .app-content:has(.run-dashboard) {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    grid-template-rows:auto minmax(210px,1fr) auto !important;
+    padding:0 var(--gutter) calc(var(--dock-space) + 4px) !important;
+    gap:12px !important;
+    overflow-y:auto !important;
+    overscroll-behavior:contain !important;
+  }
+  .run-layout .run-dashboard { display:contents !important }
+  .run-dashboard .run-title {
+    grid-area:1/1 !important;
+    padding:calc(10px + var(--safe-top)) 0 0 !important;
+    min-height:calc(72px + var(--safe-top)) !important;
+  }
+  .run-title app-menu { margin-left:-10px !important }
+  .run-title::after {
+    height:58px !important;
+    width:clamp(72px,29vw,160px) !important;
+    background:url('../../public/images/run-skyline.svg') center bottom/contain no-repeat !important;
+  }
+  .run-layout .live-map:not(.active) {
+    grid-area:2/1 !important;
+    position:relative !important;
+    inset:auto !important;
+    min-height:0 !important;
+    isolation:isolate !important;
+    border-radius:26px !important;
+    background:var(--surface) !important;
+  }
+  .run-dashboard .run-launch {
+    grid-area:3/1 !important;
+    padding:0 !important;
+    margin:0 !important;
+    min-width:0 !important;
+  }
+  .run-dashboard .run-top {
+    grid-area:2/1 !important;
+    z-index:3 !important;
+    align-self:start !important;
+    padding:12px !important;
+    min-width:0 !important;
+    pointer-events:none !important;
+  }
+  .run-layout .run-top .weather-card {
+    width:fit-content !important;
+    max-width:min(100%,400px) !important;
+    padding:0 !important;
+    border-radius:20px !important;
+    background:var(--bg) !important;
+    pointer-events:auto !important;
+  }
+  .run-top .weather-card:has(.expanded) { width:min(100%,400px) !important }
+  .weather-summary {
+    display:grid !important;
+    grid-template-columns:32px minmax(0,1fr) auto !important;
+    column-gap:8px !important;
+    padding:9px 14px 9px 10px !important;
+  }
+  .weather-summary .forecast-art { width:32px !important; height:32px !important }
+  .weather-summary .weather-summary-main { display:grid !important; gap:0 !important; grid-template-columns:minmax(0,1fr) !important }
+  .weather-summary:not(.expanded) .weather-location,.weather-summary:not(.expanded) .weather-summary-score { display:none !important }
+  .weather-summary.expanded { grid-template-columns:32px minmax(0,1fr) auto auto !important }
+  .weather-summary-main strong { font-size:21px !important; font-weight:500 !important }
+  .weather-summary-main>span:last-child { font-size:12px !important }
+  .weather-summary-main>span { max-width:142px !important; overflow-wrap:anywhere !important }
+  .weather-loading,.weather-error { line-height:1.25 !important; font-size:12px !important; min-height:0 !important; padding:9px 12px !important }
+  .map-actions {
+    display:grid !important;
+    gap:8px !important;
+    position:absolute !important;
+    bottom:28px !important;
+    right:12px !important;
+    z-index:605 !important;
+  }
+  .map-actions button {
+    display:grid !important; place-items:center !important;
+    height:48px !important; width:48px !important;
+    border:none !important; border-radius:50% !important;
+    background:var(--bg) !important; color:var(--ink) !important;
+  }
+  .map-actions svg,.run-metrics svg {
+    display:block !important; width:22px !important; height:22px !important;
+    fill:none !important; stroke:currentColor !important; stroke-width:2 !important;
+    stroke-linejoin:round !important; stroke-linecap:round !important;
+  }
+  .run-layout .live-map:not(.active) .idle-credit { bottom:5px !important; left:12px !important }
+  .run-layout .live-map:not(.active) .map-fallback {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    inset:0 0 24px !important;
+    padding:0 !important;
+    scrollbar-width:none !important;
+    background:var(--surface) !important;
+  }
+  .run-layout .map-fallback .route-icon {
+    display:block !important;
+    flex:1 1 auto !important;
+    min-height:0 !important;
+    width:100% !important;
+    margin:0 0 10px !important;
+    background:var(--foam) url('../../public/images/run-offline.svg') center bottom/cover no-repeat !important;
+    border-radius:0 !important;
+  }
+  .map-fallback p { font-size:14px !important; margin:4px 8px 8px !important }
+  .map-fallback strong { font-size:21px !important; font-weight:500 !important }
+  .map-fallback ft-action { flex:none !important }
+  .map-fallback .lg-button { min-height:44px !important; border-radius:26px !important; background:var(--mint) !important; color:var(--deep) !important }
+  .run-layout .live-map:has(.map-fallback) .idle-credit { display:none !important }
+  .run-layout .app-content:has(.map-fallback) .run-top:has(.weather-summary) { padding:8px !important }
+  .run-layout .app-content:has(.map-fallback) .weather-card:not(:has(.expanded)) .weather-summary { padding:5px 10px !important }
+  .run-layout .app-content:has(.map-fallback) .run-top:has(.weather-error) { display:none !important }
+  .run-dashboard.map-expanded .run-metrics { display:none !important }
+  .run-layout .app-content:has(.map-expanded) {
+    grid-template-rows:auto minmax(210px,1fr) !important;
+  }
+  .run-dashboard.map-expanded .run-launch { display:none !important }
+  .run-dashboard .run-metrics { background:var(--lav) !important; margin-bottom:12px !important; padding:13px 0 !important }
+  .run-dashboard .run-metrics div { min-width:0 !important }
+  .run-metrics svg { color:var(--violet) !important; margin:0 auto 6px !important }
+  .run-metrics dd { font-variant-numeric:tabular-nums !important; overflow-wrap:anywhere !important }
+  .run-layout .recovery-card { background:var(--foam) !important; width:100% !important; max-width:640px !important }
+  .run-layout .run-hud {
+    width:min(100%,640px) !important;
+    bottom:0 !important;
+    --run-key:var(--accent) !important;
+    --run-key-ink:var(--on-primary) !important;
+  }
+  .run-layout .live-panel {
+    border-radius:28px 28px 0 0 !important;
+    padding:12px 18px calc(14px + var(--safe-end)) !important;
+    background:var(--bg) !important;
+  }
+  .run-layout .live-panel::before {
+    content:'' !important; display:block !important; margin:0 auto 10px !important;
+    border-radius:8px !important; width:36px !important; height:4px !important; background:var(--outline) !important;
+  }
+  .live-panel .live-time span { display:none !important }
+  .live-panel .live-time strong { color:var(--ink) !important }
+  .live-panel .live-pace { font-size:14px !important; color:var(--ink-secondary) !important; margin:6px 0 !important }
+  .run-layout .live-panel .live-stats { background:var(--lav) !important; gap:0 !important; align-items:start !important }
+  .live-stats>div { display:flex !important; flex-direction:column-reverse !important; flex:1 !important; gap:3px !important; min-width:0 !important }
+  .live-stats .sr-only { position:static !important; width:auto !important; height:auto !important; clip:auto !important; clip-path:none !important; font-size:12px !important; color:var(--ink-secondary) !important; white-space:normal !important; margin:0 !important }
+  .live-panel .live-stats dd { color:var(--ink) !important; font-size:clamp(15px,4vw,19px) !important; overflow-wrap:anywhere !important; margin:0 !important }
+  .run-hud .map-tools { margin-inline:12px !important; flex-wrap:wrap !important }
+  .run-hud .recording-actions { padding:0 !important; border:none !important }
+  .run-hud .pause-run { border-radius:40px !important }
+  .run-hud .run-stop { background:#bc2531 !important; --run-stop:white !important }
+  .run-layout .run-recap { padding:calc(var(--safe-top) + 18px) var(--gutter) var(--dock-space) !important; background:var(--bg) !important }
+  .run-recap app-route-map,.history-content app-history-route { border-radius:22px !important; overflow:hidden !important }
+  :is(.run-layout,.history-content) .leaflet-tile-pane { filter:saturate(.88) contrast(.94) !important }
+  [data-theme=dark] :is(.run-layout,.history-content) .leaflet-tile-pane { filter:invert(.95) hue-rotate(180deg) saturate(.72) brightness(1.4) !important }
+  @media(max-height:700px) {
+    .run-layout .app-content:has(.run-dashboard) { gap:8px !important }
+    .run-layout .run-title { min-height:calc(60px + var(--safe-top)) !important }
+    .map-fallback .route-icon { max-height:150px !important }
+    .run-layout .calibration-panel { top:16% !important }
+    .live-panel .live-stats .sr-only,.live-panel::before { display:none !important }
+    .live-panel .recording-actions button { height:52px !important }
+    .live-panel .run-stop { width:52px !important }
+  }
+
+  .history-content .history-filters {
+    padding:4px !important;
+    border-radius:28px !important;
+    gap:2px !important;
+    border:0 !important;
+    background:var(--surface) !important;
+  }
+  .history-content .history-filters button { min-height:44px !important; border:0 !important; border-radius:25px !important; font-size:15px !important }
+  .history-content .history-filters button[aria-pressed=true] { color:var(--on-primary) !important; background:var(--accent) !important }
+  .history-content .month { margin-top:22px !important }
+  .history-content .month-heading {
+    text-transform:none !important;
+    padding:0 2px 12px !important;
+    align-items:center !important;
+  }
+  .history-content .month-heading h2 { text-transform:none !important; font-size:20px !important; letter-spacing:-.4px !important }
+  .history-content .month-heading span { font-size:14px !important; color:var(--ink-secondary) !important }
+  .history-content .training-month {
+    padding:18px 14px 12px !important;
+    margin-bottom:8px !important;
+    border-radius:24px !important;
+    background:var(--foam) !important;
+    color:var(--deep) !important;
+    font-variant-numeric:tabular-nums !important;
+  }
+  .month-highlights { display:grid !important; grid-template-columns: .85fr 1.15fr 1.15fr !important; gap:4px !important }
+  .month-highlights>div { text-align:center !important; display:grid !important; align-content:start !important; gap:4px !important }
+  .month-highlights>div+div { border-left:1px solid color-mix(in srgb,var(--accent) 25%, transparent) !important }
+  .month-highlights strong { font-size:clamp(17px,5vw,25px) !important; font-weight:500 !important; line-height:1.2 !important; overflow-wrap:anywhere !important; letter-spacing:-.025em !important }
+  .month-highlights span { font-size:clamp(11px,3.2vw,14px) !important; line-height:1.3 !important }
+  .month-rhythm { display:flex !important; align-items:end !important; height:40px !important; margin-top:18px !important; gap:clamp(2px,1vw,6px) !important }
+  .month-rhythm i { flex:1 !important; border-radius:8px !important; background:color-mix(in srgb,var(--accent) 22%, transparent) !important; transform-origin:bottom !important }
+  .month-rhythm i.logged { background:var(--accent) !important }
+  .month-axis { display:flex !important; justify-content:space-between !important; font-size:12px !important; margin-top:6px !important; color:var(--ink-secondary) !important }
+  .history-content .month-list { padding-inline:0 !important; overflow:visible !important }
+  .history-content .entry-heading { gap:12px !important; min-height:80px !important; padding:14px 2px !important }
+  .history-content .entry-name strong { font-size:17px !important; font-weight:500 !important }
+  .history-content .entry-name small { font-size:13px !important }
+  .history-content .session-art,.history-content .thumbnail,.history-content .type-icon {
+    width:48px !important;
+    height:48px !important;
+    flex:none !important;
+    border-radius:16px !important;
+    background:var(--foam) !important;
+    object-fit:contain !important;
+    padding:4px !important;
+    color:var(--accent) !important;
+  }
+  .history-content .session-art { background:var(--lav) !important }
+  .history-content article:nth-child(even) .session-art { background:var(--peach) !important }
+  .history-content .distance { color:var(--accent) !important; font-size:18px !important; font-weight:500 !important }
+  .history-content .chevron { transition:transform .23s ease !important }
+  .history-content .metrics {
+    display:flex !important;
+    flex-wrap:wrap !important;
+    gap:8px !important;
+    margin:0 0 6px !important;
+    padding:0 !important;
+    background:transparent !important;
+  }
+  .history-content .metrics>div,.history-content .metrics>span {
+    flex:1 1 74px !important;
+    min-width:0 !important;
+    border-radius:18px !important;
+    padding:14px 6px !important;
+    text-align:center !important;
+    background:var(--foam) !important;
+    color:var(--deep) !important;
+  }
+  .history-content .metrics>:nth-child(2) { background:var(--lav) !important; color:var(--violet) !important }
+  .history-content .metrics>:nth-child(3) { background:var(--peach) !important; color:var(--rust) !important }
+  .history-content .metrics :is(dd,strong) { color:inherit !important; font-size:clamp(15px,4vw,18px) !important; font-weight:500 !important; line-height:1.25 !important; overflow-wrap:anywhere !important }
+  .history-content .metrics :is(dt,small) { color:inherit !important; font-size:12px !important; letter-spacing:0 !important; text-transform:none !important }
+  .history-content .run-details { background:none !important; padding:10px 0 0 !important }
+  .history-content .more { border-top:0 !important }
+  .history-content .more summary,.history-content .detail-toggle {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    min-height:48px !important;
+    font-size:15px !important;
+    color:var(--accent) !important;
+    font-weight:500 !important;
+    padding:0 6px !important;
+  }
+  .history-content .more summary::after,.history-content .detail-toggle::after {
+    content:'' !important;
+    width:9px !important;
+    height:9px !important;
+    border-right:2px solid currentColor !important;
+    border-bottom:2px solid currentColor !important;
+    transform:rotate(45deg) !important;
+  }
+  .history-content details[open] :is(summary,.detail-toggle)::after { transform:rotate(225deg) !important }
+  .history-content .history-movement { border-top:1px solid var(--hairline) !important; padding:14px 0 14px 44px !important; margin:0 !important; position:relative !important; line-height:1.6 !important; font-size:14px !important }
+  .history-movement strong { color:var(--ink) !important; font-size:16px !important; font-weight:500 !important }
+  .history-movement .movement-step { position:absolute !important; left:0 !important; top:14px !important; display:grid !important; place-content:center !important; height:32px !important; width:32px !important; border-radius:50% !important; background:var(--surface) !important; color:var(--accent) !important; font-weight:500 !important }
+  .history-content .action { min-height:48px !important; border:none !important; border-radius:28px !important; background:var(--foam) !important; padding-inline:16px !important; margin-bottom:12px !important }
+  .history-content .action.danger { background:transparent !important; color:var(--red) !important }
+  .history-content .sort { justify-content:space-between !important; flex-wrap:wrap !important }
+  .history-content .sort select { min-height:48px !important; max-width:100% !important }
+  .history-content .empty { background:none !important }
+  .history-content .empty::before { background:transparent url('../../public/images/gymbag.webp') center / contain no-repeat !important }
+  @media (prefers-reduced-motion:no-preference) {
+    .history-content .month-rhythm i.logged { animation:history-rise .3s ease-out both }
+    .history-content .metrics,.history-content .history-movement,.run-layout .live-panel { animation:journey-reveal .25s ease-out both }
+  }
+  @keyframes history-rise { from { transform:scaleY(.15) } }
+  @keyframes journey-reveal { from { opacity:0; transform:translateY(6px) } }
+}
+}

@@ -45,11 +45,11 @@ app-start-workout,app-workout-library,.workout-live,.program-dialog,.gym-plan-dr
 }
 
 :root {
-  --m-text: #15201c !important;
+  --m-text: #191c20 !important;
 }
 
 :root[data-theme=dark] {
-  --m-text: #edf8f2 !important;
+  --m-text: #f2f3f5 !important;
 }
 
 .library-search, .catalog-search,.find-search {
@@ -90,7 +90,7 @@ app-start-workout,app-workout-library,.workout-live,.program-dialog,.gym-plan-dr
 .active-program-copy::before,.program-detail-intro::before,.single-session-intro::before {
   content: "" !important;
   float: right !important;
-  background: url('../../public/images/plates.svg') center/contain no-repeat !important;
+  background: url('../../public/images/gymbag.webp') center/contain no-repeat !important;
   width: min(30%,124px) !important;
   aspect-ratio: 1 !important;
   margin: 0 0 8px 10px !important;
@@ -211,7 +211,7 @@ app-start-workout,app-workout-library,.workout-live,.program-dialog,.gym-plan-dr
   width: 100% !important;
   height: 100px !important;
   margin: auto auto 12px !important;
-  background: url('../../public/images/plates.svg') center/contain no-repeat !important;
+  background: url('../../public/images/gymbag.webp') center/contain no-repeat !important;
 }
 
 .program-dialog,.program-detail-screen,.program-detail-screen>header,.program-detail-screen>footer,.program-footer-inner,.plan-drawer,.training-screen,.planner-header,.planner-footer,.nutrition-screen,.chat-container,.chat-header-modern,.assistant-footer,.wm-form,.wm-footer {
@@ -363,7 +363,7 @@ app-start-workout,app-workout-library,.workout-live,.program-dialog,.gym-plan-dr
   color: inherit !important;
 }
 
-.live-weight,.treadmill-setup,.hold-timer,.review-counts,.rest-next,.session-summary {
+.live-weight,.treadmill-setup,.hold-timer,.review-counts,.session-summary {
   background: var(--foam) !important;
   color: var(--deep) !important;
   border: 0 !important;

@@ -1,3 +1,4 @@
+import { WelcomeTour } from './welcome-tour';
 import {effect} from '@angular/core';
 import {trainingProgress} from '../../core/utils/training-progress';
 import {AuthService} from '../../core/services/auth.service';
@@ -51,6 +52,7 @@ import {
     NzLayoutModule,
     NzIconModule,
     AppMenuComponent,
+    WelcomeTour,
     WeekCalendarComponent,
   ],
   templateUrl: './dashboard.component.html',
