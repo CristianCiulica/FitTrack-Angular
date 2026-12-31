@@ -242,7 +242,7 @@ app-start-workout,app-workout-library,.workout-live,.program-dialog,.gym-plan-dr
   padding: 14px !important;
 }
 
-:is(.program-detail-screen,.plan-week,.wm-form,.wizard-main,.assistant-body) :is(.day-check,.choice-symbol,.exercise-order,.wm-exercise-num,.plan-chip,.day-dot,.load-reference) {
+:is(.program-detail-screen,.plan-week,.wm-form,.wizard-main,.assistant-body) :is(.day-check,.choice-symbol,.plan-chip,.day-dot,.load-reference) {
   background: var(--lav) !important;
   color: var(--violet) !important;
   border: 0 !important;

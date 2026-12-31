@@ -62,15 +62,24 @@
   .activity-panel .activity-pair { display:none !important }
   .activity-panel .goal-lines {
     display:grid !important;
-    gap:14px;
-    margin-top:16px;
+    gap:10px;
+    margin-top:10px;
     font-variant-numeric:tabular-nums;
   }
-  .goal-line { --goal-tone:var(--accent); display:grid; gap:5px }
+  .goal-line { --goal-tone:var(--accent); display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 12px }
   .goal-line:nth-child(2) { --goal-tone:light-dark(#7452af,#ceb6ff) }
   .goal-line:nth-child(3) { --goal-tone:light-dark(#a45116,#ffb780) }
-  .goal-caption { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; justify-content:space-between; font-size:15px }
+  .goal-caption { grid-column:1 / -1; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; justify-content:space-between; font-size:15px }
   .goal-caption strong { font-weight:500; color:var(--ink) !important }
+  .goal-caption span { color:var(--ink-secondary); font-size:14px }
+  .goal-caption b { color:var(--ink); font-size:19px; font-weight:500 }
+  .activity-panel .goals-link,.recent-heading .recent-see-all,.nutrition-card .line a,.steps-row .record-steps {
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    min-height:48px !important;
+    min-width:48px !important;
+  }
   .goal-line small { font-size:13px; color:var(--goal-tone) !important }
   .goal-rail,.goal-rail > div { height:9px; border-radius:12px }
   .goal-rail { background:color-mix(in srgb,var(--goal-tone) 17%,transparent) }
@@ -83,19 +92,22 @@
     background-image:radial-gradient(circle,color-mix(in srgb,var(--guide-ink) 12%,transparent) 1px,transparent 1.2px) !important;
     background-size:16px 16px !important;
   }
+  /* The list sets the height. Only the enclosing page or editor scrolls. */
+  .atlas:not(.zoomed) { height:auto !important; min-height:0 !important }
+  .measurement-editor .workspace:not(.detail) { display:block !important; overflow-y:auto !important }
   .body-legend {
-    top:0 !important;
-    height:100% !important;
-    width:43% !important;
+    position:relative !important;
+    margin-left:auto;
+    width:45% !important;
     padding:4px 0 !important;
     border-left:1px solid color-mix(in srgb,var(--guide-ink) 15%,transparent);
   }
   .body-legend button {
     color:var(--guide-ink) !important;
     height:auto !important;
-    min-height:44px !important;
+    min-height:48px !important;
     line-height:1.25 !important;
-    font-size:clamp(12px,3.3vw,15px) !important;
+    font-size:clamp(13px,3.4vw,15px) !important;
     padding:5px 6px !important;
     white-space:normal !important;
   }
@@ -113,12 +125,17 @@
   .body-legend button:focus-visible { outline:2px solid var(--guide-ink); outline-offset:-3px }
   .session-summary .summary-exercises { min-height:88px !important; overflow-y:auto !important }
   .measurement-editor form,.measurement-editor header,.measurement-editor footer,
-  .atlas,.atlas .scene,.body-legend,.exercise-order { border-radius:0 !important }
-  .atlas,.atlas:not(.zoomed) .scene,.body-legend,.exercise-order {
+  .atlas,.atlas .scene,.body-legend { border-radius:0 !important }
+  .atlas,.atlas:not(.zoomed) .scene,.body-legend {
     background-color:var(--guide-bg) !important;
   }
-  .exercise-order {
-    display:inline-grid !important;
+  :is(.exercise-order,.movement-step,.wm-exercise-num) {
+    display:inline-flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+    font:500 13px/1 var(--font-stack) !important;
+    background:var(--guide-bg) !important;
+    border-radius:0 !important;
     place-items:center !important;
     width:32px !important;
     height:32px !important;
@@ -161,7 +178,7 @@
   .nutrition-shell > .overview.data-pending ~ :is(.main-actions,.meals,.meals-title) {
     display:none !important;
   }
-  :is(.dash-card,app-diary-summary,.weather-card,.month,.profile-overview,.profile-form,
+  :is(.activity-panel,app-diary-summary,.weather-card,.month,.profile-overview,.profile-form,
       .weight-journey,.nutrition-page,.setting-row,.activity-calendar,.collection,.nutrition-shell > .overview,.loading-region).data-pending,
   .measure-page.data-pending .overview,.weight-page.data-pending .weight-card:first-of-type {
     background:linear-gradient(110deg, var(--surface) 30%, var(--bg) 50%, var(--surface) 70%) var(--ft-shimmer-position) 0 / 300% 100% !important;
@@ -177,6 +194,7 @@
   }
   .loading-region.data-pending { min-height:72px; margin-block:12px }
   .profile-overview.data-pending .data-pending { animation:none !important }
+  .dashboard-content .recent-section.waiting-for-workouts { display:none !important }
   @keyframes region-loading { to { --ft-shimmer-position:0% } }
 }
 }

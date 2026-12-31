@@ -41,7 +41,7 @@
               <div class="goal-line">
                 <div class="goal-caption">
                   <strong>{{ weekly ? 'Workouts this week' : metric.name }}</strong>
-                  <span>{{ metric.value | number:'1.0-0' }} / {{ metric.goal | number }} {{ unit }}</span>
+                  <span><b>{{ metric.value | number:'1.0-0' }}</b> / {{ metric.goal | number }} {{ unit }}</span>
                 </div>
                 <div class="goal-rail" aria-hidden="true">
                   <div [style.width.%]="metric.progress"></div>
@@ -94,7 +94,7 @@
         </section>
       }
       <ft-water class="dash-card" data-skeleton="block" [day]="selectedDateKey()" />
-      <section class="recent-section dash-card" data-skeleton="block" [ftHandoff]="loadingWorkouts()" aria-labelledby="recent-workouts-title">
+      <section class="recent-section dash-card" data-skeleton="block" [ftHandoff]="loadingWorkouts()" [class.waiting-for-workouts]="loadingWorkouts()" aria-labelledby="recent-workouts-title">
         <div class="recent-heading">
           <div>
             <span class="recent-eyebrow">Training log</span>

@@ -49,7 +49,7 @@
           [formGroupName]="i"
         >
           <div class="wm-exercise-head">
-            <span class="wm-exercise-num">{{ i + 1 }}</span>
+            <span class="wm-exercise-num"><span class="m-only" aria-hidden="true">{{ i < 9 ? '0' : '' }}</span>{{ i + 1 }}</span>
             <input
               class="wm-input wm-exercise-name"
               [attr.aria-label]="'Exercise ' + (i + 1) + ' name'"

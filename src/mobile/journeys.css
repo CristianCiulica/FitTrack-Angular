@@ -65,9 +65,9 @@
   .weather-summary:not(.expanded) .weather-location,.weather-summary:not(.expanded) .weather-summary-score { display:none !important }
   .weather-summary.expanded { grid-template-columns:32px minmax(0,1fr) auto auto !important }
   .weather-summary-main strong { font-size:21px !important; font-weight:500 !important }
-  .weather-summary-main>span:last-child { font-size:12px !important }
+  .weather-summary-main>span:last-child { font-size:13px !important }
   .weather-summary-main>span { max-width:142px !important; overflow-wrap:anywhere !important }
-  .weather-loading,.weather-error { line-height:1.25 !important; font-size:12px !important; min-height:0 !important; padding:9px 12px !important }
+  .weather-loading,.weather-error { line-height:1.25 !important; font-size:13px !important; min-height:0 !important; padding:9px 12px !important }
   .map-actions {
     display:grid !important;
     gap:8px !important;
@@ -144,7 +144,7 @@
   .live-panel .live-pace { font-size:14px !important; color:var(--ink-secondary) !important; margin:6px 0 !important }
   .run-layout .live-panel .live-stats { background:var(--lav) !important; gap:0 !important; align-items:start !important }
   .live-stats>div { display:flex !important; flex-direction:column-reverse !important; flex:1 !important; gap:3px !important; min-width:0 !important }
-  .live-stats .sr-only { position:static !important; width:auto !important; height:auto !important; clip:auto !important; clip-path:none !important; font-size:12px !important; color:var(--ink-secondary) !important; white-space:normal !important; margin:0 !important }
+  .live-stats .sr-only { position:static !important; width:auto !important; height:auto !important; clip:auto !important; clip-path:none !important; font-size:13px !important; color:var(--ink-secondary) !important; white-space:normal !important; margin:0 !important }
   .live-panel .live-stats dd { color:var(--ink) !important; font-size:clamp(15px,4vw,19px) !important; overflow-wrap:anywhere !important; margin:0 !important }
   .run-hud .map-tools { margin-inline:12px !important; flex-wrap:wrap !important }
   .run-hud .recording-actions { padding:0 !important; border:none !important }
@@ -197,7 +197,7 @@
   .month-rhythm { display:flex !important; align-items:end !important; height:40px !important; margin-top:18px !important; gap:clamp(2px,1vw,6px) !important }
   .month-rhythm i { flex:1 !important; border-radius:8px !important; background:color-mix(in srgb,var(--accent) 22%, transparent) !important; transform-origin:bottom !important }
   .month-rhythm i.logged { background:var(--accent) !important }
-  .month-axis { display:flex !important; justify-content:space-between !important; font-size:12px !important; margin-top:6px !important; color:var(--ink-secondary) !important }
+  .month-axis { display:flex !important; justify-content:space-between !important; font-size:13px !important; margin-top:6px !important; color:var(--ink-secondary) !important }
   .history-content .month-list { padding-inline:0 !important; overflow:visible !important }
   .history-content .entry-heading { gap:12px !important; min-height:80px !important; padding:14px 2px !important }
   .history-content .entry-name strong { font-size:17px !important; font-weight:500 !important }
@@ -236,7 +236,7 @@
   .history-content .metrics>:nth-child(2) { background:var(--lav) !important; color:var(--violet) !important }
   .history-content .metrics>:nth-child(3) { background:var(--peach) !important; color:var(--rust) !important }
   .history-content .metrics :is(dd,strong) { color:inherit !important; font-size:clamp(15px,4vw,18px) !important; font-weight:500 !important; line-height:1.25 !important; overflow-wrap:anywhere !important }
-  .history-content .metrics :is(dt,small) { color:inherit !important; font-size:12px !important; letter-spacing:0 !important; text-transform:none !important }
+  .history-content .metrics :is(dt,small) { color:inherit !important; font-size:13px !important; letter-spacing:0 !important; text-transform:none !important }
   .history-content .run-details { background:none !important; padding:10px 0 0 !important }
   .history-content .more { border-top:0 !important }
   .history-content .more summary,.history-content .detail-toggle {
@@ -260,7 +260,7 @@
   .history-content details[open] :is(summary,.detail-toggle)::after { transform:rotate(225deg) !important }
   .history-content .history-movement { border-top:1px solid var(--hairline) !important; padding:14px 0 14px 44px !important; margin:0 !important; position:relative !important; line-height:1.6 !important; font-size:14px !important }
   .history-movement strong { color:var(--ink) !important; font-size:16px !important; font-weight:500 !important }
-  .history-movement .movement-step { position:absolute !important; left:0 !important; top:14px !important; display:grid !important; place-content:center !important; height:32px !important; width:32px !important; border-radius:50% !important; background:var(--surface) !important; color:var(--accent) !important; font-weight:500 !important }
+  .history-movement .movement-step { position:absolute !important; left:0 !important; top:14px !important }
   .history-content .action { min-height:48px !important; border:none !important; border-radius:28px !important; background:var(--foam) !important; padding-inline:16px !important; margin-bottom:12px !important }
   .history-content .action.danger { background:transparent !important; color:var(--red) !important }
   .history-content .sort { justify-content:space-between !important; flex-wrap:wrap !important }
@@ -269,9 +269,7 @@
   .history-content .empty::before { background:transparent url('../../public/images/gymbag.webp') center / contain no-repeat !important }
   @media (prefers-reduced-motion:no-preference) {
     .history-content .month-rhythm i.logged { animation:history-rise .3s ease-out both }
-    .history-content .metrics,.history-content .history-movement,.run-layout .live-panel { animation:journey-reveal .25s ease-out both }
   }
   @keyframes history-rise { from { transform:scaleY(.15) } }
-  @keyframes journey-reveal { from { opacity:0; transform:translateY(6px) } }
 }
 }

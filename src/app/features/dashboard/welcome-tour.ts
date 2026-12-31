@@ -24,7 +24,7 @@ import { FitnessArt } from '../onboarding/fitness-art';
       <nav aria-label="Tour topics">
         @for (stop of stops; track stop.icon; let i = $index) {
           <button type="button" [attr.aria-current]="i === index() ? 'step' : null" (click)="index.set(i)">
-            <svg class="m-symbol" viewBox="0 0 24 24" aria-hidden="true"><use [attr.href]="'images/rounded.svg#' + stop.icon"/></svg>
+            <span><svg class="m-symbol" viewBox="0 0 24 24" aria-hidden="true"><use [attr.href]="'images/rounded.svg#' + stop.icon"/></svg></span>
             {{ stop.name }}
           </button>
         }

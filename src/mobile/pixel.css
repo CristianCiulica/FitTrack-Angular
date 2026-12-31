@@ -13,7 +13,7 @@
   .m-dock a::after,.m-dock a::before { content:none !important }
   .m-dock a:not(:focus-visible) { outline:none !important }
   .m-dock a.current { color:var(--accent) !important }
-  .m-dock a.current span { background:var(--mint) !important; color:var(--deep) !important }
+  .m-dock a.current span,.ft-tour nav button[aria-current] > span { background:var(--mint) !important; color:var(--deep) !important }
   .m-dock svg { transform-origin:center; overflow:visible }
   .dashboard-account,.dashboard-account svg {
     transition:none !important;

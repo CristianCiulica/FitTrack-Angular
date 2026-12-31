@@ -108,7 +108,7 @@
                         <p><strong>Treadmill walk</strong><br>{{ durationLabel(record.seconds) }} · ~{{ treadmillEnergy(record) }} kcal estimated</p>
                       }
                       @for (ex of w.exercises; track $index) {
-                        <p class="history-movement"><span class="m-only movement-step">{{ $index + 1 }}</span><strong>{{ ex.exerciseName }}</strong> · {{ ex.muscleGroup }}<br>{{ ex.sets }} {{ ex.sets === 1 ? 'set' : 'sets' }} ·
+                        <p class="history-movement"><span class="m-only movement-step">{{ ($index + 1).toString().padStart(2, '0') }}</span><strong>{{ ex.exerciseName }}</strong> · {{ ex.muscleGroup }}<br>{{ ex.sets }} {{ ex.sets === 1 ? 'set' : 'sets' }} ·
                           {{ ex.setReps?.length ? formatSetReps(ex.setReps!, ex.repUnit) : ex.reps + (ex.repUnit === 'seconds' ? ' sec' : ' reps') }} ·
                           {{ ex.setWeights?.length ? formatSetWeights(ex.setWeights!) : displayLoad(ex.weight) + ' ' + weightUnit }}
                           @for (drop of ex.dropSets; track $index) { <br>Drop · set {{ drop.setIndex + 1 }}: {{ drop.reps }} reps × {{ displayLoad(drop.weight) }} {{ weightUnit }} }

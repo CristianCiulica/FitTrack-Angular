@@ -59,7 +59,7 @@ for (const [engine, device, width, height, theme] of [
         const checkCards = async () => {
           if (width > 900) return;
           const clipped = await page.evaluate(() => {
-            const cards = document.querySelectorAll('.goal-line,.summary-metrics > div,.program-exercises article,.body-legend button,.recent-name,.meal-description,.assistant-options > button,.choice-stack > button,.ft-tour footer,.weight-card,.profile-form-card,.weather-card,.comparison > div');
+            const cards = document.querySelectorAll('.goal-line,.daily-heading,.calorie-copy,.meal-toggle,.summary-metrics > div,.program-exercises article,.body-legend button,.recent-name,.meal-description,.assistant-options > button,.choice-stack > button,.ft-tour footer,.weight-card,.profile-form-card,.weather-card,.comparison > div');
             return [...cards].filter(el => el.clientWidth && getComputedStyle(el).visibility === 'visible' &&
               el.scrollWidth > el.clientWidth + 2).map(el => [el.className,el.textContent.trim().slice(0,40)]);
           });
@@ -138,6 +138,9 @@ for (const [engine, device, width, height, theme] of [
           if (path === 'start-workout') {
             await page.locator('.preset-row').first().click();
             await capture('routine', '.program-dialog[open] .program-exercises');
+            const number = page.locator('.program-dialog[open] .exercise-order').first();
+            assert.equal((await number.innerText()).trim(),'01');
+            assert.equal(await number.evaluate(el => getComputedStyle(el).borderRadius),'0px');
             await page.locator('.program-dialog[open] .library-primary').click();
             await capture('timer','[aria-labelledby=rest-picker-title][open]');
             await page.locator('[aria-labelledby=rest-picker-title][open] .start').click();
@@ -145,6 +148,9 @@ for (const [engine, device, width, height, theme] of [
             assert.ok(await dock.isHidden());
           }
           if (path === 'nutrition') {
+            const report = page.locator('[aria-controls=nutrition-report]');
+            assert.ok((await report.boundingBox()).height >= 48);
+            assert.match(await page.locator('.calorie-copy').innerText(),/kcal/);
             const meal = page.locator('.meal-toggle').first();
             await meal.click();
             await page.locator('.meal-tools').first().waitFor({state:'visible'});
@@ -180,6 +186,13 @@ for (const [engine, device, width, height, theme] of [
           }
           if (path === 'measurements') {
             await page.locator('.toolbar .primary').click();
+            const legend = page.locator('.measurement-editor[open] .body-legend');
+            await legend.waitFor({state:'visible'});
+            assert.equal(await legend.locator('button').count(),13);
+            assert.ok(await legend.evaluate(el => el.scrollHeight <= el.clientHeight + 1 &&
+              [...el.children].every(row => row.getBoundingClientRect().height >= 48)));
+            await legend.locator('button').last().click();
+            await page.locator('.measurement-editor [aria-label="All areas"]').click();
             await page.locator('.measurement-editor[open] .pin[aria-label=Waist]').click();
             await capture('waist','#measure-waist');
             assert.equal(await page.locator('.measurement-editor').evaluate(el => getComputedStyle(el).borderRadius), '0px');

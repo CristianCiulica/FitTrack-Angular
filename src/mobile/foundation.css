@@ -340,14 +340,14 @@ ft-navigation .bar>.m-dock {
   gap: 4px !important;
   padding: 0 !important;
   color: var(--ink-secondary) !important;
-  font-size: clamp(11px,3.15vw,13px) !important;
+  font-size: clamp(12px,3.3vw,13px) !important;
   line-height: 16px !important;
   background: none !important;
   border: 0 !important;
   font-weight: 500 !important;
 }
 
-.m-dock span {
+.m-dock span, .ft-tour nav button > span {
   display: grid !important;
   place-items: center !important;
   width: min(64px,95%) !important;

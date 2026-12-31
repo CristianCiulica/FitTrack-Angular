@@ -53,8 +53,8 @@
         <div class="m-only calorie-copy">
           @let known = loaded() && !totals().incomplete.kcal;
           <span>{{ target() && known ? (remaining() >= 0 ? 'Calories left' : 'Calories over') : 'Calories logged' }}</span>
-          <strong>{{ !loaded() ? '—' : ((target() && known ? (remaining() >= 0 ? remaining() : -remaining()) : displayedKcal()) | number:'1.0-0') }} <small>Cal</small></strong>
-          <a routerLink="/nutrition-goals">{{ loaded() ? (displayedKcal() | number:'1.0-1') : '—' }}{{ loaded() && !known ? '+' : '' }} {{ target() ? 'of ' + (target() | number:'1.0-0') + ' Cal' : 'Cal · Set goal' }}</a>
+          <strong>{{ !loaded() ? '—' : ((target() && known ? (remaining() >= 0 ? remaining() : -remaining()) : displayedKcal()) | number:'1.0-0') }} <small>kcal</small></strong>
+          <a routerLink="/nutrition-goals">{{ loaded() ? (displayedKcal() | number:'1.0-1') : '—' }}{{ loaded() && !known ? '+' : '' }} {{ target() ? 'of ' + (target() | number:'1.0-0') + ' kcal' : 'kcal · Set goal' }}</a>
         </div>
         <dl class="daily-numbers">
           <div>
@@ -202,7 +202,7 @@
     }
   }
   @if (loaded() || !error()) {
-    <div class="m-only meals-title"><h2>Meals</h2><span>{{ displayedKcal() | number:'1.0-1' }}{{ totals().incomplete.kcal ? '+' : '' }} Cal</span></div>
+    <div class="m-only meals-title"><h2>Meals</h2><span>{{ displayedKcal() | number:'1.0-1' }}{{ totals().incomplete.kcal ? '+' : '' }} kcal</span></div>
     <section class="meals" aria-label="Meals" [ftHandoff]="!loaded()" [attr.inert]="!loaded() ? '' : null">
       @for (meal of (loaded() ? meals : meals.slice(0, 1)); track meal.id) {
         @let items = entriesFor(date(), meal.id);
@@ -217,7 +217,7 @@
             <span class="meal-description">{{ meal.name }}
               <small>{{ items[0]?.food?.name || 'Nothing logged yet' }}{{ items.length > 1 ? ' + ' + (items.length - 1) : '' }}</small>
             </span>
-            <span>{{ summary.incomplete.kcal ? '—' : (summary.values.kcal | number:'1.0-1') }} Cal</span>
+            <span>{{ summary.incomplete.kcal ? '—' : (summary.values.kcal | number:'1.0-1') }} kcal</span>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </button>
           <div class="meal-heading">

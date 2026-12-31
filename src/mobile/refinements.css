@@ -121,15 +121,7 @@ dialog.portrait-hint::before {
   .run-layout .live-map:not(.active) .map-fallback { top:84px !important }
 }
 .run-top .wide-menu,.atlas:not(.zoomed) :is(.caption,.orientation,.map-heading),.atlas.waist-detail .scene { display:none !important }
-.measure-page .atlas:not(.zoomed),.measurement-editor .atlas:not(.zoomed) {
-  height:424px !important;
-  background:transparent !important;
-}
-.atlas:not(.zoomed) .scene {
-  inset:0 43% 0 0 !important;
-  background:var(--foam) !important;
-  border-radius:45% 55% 43% 57% / 25% 35% 65% 75% !important;
-}
+.atlas:not(.zoomed) .scene { inset:0 45% 0 0 !important }
 .atlas:not(.zoomed) .figure { aspect-ratio:128/314 !important; width:min(40cqh,90cqw) !important }
 .atlas .pin {
   left:var(--mx) !important;
@@ -149,28 +141,14 @@ dialog.portrait-hint::before {
   border-bottom:2px solid #ffdc61 !important;
   background:repeating-linear-gradient(90deg,#ffdc61 0 3px,#865124 3px 3.5px) !important;
 }
-.body-legend {
-  position:absolute !important;
-  right:0 !important;
-  top:4px !important;
-  width:42% !important;
-  height:416px !important;
-  overflow:auto !important;
-  border-radius:18px !important;
-  background:var(--foam) !important;
-}
 .body-legend button {
   display:flex !important;
   align-items:center !important;
   gap:6px !important;
-  padding:0 5px !important;
   width:100% !important;
-  height:32px !important;
-  color:var(--ink) !important;
   background:transparent !important;
   border:0 !important;
   text-align:left !important;
-  font-size:clamp(11px,3.2vw,14px) !important;
 }
 .atlas:not(.zoomed) .pin::before,.body-legend b {
   display:grid !important;
@@ -198,32 +176,39 @@ dialog.portrait-hint::before {
   background:transparent url('../../public/images/fruit.webp') right top/contain no-repeat content-box !important;
   border-radius:0 !important;
 }
-.nutrition-header .library::after { content:'My foods' !important; position:absolute !important; bottom:0 !important; right:0 !important; background:var(--bg) !important; color:var(--accent) !important; font-size:12px !important; border-radius:12px !important; padding:2px 6px !important }
+.nutrition-header .library::after { content:'My foods' !important; position:absolute !important; bottom:0 !important; right:0 !important; background:var(--bg) !important; color:var(--accent) !important; font-size:13px !important; border-radius:12px !important; padding:2px 6px !important }
 .nutrition-header .library { position:relative !important }
 .nutrition-shell .overview { position:relative !important }
-.nutrition-shell :is(.daily-heading>div,.daily-numbers,.wide-value),app-nutrition .wide-value,.nutrition-shell .overview ft-macro-summary :is(.split,.split~small) { display:none !important }
+.nutrition-shell :is(.daily-numbers,.wide-value),app-nutrition .wide-value,.nutrition-shell .overview ft-macro-summary :is(.split,.split~small) { display:none !important }
 .nutrition-shell .daily-heading {
-  position:absolute !important;
-  right:0 !important;
-  top:-2px !important;
-  z-index:2 !important;
-  background:none !important;
-  padding:0 !important;
+  padding:4px 10px 0 16px !important;
+  border-radius:24px 24px 0 0 !important;
 }
-.nutrition-shell .daily-heading button { font-size:12px !important; height:32px !important; min-height:32px !important }
+.nutrition-shell .daily-heading h2 {
+  position:absolute;
+  width:1px;
+  height:1px;
+  clip-path:inset(50%);
+  overflow:hidden;
+}
+.nutrition-shell .daily-heading small { font-size:14px !important; color:var(--ink-secondary) !important }
+.nutrition-shell .daily-heading button {
+  font-size:14px !important;
+  min-height:48px !important;
+  height:auto !important;
+  padding:0 8px !important;
+  color:var(--accent) !important;
+}
 .nutrition-shell .daily-summary {
-  display:flex !important;
-  align-items:center !important;
-  justify-content:space-between !important;
-  background:var(--foam) !important;
-  padding:24px 18px 14px !important;
-  border-radius:22px !important;
+  padding:0 16px 14px !important;
+  border-radius:0 0 24px 24px !important;
   overflow:hidden !important;
+  gap:8px !important;
 }
 .calorie-copy { display:grid !important; gap:4px !important; color:var(--ink) !important; font-size:18px !important; font-weight:500 !important; line-height:1.25 !important }
-.calorie-copy strong { font-size:clamp(27px,9vw,42px) !important; letter-spacing:-.04em !important; font-weight:500 !important }
+.calorie-copy strong { font-size:clamp(26px,8.2vw,40px) !important; letter-spacing:-.04em !important; font-weight:500 !important }
 .calorie-copy small { font-size:.65em !important }
-.calorie-copy a { color:var(--ink) !important; font-size:clamp(12px,3.4vw,15px) !important; font-weight:400 !important }
+.calorie-copy a { display:flex; align-items:center; min-height:48px; color:var(--ink) !important; font-size:clamp(13px,3.4vw,15px) !important; font-weight:400 !important }
 .daily-summary .calorie-ring { width:clamp(88px,27vw,122px) !important; margin-top:4px !important }
 .daily-summary .calorie-ring strong { font-size:clamp(18px,5.6vw,26px) !important }
 .daily-summary .calorie-ring::after {
@@ -321,8 +306,8 @@ ft-macro-summary:not(.overview ft-macro-summary) .nutrient-share { display:none 
 @media(max-width:355px) {
   .nutrition-header .library { width:74px !important }
   .nutrition-header h1 { font-size:26px !important }
-  .nutrition-header h1 small { font-size:12px !important }
-  .run-title small { font-size:12px !important }
+  .nutrition-header h1 small { font-size:13px !important }
+  .run-title small { font-size:13px !important }
 }
 .body-legend button { min-height:32px !important; justify-content:flex-start !important; border-radius:0 !important }
 .body-legend b { margin-right:1px !important }
@@ -332,12 +317,7 @@ ft-macro-summary:not(.overview ft-macro-summary) .nutrient-share { display:none 
 .atlas:not(.zoomed) .pin::before { width:25px !important; height:25px !important }
 .nutrition-shell .overview ft-macro-summary dl { padding-block:14px !important }
 .nutrition-shell .overview ft-macro-summary dd { margin-top:5px !important }
-.nutrition-header .library::after { bottom:0 !important; right:6px !important; font-size:11px !important; line-height:16px !important }
-.nutrition-shell .daily-heading { top:0 !important; right:6px !important }
-.nutrition-shell .daily-heading button { padding:0 7px !important }
-.daily-summary .calorie-ring { margin-top:8px !important }
-.calorie-copy strong small { font-size:.65em !important }
-.nutrition-shell .main-actions .with-photo { min-height:42px !important }
+.nutrition-shell .main-actions .with-photo { min-height:52px !important }
 .main-actions .add-meal { gap:6px !important }
 .nutrition-shell .meal-toggle .meal-symbol { flex:none !important }
 .nutrition-shell .meal-toggle { border-radius:18px !important }
