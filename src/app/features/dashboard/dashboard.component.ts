@@ -67,7 +67,7 @@ export class DashboardComponent implements OnInit {
   private assistantMotion?: CircularDialogMotion;
   private readonly destroy = inject(DestroyRef);
   private readonly profileService = inject(ProfileService);
-  readonly avatar = this.profileService.avatar;
+  readonly avatar = computed(() => this.profileService.profile()?.avatar || null);
   recipeImage(title:string) {
     const i = [/overnight|oats/i,/egg|avocado/i,/smoothie/i,/chicken|rice/i,/salmon|fish/i,/wrap|turkey/i,/lentil|quinoa/i,/pasta|noodle/i,/yogurt|skyr/i].findIndex(x=>x.test(title));
     return 'images/dish-'+(i<0?6:i)+'.webp';
@@ -125,7 +125,6 @@ export class DashboardComponent implements OnInit {
 
   readonly todayKey = this.toKey(new Date());
   readonly selectedDateKey = computed(() => this.toKey(this.selectedDate()));
-  readonly trainingDates = computed(()=>new Set(this.workouts().filter(isWorkoutSession).map(w=>(w.date??'').slice(0,10))));
   readonly activityDates = computed(() => new Set([
     ...this.workouts().map(workout => (workout.date ?? '').slice(0, 10)),
     ...this.runningSessions().map(session => this.toKey(new Date(session.startedAt))),

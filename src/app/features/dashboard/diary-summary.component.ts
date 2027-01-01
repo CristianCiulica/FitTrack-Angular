@@ -40,7 +40,9 @@ import { summarize } from '../nutrition/nutrition-math';
           } @else if (total().incomplete.kcal) {
             <span>Partial calories</span>
           } @else if (balance(); as delta) {
-            <svg [class.reached]="delta.percent>=100" [class.above]="delta.over" class="dash-energy"  viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" stroke="var(--hairline)" stroke-width="5" fill="none"/><circle cx="20" cy="20" r="16" stroke="var(--protein-color,var(--accent))" stroke-width="5" fill="none" stroke-linecap="round" pathLength="100" [attr.stroke-dasharray]="delta.percent+' 100'"/>@if(delta.percent>=100){<path [attr.d]="delta.over ? 'M20 13v14M13 20h14' : 'M12 20l5 5 11-11'" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/>}</svg>
+            @if (!delta.over) {
+              <svg [class.reached]="delta.percent>=100" class="dash-energy"  viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" stroke="var(--hairline)" stroke-width="5" fill="none"/><circle cx="20" cy="20" r="16" stroke="var(--protein-color,var(--accent))" stroke-width="5" fill="none" stroke-linecap="round" pathLength="100" [attr.stroke-dasharray]="delta.percent+' 100'"/></svg>
+            }
             <div class="balance" [class.over]="delta.over">
               <strong>{{ delta.amount | number: '1.0-0' }}</strong>
               kcal {{ delta.over ? 'over' : 'left' }}

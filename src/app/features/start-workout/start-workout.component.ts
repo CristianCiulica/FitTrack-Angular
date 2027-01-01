@@ -1025,7 +1025,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
     this.unlockPageScroll();
     this.state.set('finished');
     this.saveConfirmed = false;
-    this.message.success(this.savedLocally() ? 'Saved on this device. Syncs when you reconnect.' : 'Workout saved.');
+    this.message.success(this.savedLocally() ? 'Saved on this device. Syncs when you reconnect.' : 'Workout saved.', { nzClass: 'session-saved-toast' });
   }
 
   private startSaveAnimation() {

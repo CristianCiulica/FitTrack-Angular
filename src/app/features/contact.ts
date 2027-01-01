@@ -19,7 +19,7 @@ import { AppMenuComponent } from '../shared/components/app-menu/app-menu.compone
  <label for="note">Your message</label>
  <textarea id="note" #note maxlength="950" rows="6" placeholder="I’d love to see…" (input)="message.set(note.value)"></textarea>
  <small>{{message().length}} / 950</small>
- <button class="send" [disabled]="!message().trim()" (click)="compose()">Continue to email ↗</button>
+ <button class="send" [disabled]="!message().trim()" (click)="compose()">Continue to email</button>
  <p>Review and send in your email app to<br>cristianciulica2024&#64;gmail.com</p>
  </main>`,
  styles:`

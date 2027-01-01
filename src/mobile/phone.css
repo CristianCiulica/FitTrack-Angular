@@ -191,24 +191,23 @@
   .home-avatar{border-radius:50%;width:40px;height:40px;object-fit:cover}
   .activity-facts>div>span+div{margin-top:7px!important}
   .dash-energy.reached{color:var(--accent)}
-  .dash-energy.above{color:#e77b40}
   .dash-energy.reached circle:last-of-type{stroke:currentColor!important}
-  body .dashboard-week .calendar-days button.calendar-day,
-  body .dashboard-week .calendar-days button.calendar-day[aria-pressed]{
+  body app-nutrition .dashboard-week .calendar-days button.calendar-day,
+  body app-nutrition .dashboard-week .calendar-days button.calendar-day[aria-pressed]{
     background:transparent!important;box-shadow:none!important;color:var(--ink)!important;
     border:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important
   }
-  body .dashboard-week .calendar-day .date-highlight,body .dashboard-week .calendar-day::after,body .dashboard-week .calendar-day::before{display:none!important}
-  body .dashboard-week button.calendar-day small{color:inherit!important}
-  body .dashboard-week button.calendar-day .day-ring,body .dashboard-week button.calendar-day>b,body .days-grid button.day{
+  body app-nutrition .dashboard-week .calendar-day .date-highlight,body app-nutrition .dashboard-week .calendar-day::after,body app-nutrition .dashboard-week .calendar-day::before{display:none!important}
+  body app-nutrition .dashboard-week button.calendar-day small{color:inherit!important}
+  body app-nutrition .dashboard-week button.calendar-day .day-ring,body app-nutrition .dashboard-week button.calendar-day>b,body .days-grid button.day{
     display:grid!important;place-items:center!important;box-sizing:border-box!important;width:32px!important;height:32px!important;flex-shrink:0!important;min-height:32px!important;min-width:0!important;padding:0!important;justify-self:center;
     border-radius:50%!important;background:#d3f2df!important;color:#085635!important;box-shadow:none!important
   }
-  body .dashboard-week button.calendar-day .day-ring b{color:inherit!important;text-decoration:none!important}
-  body .dashboard-week button.calendar-day.training-date>.day-ring,body .days-grid button.day.active{background:#ffdad6!important;color:#92251f!important;border-radius:50%!important}
-  body .dashboard-week button.calendar-day[aria-current=date] :is(.day-ring,b),body .days-grid button.day.today{background:transparent!important;color:var(--accent)!important}
-  body .dashboard-week button.calendar-day[aria-current=date]>.day-ring,body .days-grid button.day.today{border:2px solid currentColor!important}
-  body .dashboard-week button.calendar-day[aria-pressed=true] small{font-weight:700!important;text-decoration:underline;text-underline-offset:2px}
+  body app-nutrition .dashboard-week button.calendar-day .day-ring b{color:inherit!important;text-decoration:none!important}
+  body app-nutrition .dashboard-week button.calendar-day.training-date>.day-ring,body .days-grid button.day.active{background:#ffdad6!important;color:#92251f!important;border-radius:50%!important}
+  body app-nutrition .dashboard-week button.calendar-day[aria-current=date] :is(.day-ring,b),body .days-grid button.day.today{background:transparent!important;color:var(--accent)!important}
+  body app-nutrition .dashboard-week button.calendar-day[aria-current=date]>.day-ring,body .days-grid button.day.today{border:2px solid currentColor!important}
+  body app-nutrition .dashboard-week button.calendar-day[aria-pressed=true] small{font-weight:700!important;text-decoration:underline;text-underline-offset:2px}
   .days-grid .day.selected:not(.today){outline:2px solid var(--accent);outline-offset:1px}
   body .days-grid .day.future{background:transparent!important;color:var(--ink-secondary)!important}
   .session-milestones{list-style:none;padding:0;margin:12px 0;display:flex;gap:6px}
@@ -281,4 +280,56 @@
    color:#103663!important;background:#d7e8ff!important;font-size:16px!important
  }
  html body .geo-shade section[role=alertdialog] button[type=button]:last-child{margin-left:5%!important;color:white!important;background:#0b57d0!important}
+}
+
+@layer phone {
+  @media(max-width:900px){
+    .dashboard-account:not(:has(.home-avatar)){
+      background:#d3e3fd!important;color:#0b57d0!important;
+    }
+    [data-theme=dark] .dashboard-account:not(:has(.home-avatar)){
+      background:#14488b!important;color:#c2dcff!important;
+    }
+    .dashboard-account:not(:has(.home-avatar)) svg{fill:currentColor!important}
+    .progress-intro ft-action,.progress-intro ft-action :is(button,[nz-icon]){
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      line-height:1!important;vertical-align:middle!important;padding:0!important;
+    }
+    .progress-intro ft-action [nz-icon] svg{display:block!important;vertical-align:middle!important}
+    .ant-message .session-saved-toast :is(.anticon,[nz-icon],nz-icon),.ant-message .session-saved-toast .ant-message-success::before{display:none!important}
+    .food-browser select#food-meal{
+      appearance:none!important;-webkit-appearance:none!important;
+      border:none!important;box-shadow:none!important;border-radius:26px!important;
+      padding:0 32px 0 16px!important;background-color:var(--mint)!important;color:var(--deep)!important;
+      background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%)!important;
+      background-position:calc(100% - 17px) 52%, calc(100% - 12px) 52%!important;
+      background-size:5px 5px!important;background-repeat:no-repeat!important;
+    }
+    .food-browser select#food-meal:focus:not(:focus-visible){outline:none!important}
+    body:has(ft-welcome-tour .spot) .m-dock a:focus,
+    body:has(ft-welcome-tour .spot) .m-dock a:focus span{
+      outline:none!important;box-shadow:none!important;border-color:transparent!important;
+    }
+    body ft-welcome-tour button.skip{border:1.5px solid #b1ceff!important;color:#fff!important;background:#172440!important}
+    .goals-sheet-wrap.ant-modal-wrap{
+      display:flex!important;flex-direction:column!important;justify-content:flex-end!important;
+      align-items:center!important;padding:0!important;overflow:hidden!important;
+    }
+    .goals-sheet-wrap::before{display:none!important}
+    .goals-sheet-wrap .ant-modal.activity-goals-modal{
+      top:auto!important;margin:0!important;padding:0!important;width:100%!important;
+      max-width:540px!important;max-height:100dvh!important;overflow:auto!important;
+      border-radius:28px 28px 0 0!important;transform:none!important;
+    }
+    .goals-sheet-wrap .activity-goals-modal .ant-modal-content{
+      border-radius:28px 28px 0 0!important;overflow:hidden!important;
+      padding-bottom:env(safe-area-inset-bottom)!important;animation:none!important;
+    }
+    @media(prefers-reduced-motion:no-preference){
+      .goals-sheet-wrap .ant-modal.activity-goals-modal{animation:goals-slide 300ms cubic-bezier(.2,0,0,1)!important}
+      .goals-sheet-wrap .ant-modal.activity-goals-modal.ant-zoom-leave{animation:goals-dismiss 220ms cubic-bezier(.4,0,1,1) both!important}
+      @keyframes goals-slide{from{translate:0 100%}to{translate:0 0}}
+      @keyframes goals-dismiss{from{translate:0 0}to{translate:0 100%}}
+    }
+  }
 }

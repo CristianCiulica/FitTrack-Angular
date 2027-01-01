@@ -225,6 +225,11 @@ for (const [engine, device, width, height, theme] of [
             }
             await page.locator('app-activity-goals .goals-link').click();
             await capture('goals', '.goals-form');
+            const goals = page.locator('.activity-goals-modal .ant-modal-content');
+            const bounds = await goals.boundingBox();
+            assert.ok(bounds && Math.abs(bounds.y + bounds.height - height) < 2, 'Goals sheet should meet the bottom edge');
+            await goals.locator('.ant-modal-close').click();
+            await goals.waitFor({state:'hidden'});
           }
           if (path==='running' && width===390) {
             await page.evaluate(()=>Object.defineProperty(navigator,'geolocation',{configurable:true,value:{

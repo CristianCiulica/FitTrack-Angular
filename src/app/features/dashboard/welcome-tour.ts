@@ -19,10 +19,10 @@ import { AuthService } from '../../core/services/auth.service';
  :host{pointer-events:none;position:fixed;inset:0;z-index:2147483640;overflow:hidden}
  .spot,.skip,section{position:absolute;border-radius:22px}
  .spot{box-shadow:0 0 0 200vmax #030913b8;outline:2px solid #b1ceff}
- .skip{pointer-events:auto;top:max(env(safe-area-inset-top),16px);right:16px;background:#172440;color:white;padding:12px 18px;border:0}
+ .skip{pointer-events:auto;top:max(env(safe-area-inset-top),16px);right:16px;background:#172440;color:white;padding:12px 18px;border:1.5px solid #b1ceff}
  section{left:16px;right:16px;background:#e4eeff;color:#10294b;padding:18px;font-size:15px;line-height:1.45}
  h2{color:inherit;margin:4px 0;font-size:21px}
- @media(prefers-reduced-motion:no-preference){.spot{animation:pulse 1.5s ease-in-out infinite}@keyframes pulse{50%{outline-offset:5px;outline-color:#fff}}}`
+ @media(prefers-reduced-motion:no-preference){.spot{animation:pulse 1.5s ease-in-out infinite}@keyframes pulse{50%{outline-offset:2px;outline-color:#fff}}}`
 })
 export class WelcomeTour {
  private auth=inject(AuthService);
