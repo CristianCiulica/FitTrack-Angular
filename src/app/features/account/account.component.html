@@ -100,66 +100,7 @@
         <a class="measurement-link" routerLink="/measurements">
           <span nz-icon nzType="ft:measure"></span> Body measurements <span aria-hidden="true">›</span>
         </a>
-        <details class="profile-badges" aria-labelledby="profile-badges-title">
-          <summary class="badge-heading">
-            <h2 id="profile-badges-title">Featured badges</h2>
-            <span
-              >{{ achievements.featured().length }} / 3
-              <span class="badge-manage">Manage <span nz-icon nzType="down"></span></span
-            ></span>
-          </summary>
-          <p class="badge-description">Choose earned badges to display on your profile.</p>
-          @if (achievements.loading()) {
-            <p class="badge-message loading-region data-pending" role="status">Loading your achievements…</p>
-          } @else if (achievements.ready()) {
-            <div class="badge-picker">
-              @for (badge of achievements.badges(); track badge.id) {
-                <button
-                  type="button"
-                  class="badge-choice"
-                  [class.selected]="achievements.isFeatured(badge.id)"
-                  [attr.role]="badge.earned ? 'switch' : null"
-                  [attr.aria-checked]="badge.earned ? achievements.isFeatured(badge.id) : null"
-                  [attr.aria-label]="
-                    badge.label + ': ' + badge.detail + (badge.earned ? '. Show on profile' : '. Locked')
-                  "
-                  [disabled]="
-                    !badge.earned ||
-                    !loaded() ||
-                    achievements.saving() ||
-                    saving() ||
-                    uploading() ||
-                    (!achievements.isFeatured(badge.id) && achievements.featured().length >= 3)
-                  "
-                  (click)="achievements.toggle(badge.id)"
-                >
-                  <app-achievement-badge [badge]="badge.id" [earned]="badge.earned" />
-                  <strong>{{ badge.label }}</strong>
-                  <small>{{ badge.detail }}</small>
-                  <span class="badge-selection" aria-hidden="true">
-                    @if (badge.earned) {
-                      <span class="switch-track"></span>
-                      {{ achievements.isFeatured(badge.id) ? 'On profile' : 'Show on profile' }}
-                    } @else {
-                      <span nz-icon nzType="lock"></span> Locked
-                    }
-                  </span>
-                </button>
-              }
-            </div>
-          }
-          @if (achievements.error()) {
-            <p class="badge-message badge-error" role="alert">
-              {{ achievements.error() }}
-              @if (!achievements.ready()) {
-                <button type="button" (click)="loadBadges()">Try again</button>
-              }
-            </p>
-          }
-          <span class="sr-only" aria-live="polite">{{
-            achievements.saving() ? 'Saving badges…' : ''
-          }}</span>
-        </details>
+
         </div>
         <section class="profile-form-card" data-skeleton="block" [class.data-pending]="loading()" aria-labelledby="profile-form-title">
           <div class="form-heading">
@@ -311,6 +252,66 @@
             </form>
           }
         </section>
+        <details class="profile-badges" aria-labelledby="profile-badges-title">
+          <summary class="badge-heading">
+            <h2 id="profile-badges-title">Featured badges</h2>
+            <span
+              >{{ achievements.featured().length }} / 3
+              <span class="badge-manage">Manage <span nz-icon nzType="down"></span></span
+            ></span>
+          </summary>
+          <p class="badge-description">Choose earned badges to display on your profile.</p>
+          @if (achievements.loading()) {
+            <p class="badge-message loading-region data-pending" role="status">Loading your achievements…</p>
+          } @else if (achievements.ready()) {
+            <div class="badge-picker">
+              @for (badge of achievements.badges(); track badge.id) {
+                <button
+                  type="button"
+                  class="badge-choice"
+                  [class.selected]="achievements.isFeatured(badge.id)"
+                  [attr.role]="badge.earned ? 'switch' : null"
+                  [attr.aria-checked]="badge.earned ? achievements.isFeatured(badge.id) : null"
+                  [attr.aria-label]="
+                    badge.label + ': ' + badge.detail + (badge.earned ? '. Show on profile' : '. Locked')
+                  "
+                  [disabled]="
+                    !badge.earned ||
+                    !loaded() ||
+                    achievements.saving() ||
+                    saving() ||
+                    uploading() ||
+                    (!achievements.isFeatured(badge.id) && achievements.featured().length >= 3)
+                  "
+                  (click)="achievements.toggle(badge.id)"
+                >
+                  <app-achievement-badge [badge]="badge.id" [earned]="badge.earned" />
+                  <strong>{{ badge.label }}</strong>
+                  <small>{{ badge.detail }}</small>
+                  <span class="badge-selection" aria-hidden="true">
+                    @if (badge.earned) {
+                      <span class="switch-track"></span>
+                      {{ achievements.isFeatured(badge.id) ? 'On profile' : 'Show on profile' }}
+                    } @else {
+                      <span nz-icon nzType="lock"></span> Locked
+                    }
+                  </span>
+                </button>
+              }
+            </div>
+          }
+          @if (achievements.error()) {
+            <p class="badge-message badge-error" role="alert">
+              {{ achievements.error() }}
+              @if (!achievements.ready()) {
+                <button type="button" (click)="loadBadges()">Try again</button>
+              }
+            </p>
+          }
+          <span class="sr-only" aria-live="polite">{{
+            achievements.saving() ? 'Saving badges…' : ''
+          }}</span>
+        </details>
       </div>
     </nz-content>
   </nz-layout>

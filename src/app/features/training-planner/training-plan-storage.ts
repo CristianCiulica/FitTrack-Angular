@@ -12,6 +12,7 @@ import { TrainingExercise, TrainingPlan, TrainingPreferences } from './training-
 
 const PREFIX = 'FitTrack Training Plan · ';
 interface PlanMetadata {
+  name?: string;
   version: 1;
   id: string;
   createdAt: string;
@@ -27,6 +28,7 @@ export function trainingMetadata(
     const m = JSON.parse(workout.notes.slice(PREFIX.length)) as PlanMetadata;
     if (
       m.version !== 1 ||
+      (m.name !== undefined && (typeof m.name !== 'string' || !m.name.trim() || m.name.length > 48)) ||
       !/^tp_[a-zA-Z0-9-]{1,80}$/.test(m.id) ||
       !Number.isFinite(Date.parse(m.createdAt)) ||
       !validPreferences(m.preferences) ||
@@ -92,6 +94,7 @@ export function trainingPlanWorkouts(
     const metadata: PlanMetadata = {
       version: 1,
       id: plan.id,
+      name: plan.name,
       createdAt: plan.createdAt,
       day: day.index,
       preferences: plan.preferences,
@@ -109,7 +112,7 @@ export function trainingPlanWorkouts(
       clientId: `${plan.id}.${day.index}`,
       kind: 'routine',
       userId,
-      name: `Your plan · ${day.name}`,
+      name: `${plan.name || 'Your plan'} · ${day.name}`,
       date,
       isPredefined: false,
       notes,
@@ -138,6 +141,7 @@ export function savedTrainingPlans(
   for (const { base, records } of groups.values()) {
     try {
       const plan = buildTrainingPlan(base.preferences, base.id, base.createdAt);
+      if (base.name) plan.name = base.name;
       for (const [index, workout] of records) {
         const m = trainingMetadata(workout)!;
         const exercises: TrainingExercise[] = m.exercises.map((e, i) => ({

@@ -1127,8 +1127,10 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
         hasTimedCardio: this.hasTreadmill(),
         sets: this.completedSets(),
         calories: this.finishedCalories(),
-        volumeKg: this.cardioOnly() ? null : this.finishedVolume(),
-        volumeChangeKg: this.finishedDelta(),
+        volume: this.cardioOnly() ? null : this.displayLoad(this.finishedVolume()),
+        unit: this.weightUnit(),
+        exercises: this.finishedExercises().length,
+        volumeChange: this.finishedDelta() === null ? null : this.displayLoad(this.finishedDelta()!),
       }));
     } catch { this.message.error('Could not save the image. Please try again.'); }
     finally { this.exporting.set(false); }

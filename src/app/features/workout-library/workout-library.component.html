@@ -1,7 +1,7 @@
 <header class="page-heading library-heading" [class.searching]="searchOpen()"
   (keydown.escape)="searchOpen() && toggleSearch(searchToggle)">
   <app-menu />
-  <h1>Workout</h1>
+  <h1>Workout<small class="m-only">Sessions and plans</small></h1>
   @if (searchOpen()) {
     <label class="library-search">
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -85,15 +85,15 @@
     <div class="library-group" data-skeleton="block">
       @for (item of visibleSaved(); track item.plan.id) {
         <article class="library-row plan-row">
-          <span class="session-mark" aria-hidden="true">
+          <span class="session-mark" [style.--training-art]="'url(' + routineArt(item.plan.name || item.plan.split) + ')'" aria-hidden="true" >
            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6m4-9v12m0-6h10m0-6v12m4-9v6"/></svg>
         </span>
           <button type="button" class="library-row-open" (click)="viewSavedPlan(item.plan.id)">
-            <strong>{{ item.plan.split }}</strong>
+            <strong>{{ (item.plan.name || item.plan.split) }}</strong>
             <small>{{ item.plan.days.length }} sessions · {{ item.plan.preferences.minutes }} min</small>
             <span class="open-plan">Open your plan</span>
           </button>
-          <button type="button" class="library-trash" [attr.aria-label]="'Delete plan ' + item.plan.split" (click)="confirmDeletePlan(item.plan.id, item.plan.split)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg></button>
+          <button type="button" class="library-trash" [attr.aria-label]="'Delete plan ' + (item.plan.name || item.plan.split)" (click)="confirmDeletePlan(item.plan.id, (item.plan.name || item.plan.split))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg></button>
         </article>
       }
     </div>
@@ -151,7 +151,7 @@
   <div class="library-group" data-skeleton="block">
     @for (routine of filteredSessions(); track routine.name) {
       <button type="button" class="library-row preset-row" (click)="viewRoutine(routine)">
-        <span class="session-mark" [attr.data-art]="routineArt(routine.name)" aria-hidden="true">
+        <span class="session-mark" [style.--training-art]="'url(' + routineArt(routine.name) + ')'" aria-hidden="true">
            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6m4-9v12m0-6h10m0-6v12m4-9v6"/></svg>
         </span>
         <span class="library-row-open">
@@ -171,7 +171,7 @@
   <div class="library-group" data-skeleton="block">
     @for (routine of visibleCustom(); track routine.id) {
       <article class="library-row">
-        <span class="session-mark" [attr.data-art]="routineArt(routine.name)" aria-hidden="true">
+        <span class="session-mark" [style.--training-art]="'url(' + routineArt(routine.name) + ')'" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6m4-9v12m0-6h10m0-6v12m4-9v6"/></svg>
         </span>
         <button type="button" class="library-row-open" (click)="viewRoutine(routine)">
@@ -423,7 +423,7 @@
           </section>
         </div>
       } @else {
-        <section class="single-session-intro" [attr.data-art]="routineArt(previewTitle())">
+        <section class="single-session-intro" [style.--training-art]="'url(' + routineArt(previewTitle()) + ')'">
           <h2 id="program-detail-title">
             {{ previewTitle() }}
           </h2>

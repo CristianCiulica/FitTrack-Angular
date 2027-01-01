@@ -1,3 +1,4 @@
+import { workoutArt } from '../../shared/workout-art';
 import {SwipeAction} from '../../shared/motion';
 import { HandoffDirective } from '../../shared/handoff.directive';
 import { ConfirmationService } from '../../shared/components/confirmation';
@@ -69,6 +70,7 @@ function routeThumbnail(run: RunningSession) {
   styleUrls: ['./workouts.component.scss']
 })
 export class WorkoutsComponent implements OnInit {
+  readonly workoutArt = workoutArt;
   readonly clockTime = new Date();
   readonly minuteAngle = this.clockTime.getMinutes() * 6;
   readonly hourAngle = this.clockTime.getHours() % 12 * 30 + this.minuteAngle / 12;

@@ -1,3 +1,6 @@
+@import './mobile/phone.css';
+@import './mobile/diary-updates.css';
+@import './mobile/session-updates.css';
 @import './mobile/motion.css';
 @import './mobile/review.css';
 @import './mobile/polish.css';

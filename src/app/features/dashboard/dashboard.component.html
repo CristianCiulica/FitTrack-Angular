@@ -124,6 +124,7 @@
             routerLink="/workouts"
           >
             <span class="recent-icon">
+              <img class="m-only training-thumb" alt="" [src]="workoutArt(isIndoorWorkout(w) ? 'run' : w.name || '')">
               <svg class="m-only m-symbol" aria-hidden="true" viewBox="0 0 24 24"><use [attr.href]="isIndoorWorkout(w) ? 'images/rounded.svg#run' : 'images/rounded.svg#workout'"/></svg>
               <span nz-icon [nzType]="isIndoorWorkout(w) ? 'ft:run' : 'ft:workout'"></span>
             </span>

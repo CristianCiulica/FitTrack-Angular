@@ -104,7 +104,7 @@
                   @let count = getExerciseCount(w);
                   <button class="entry-heading" type="button" [attr.aria-expanded]="open" (click)="toggleEntry(entry.key)">
                     <img class="m-only session-art" alt="" width="50" height="50" loading="lazy"
-                      [src]="w.name.toLowerCase().includes('push') || w.name.toLowerCase().includes('chest') ? 'images/bench.webp' : 'images/gymbag.webp'">
+                      [src]="workoutArt(w.name)">
                     <span class="entry-name"><strong>{{ w.name }}</strong><small>{{ w.date | date:'d MMM' }} · {{ count }} {{ count === 1 ? 'exercise' : 'exercises' }}</small>
                       @if (w.id?.startsWith('w_') || w.pendingUpdate) { <small role="status">Waiting to sync</small> }</span>
                     <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" /></svg>

@@ -274,7 +274,7 @@
         <div class="result-layout">
           <section class="plan-intro">
             <div>
-              <h1 #heading tabindex="-1">{{ p.split }}</h1>
+              <h1 #heading tabindex="-1">{{ p.name || p.split }}</h1>
               <p>{{ p.days.length }} days a week · {{ p.preferences.minutes }} min per session</p>
             </div>
             <button type="button" class="quiet-action" [disabled]="saving()" (click)="startAgain()">Start again</button>
@@ -430,7 +430,7 @@
               [class.secondary-action]="!saved()"
               [class.primary-action]="saved()"
               [disabled]="saving()"
-              (click)="saved() ? startSelectedDay() : save()"
+              (click)="saved() ? startSelectedDay() : askName(nameDialog, false)"
             >
               {{ saving() ? 'Saving…' : saved() ? 'Start this session' : 'Save my plan' }}
             </button>
@@ -439,7 +439,7 @@
                 type="button"
                 class="primary-action"
                 [disabled]="saving()"
-                (click)="startSelectedDay()"
+                (click)="askName(nameDialog, true)"
               >
                 Save & train
               </button>
@@ -449,4 +449,20 @@
       </div>
     </footer>
   </div>
+</dialog>
+<dialog #nameDialog class="plan-naming" aria-labelledby="plan-name-heading">
+  <form (submit)="$event.preventDefault(); confirmName(nameDialog)">
+    <h2 id="plan-name-heading">Name your plan</h2>
+    <p>{{ plan()?.split }} · {{ plan()?.days?.length }} sessions per week</p>
+    <label for="training-plan-name">Plan name</label>
+    <input id="training-plan-name" type="text" required autofocus maxlength="48"
+      placeholder="e.g. Winter strength" autocomplete="off" enterkeyhint="done"
+      [value]="planName()" (input)="planName.set($any($event.target).value)" />
+    <div class="naming-actions">
+      <button type="button" (click)="nameDialog.close()">Cancel</button>
+      <button type="submit" [disabled]="!cleanName() || saving()">
+        {{ saveAndTrain() ? 'Save & train' : 'Save plan' }}
+      </button>
+    </div>
+  </form>
 </dialog>

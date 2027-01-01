@@ -428,15 +428,13 @@
     </div>
     @if (scanning()) {
       <button type="button" class="scan-control scan-close" aria-label="Close scanner" (click)="stopCamera()" data-window="close"></button>
-      @if (torchTrack()) {
-        <button type="button" class="scan-control flash" [disabled]="torchPending()"
-          [attr.aria-label]="torchOn() ? 'Turn flash off' : 'Turn flash on'"
+        <button type="button" class="scan-control flash" [disabled]="!torchTrack() || torchPending()"
+          [attr.aria-label]="!torchTrack() ? 'Flash unavailable' : torchOn() ? 'Turn flash off' : 'Turn flash on'"
           [attr.aria-pressed]="torchOn()" (click)="toggleTorch()">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M14.5 2 5 14h6l-1.5 8L19 10h-6z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>
           </svg>
         </button>
-      }
     } @else {
       <button type="button" class="icon-button" aria-label="Close" [disabled]="busy()" (click)="close()" data-window="close"></button>
     }
@@ -467,6 +465,19 @@
         <p>Center the barcode in the frame</p>
       </div>
       @if (scanning()) {
+        @if (cameraChoices().length > 1) {
+          <label class="camera-choice">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 8a2 2 0 0 1 2-2h3l2-3h4l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            <select #lens aria-label="Choose camera" [ngModel]="selectedCamera()" (change)="switchCamera(lens.value)">
+              @for (camera of cameraChoices(); track camera.deviceId) {
+                <option [value]="camera.deviceId">{{camera.label || ('Camera ' + ($index + 1))}}</option>
+              }
+            </select>
+          </label>
+        }
         <button type="button" class="m-only barcode-manual" (click)="enterBarcode()">
           <ng-container [ngTemplateOutlet]="scanIcon" /> Enter barcode manually
         </button>
@@ -743,8 +754,8 @@
               {{ editId ? 'Save changes' : 'Add to diary' }}
             </button>
             @if (!labelOnly() && food().origin !== 'recipe') {
-              <button type="button" class="text-button" [disabled]="busy()" (click)="favorite()">
-                Save to My foods
+              <button type="button" class="text-button save-favorite" [disabled]="busy()" (click)="favorite()" [attr.aria-label]="savedFavorite() ? 'Saved to My foods' : 'Save to My foods'">
+                <ng-container [ngTemplateOutlet]="favoriteHeart"/> Save to My foods
               </button>
             }
             @if (editId) {
@@ -1022,11 +1033,20 @@
   </div>
 </dialog>
 
+<ng-template #favoriteHeart>
+  <svg class="favorite-heart" [class.filled]="!!savedFavorite()" width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"
+       stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none">
+    <path d="M12 21C9 18 2 13.5 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5.5-7 10-10 13Z"/>
+  </svg>
+</ng-template>
+
 <dialog #quantity class="quantity-sheet portion-sheet" aria-labelledby="quantity-title" (cancel)="busy() && $event.preventDefault()">
   <header><h2 id="quantity-title">{{ food().name }}</h2><button aria-label="Close portion" [disabled]="busy()" (click)="quantity.close()" data-window="close"></button></header>
   <div class="quantity-links">
     <button (click)="editFoodDetails()" [disabled]="busy()">Food details</button>
-    @if (food().origin !== 'recipe') { <button (click)="favorite()" [disabled]="busy()">♡ Save food</button> }
+    @if (food().origin !== 'recipe') { <button type="button" class="save-favorite" (click)="favorite()" [disabled]="busy()" [attr.aria-label]="savedFavorite() ? 'Saved to My foods' : 'Save food'">
+      <ng-container [ngTemplateOutlet]="favoriteHeart"/> Save food
+    </button> }
   </div>
   <div class="quantity-input"><label for="food-quantity">Quantity</label>
     <span><input id="food-quantity" type="number" step="any" min="0.0001" inputmode="decimal" [(ngModel)]="quantityValue">

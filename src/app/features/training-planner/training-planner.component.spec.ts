@@ -8,6 +8,7 @@ import { ProfileService } from '../../core/services/profile.service';
 import { WorkoutService } from '../../core/services/workout.service';
 import { Workout } from '../../core/models/workout.model';
 import { TrainingPlannerComponent } from './training-planner.component';
+import { savedTrainingPlans } from './training-plan-storage';
 import { buildTrainingPlan } from './training-planner.engine';
 import { TrainingPreferences } from './training-planner.model';
 const preferences: TrainingPreferences = {
@@ -61,6 +62,20 @@ describe('Training planner save and recovery', () => {
     component.answers.set(preferences);
   });
   afterEach(() => TestBed.resetTestingModule());
+  it('requires a nonblank plan name and restores it from the synced routines', async () => {
+    const dialog = { showModal: vi.fn(), close: vi.fn() } as unknown as HTMLDialogElement;
+    component.askName(dialog, false);
+    expect(dialog.showModal).toHaveBeenCalledOnce();
+    component.planName.set('   ');
+    await component.confirmName(dialog);
+    expect(service.addWorkout).not.toHaveBeenCalled();
+    expect(dialog.close).not.toHaveBeenCalled();
+    component.planName.set('  Winter    strength  ');
+    await component.confirmName(dialog);
+    expect(dialog.close).toHaveBeenCalledOnce();
+    expect(savedTrainingPlans(records())[0].plan.name).toBe('Winter strength');
+    expect(records().every(record => record.name.startsWith('Winter strength · '))).toBe(true);
+  });
   it('saves one routine per day and a second save cannot duplicate them', async () => {
     expect(await component.save()).toBe(true);
     expect(records().length).toBe(4);

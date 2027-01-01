@@ -1,3 +1,4 @@
+import { workoutArt } from '../../shared/workout-art';
 import { AppMenuComponent } from '../../shared/components/app-menu/app-menu.component';
 import { CommonModule } from '@angular/common';
 import {
@@ -74,12 +75,7 @@ export class WorkoutLibraryComponent {
   private readonly message = inject(NzMessageService);
   readonly blockPage = signal(0);
   readonly selectedProgram = signal<WorkoutProgram | null>(null);
-  routineArt(name: string): string {
-    if (/pull|back|lat pulldown|biceps/i.test(name)) return 'pulldown';
-    if (/leg|squat|lower|glute|deadlift/i.test(name)) return 'squat';
-    if (/push|upper|chest|bench|press|triceps/i.test(name)) return 'bench';
-    return 'gymbag';
-  }
+  readonly routineArt = workoutArt;
 
   readonly selectedRoutine = signal<WorkoutRoutine | null>(null);
   readonly selectedSavedId = signal<string | null>(null);
@@ -122,6 +118,7 @@ export class WorkoutLibraryComponent {
       ({ plan }) =>
         !q ||
         [
+          plan.name,
           plan.split,
           GOAL_LABELS[plan.preferences.goal],
           this.dateLabel(plan.createdAt.slice(0, 10)),
@@ -170,7 +167,7 @@ export class WorkoutLibraryComponent {
     () => this.calendar()[this.selectedDay()] ?? null,
   );
   readonly previewTitle = computed(
-    () => this.selectedSavedPlan()?.split || this.selectedRoutine()?.name || 'Your session',
+    () => this.selectedSavedPlan()?.name || this.selectedSavedPlan()?.split || this.selectedRoutine()?.name || 'Your session',
   );
   readonly showSessionTitle = computed(
     () =>

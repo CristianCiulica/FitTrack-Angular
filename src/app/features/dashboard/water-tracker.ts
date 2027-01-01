@@ -51,6 +51,9 @@ import { motion } from '../../shared/motion';
         <i></i><i></i><i></i>
       </div>
     </div>
+    <span class="splash-points" aria-hidden="true">
+      @for (i of [0,1,2,3,4,5]; track i) { <i></i> }
+    </span>
     <svg class="water-drop" aria-hidden="true" viewBox="0 0 30 38">
       <path d="M15 1C13 8 2 17 2 23a13 13 0 0 0 26 0C28 17 17 8 15 1Z" fill="#249bfc" />
       <path d="M15 6C11 14 5 18 5 23a10 10 0 0 0 20 0C25 18 19 13 15 6" fill="#50cfff" />
@@ -112,6 +115,14 @@ import { motion } from '../../shared/motion';
       position: relative;
       overflow: visible;
     }
+    .splash-points {
+      position:absolute; pointer-events:none; z-index:4;
+    }
+    .splash-points i {
+      position:absolute; width:6px; height:9px; opacity:0;
+      border-radius:60% 40% 60% 40%; background:#1b83fa;
+    }
+    .splash-points i:nth-child(even) { background:#65c7ff }
     .water-drop {
       position: absolute;
       width: 25px;
@@ -334,6 +345,22 @@ export class WaterTracker {
       ),
       splash,
     ];
+    const spray = gauge.parentElement?.querySelector<HTMLElement>('.splash-points');
+    if (spray && this.ml() >= this.goal() && window.innerWidth <= 900) {
+      spray.style.left = gauge.offsetLeft + to.width/2 - 3 + 'px';
+      spray.style.top = gauge.offsetTop + 'px';
+      spray.querySelectorAll('i').forEach((bubble, i) => {
+        const side = i % 2 ? 1 : -1;
+        const x = side * (19 + Math.floor(i / 2) * 6);
+        const y = 16 + (i % 3) * 9;
+        this.animations.push(bubble.animate([
+          { transform:'translate(0,0) scale(.5)', opacity:0 },
+          { transform:'translate('+x*.65+'px,-'+y+'px) rotate('+side*36+'deg)', opacity:1, offset:.38 },
+          { transform:'translate('+x+'px,5px)', opacity:.94, offset:.76 },
+          { transform:'translate('+x+'px,23px) scale(.4)', opacity:0 }
+        ], {delay:405 + i * 18, duration:490, easing:'ease-out'}));
+      });
+    }
   }
   private cancelDrop() {
     this.animations.forEach((animation) => animation.cancel());

@@ -1,6 +1,6 @@
 import { FitAction } from '../../shared/glisse/controls';
 import { achievementReportHtml } from '../../core/utils/activity-export';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -39,6 +39,18 @@ import { finalize, firstValueFrom } from 'rxjs';
   styleUrls: ['./settings.component.scss'],
 })
 export class SettingsComponent implements OnInit {
+  readonly canExpand = !!document.fullscreenEnabled && !window.matchMedia?.('(display-mode: fullscreen)').matches;
+  readonly expanded = signal(!!document.fullscreenElement);
+  readonly fullscreenFailed = signal(false);
+  @HostListener('document:fullscreenchange')
+  updateFullscreen() { this.expanded.set(!!document.fullscreenElement); }
+  async toggleFullscreen() {
+    this.fullscreenFailed.set(false);
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen({navigationUI:'hide'});
+    } catch { this.fullscreenFailed.set(true); }
+  }
   private readonly confirmation = inject(ConfirmationService);
   readonly appearance = inject(ThemeService);
   readonly effectOptions = ['glass', 'blur'] as const;

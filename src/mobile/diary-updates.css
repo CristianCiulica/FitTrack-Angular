@@ -1,0 +1,89 @@
+@layer diaryUpdates {
+  .camera-choice {
+    position:absolute; top:calc(88px + var(--safe-top,0px)); left:50%; translate:-50% 0;
+    display:flex; align-items:center; gap:8px; max-width:80%; padding:0 12px;
+    background:#21242a; border-radius:28px; color:white;
+  }
+  .camera-choice svg {flex:none}
+  .camera-choice select {
+    border:0 !important; color:white !important; color-scheme:dark;
+    background:transparent !important; min-height:48px !important; max-width:100%;
+    padding:0 4px !important; font-size:16px !important; text-overflow:ellipsis; min-width:0;
+  }
+  .camera-choice option {background:#21242a; color:white}
+  .scanner-open .flash:disabled {opacity:.55 !important}
+  .scanner-open .flash {border-radius:50% !important; padding:0 !important}
+  .scanner-open .notice {top:calc(140px + var(--safe-top,0px)) !important; color:white !important; background:#21242a !important}
+  .favorite-heart {vertical-align:middle; margin-right:4px; flex:none}
+  .favorite-heart.filled {color:#dc3548 !important; fill:currentColor !important}
+  [data-theme=dark] .favorite-heart.filled {color:#ff6476 !important}
+  .save-favorite,.save-favorite * {
+    animation:none !important; transform:none !important; translate:none !important;
+    transition:none !important; scale:none !important; opacity:1 !important;
+  }
+  @media (max-width:900px) {
+    dialog.nutrition-editor:is(.food-browser,.meal-photo)[open] {
+      position:fixed !important; inset:0 !important; margin:0 !important; width:100% !important; max-width:none !important;
+      height:100dvh !important; max-height:100dvh !important; min-height:0 !important; border-radius:0 !important;
+      padding:var(--safe-top) 0 0 !important; box-sizing:border-box !important; overflow:hidden !important;
+      display:flex !important; flex-direction:column !important; overscroll-behavior:none;
+    }
+    dialog:is(.food-browser,.meal-photo,.quantity-sheet,.portion-editor)::before {content:none !important; display:none !important}
+    dialog:is(.food-browser,.meal-photo) .dialog-head {
+      align-items:center !important; flex:none; padding:8px 16px 10px !important;
+    }
+    dialog:is(.food-browser,.meal-photo) .dialog-head h2 {font-size:clamp(22px,6vw,26px) !important; font-weight:500 !important}
+    dialog:is(.food-browser,.meal-photo) .dialog-body {
+      min-height:0 !important; flex:1 1 0 !important; overflow-y:auto !important;
+      overscroll-behavior:contain; padding-bottom:max(16px,var(--safe-end)) !important;
+    }
+    .meal-photo .photo-meals { width:auto !important; margin:0 16px 14px !important }
+    .food-browser #food-meal {border-radius:24px !important; font-weight:500 !important; font-size:15px !important}
+    .quantity-sheet[open],.portion-editor[open] {
+      border-top:1px solid color-mix(in srgb,var(--ink) 20%,transparent) !important;
+      background:var(--page-canvas) !important; box-shadow:0 -4px 18px #0001 !important;
+      overscroll-behavior:contain;
+    }
+    .quantity-sheet::backdrop,.portion-editor::backdrop {background:rgb(8 15 28 / 62%) !important}
+    .quantity-sheet[open] {padding-top:12px !important; gap:16px !important}
+    .quantity-sheet header {border-bottom:1px solid var(--hairline); padding-bottom:8px}
+    .quantity-sheet header h2 {font-size:21px !important; font-weight:500 !important}
+    .quantity-sheet .quantity-links button {min-height:48px !important; color:var(--accent) !important; padding-inline:0 !important}
+    .quantity-sheet .quantity-values {background:var(--surface) !important; padding:14px 12px; border-radius:16px}
+    .quantity-sheet .quantity-input span>* {font-size:16px !important}
+
+    /* Keep scanning independent from the disclosure control, even on collapsed meals. */
+    .meals .meal {position:relative !important}
+    .meals .meal .meal-heading {
+      position:absolute !important; inset:12px 12px auto auto !important;
+      display:block !important; margin:0 !important; padding:0 !important;
+    }
+    .meals .meal .meal-heading h2 {display:none !important}
+    .meals .meal-heading .icon-button {
+      width:48px !important; height:48px !important; border:0 !important;
+      border-radius:50% !important; background:var(--page-canvas) !important; color:var(--accent) !important;
+    }
+    .meals .meal-toggle {
+      display:grid !important; grid-template-columns:44px minmax(0,1fr) max-content !important;
+      grid-template-rows:minmax(64px,auto) 32px; gap:0 8px !important; padding-right:56px !important;
+    }
+    .meals .meal-toggle>svg {
+      grid-column:1/-1; justify-self:center; align-self:start; margin-left:56px;
+      transform:rotate(90deg) !important; color:var(--ink-secondary);
+    }
+    .meals .meal-toggle[aria-expanded=true]>svg {transform:rotate(-90deg) !important}
+    @media (max-width:370px) {
+      .meals .meal-toggle { grid-template-columns:42px minmax(0,1fr) !important; grid-template-rows:minmax(48px,auto) auto 26px }
+      .meals .meal-toggle>span:nth-child(3) {grid-column:2; font-size:13px}
+      .quantity-sheet .quantity-values {grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+    }
+    @media (prefers-reduced-motion:no-preference) {
+      .apple-leaf {animation:apple-breeze .72s ease-out}
+    }
+  }
+  @keyframes apple-breeze {
+    0% {transform:rotate(-34deg)}
+    52% {transform:rotate(9deg)}
+    78% {transform:rotate(-6deg)}
+  }
+}

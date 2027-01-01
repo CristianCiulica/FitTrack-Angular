@@ -73,6 +73,9 @@ export class TrainingPlannerComponent {
   readonly activeDay = signal(0);
   readonly saved = signal(false);
   readonly saving = signal(false);
+  readonly planName = signal('');
+  readonly saveAndTrain = signal(false);
+  readonly cleanName = computed(() => this.planName().trim().replace(/\s+/g, ' '));
   readonly error = signal('');
   readonly saveMessage = signal('');
   readonly swapIndex = signal<number | null>(null);
@@ -284,7 +287,7 @@ export class TrainingPlannerComponent {
     this.error.set('');
     this.swapIndex.set(null);
     this.persistDraft();
-    this.scrollTop(true);
+    this.scrollTop();
   }
   startAgain() {
     if (this.saving()) return;
@@ -297,7 +300,7 @@ export class TrainingPlannerComponent {
     this.error.set('');
     this.saveMessage.set('');
     this.persistDraft();
-    this.scrollTop(true);
+    this.scrollTop();
   }
   selectDay(index: number) {
     this.activeDay.set(index);
@@ -340,6 +343,21 @@ export class TrainingPlannerComponent {
   }
   dayForWeekday(weekday: number) {
     return this.plan()?.days.find((d) => d.weekday === weekday);
+  }
+  askName(dialog: HTMLDialogElement, launch: boolean) {
+    if (this.saving() || !this.plan()) return;
+    this.planName.set(this.plan()?.name ?? '');
+    this.saveAndTrain.set(launch);
+    dialog.showModal();
+  }
+  async confirmName(dialog: HTMLDialogElement) {
+    const name = this.cleanName();
+    const plan = this.plan();
+    if (!name || name.length > 48 || !plan || this.saving()) return;
+    this.plan.set({ ...plan, name });
+    dialog.close();
+    if (this.saveAndTrain()) await this.startSelectedDay();
+    else await this.save();
   }
   async save(): Promise<boolean> {
     const plan = this.plan(),
@@ -391,7 +409,7 @@ export class TrainingPlannerComponent {
       this.saveMessage.set(
         local
           ? 'Saved on this device. Your routines sync when you reconnect.'
-          : 'Saved to Workout → My training. Your plan is ready when you are.',
+          : 'Saved to Workout → Plans. Your plan is ready when you are.',
       );
       try {
         localStorage.removeItem(this.draftKey);
@@ -417,12 +435,11 @@ export class TrainingPlannerComponent {
     if (!this.destroyed)
       await this.router.navigate(['/start-workout'], { queryParams: { routine: clientId } });
   }
-  private scrollTop(backward = false) {
+  private scrollTop() {
     this.scrollBody.nativeElement.scrollTop = 0;
     setTimeout(() => {
       if (!this.destroyed && this.opened()) {
         this.focusHeading();
-        this.motion?.enterStep(this.scrollBody.nativeElement, backward);
       }
     });
   }

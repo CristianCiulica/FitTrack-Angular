@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <title>FitTrack</title>
   <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#ffffff">
   <style>
     /* Keep the mobile shell full width during a direct URL load or refresh. */
@@ -20,6 +20,7 @@
       var choice = 'system';
       try { choice = localStorage.getItem('fittrack_theme') || 'system'; } catch (_) {}
       var mobile = window.matchMedia('(max-width: 900px)').matches;
+      if (mobile) document.querySelector('meta[name="viewport"]').content += ', maximum-scale=1, user-scalable=no';
       var dark = ['dark', 'black', 'olive'].includes(choice) ||
         (!['light', 'blue'].includes(choice) && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
@@ -33,7 +34,7 @@
   </script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FitTrack">
   <meta name="application-name" content="FitTrack">
   <meta name="description" content="Track workouts, runs, nutrition and progress with FitTrack.">

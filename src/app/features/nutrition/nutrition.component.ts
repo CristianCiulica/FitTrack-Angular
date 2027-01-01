@@ -52,7 +52,7 @@ import {
   weeklyNutrition,
 } from './nutrition-math';
 import { Capacitor } from '@capacitor/core';
-import { openAndroidCameraSettings, scanAndroidFood, scanFood } from './food-scanner';
+import { type CameraOption, openAndroidCameraSettings, scanAndroidFood, scanFood } from './food-scanner';
 
 import { commonFoods, commonPortion, searchCommonFoods } from './common-foods';
 
@@ -553,6 +553,17 @@ export class NutritionComponent {
     this.food.update((food) => ({ ...food, values: { ...food.values, [key]: value } }));
   }
 
+  readonly cameraChoices = signal<CameraOption[]>([]);
+  readonly selectedCamera = signal('');
+  private preferredCamera = '';
+
+  switchCamera(deviceId: string) {
+    if (!deviceId || deviceId === this.selectedCamera() || !this.scanning()) return;
+    this.preferredCamera = deviceId;
+    this.stopCamera();
+    void this.startCamera();
+  }
+
   readonly torchTrack = signal<MediaStreamTrack | null>(null);
   readonly torchOn = signal(false);
   readonly torchPending = signal(false);
@@ -565,7 +576,11 @@ export class NutritionComponent {
     const torch = !this.torchOn();
     try {
       await track.applyConstraints({advanced: [{torch} as MediaTrackConstraintSet]});
-      if (this.torchTrack() === track) this.torchOn.set(torch);
+      if (this.torchTrack() === track) {
+        const actual = (track.getSettings?.() as (MediaTrackSettings & { torch?: boolean }) | undefined)?.torch;
+        this.torchOn.set(actual ?? torch);
+        this.editorError.set(actual !== undefined && actual !== torch ? 'Flash unavailable on this camera.' : '');
+      }
     } catch {
       if (this.torchTrack() === track) this.editorError.set('Flash unavailable. Try more light.');
     } finally {
@@ -603,6 +618,12 @@ export class NutritionComponent {
           track => this.zone.run(() => {
             if (!request.signal.aborted) this.torchTrack.set(track);
           }),
+          this.preferredCamera,
+          (devices, active) => this.zone.run(() => {
+            if (request.signal.aborted) return;
+            this.cameraChoices.set(devices);
+            this.selectedCamera.set(active);
+          }),
         ));
       }
     } catch (error) {
@@ -634,6 +655,8 @@ export class NutritionComponent {
   }
 
   stopCamera() {
+    this.cameraChoices.set([]);
+    this.selectedCamera.set('');
     this.torchTrack.set(null);
     this.torchPending.set(false);
     this.torchOn.set(false);
@@ -914,21 +937,21 @@ export class NutritionComponent {
       }
     });
   }
+  readonly savedFavorite = computed(() => {
+    const food = this.food();
+    return this.library().find(row => row.kind === 'food' &&
+      (food.barcode ? barcodeKey(row.food.barcode) === barcodeKey(food.barcode) : row.name === food.name));
+  });
+
   async favorite() {
     const food = this.food();
     if (!this.validFood(food) || food.values.kcal === null) {
       this.editorError.set('Enter the food name and calories before saving.');
       return;
     }
-    const existing = this.library().find(
-      (row) =>
-        row.kind === 'food' &&
-        (food.barcode ? barcodeKey(row.food.barcode) === barcodeKey(food.barcode) : row.name === food.name),
-    );
-    const saved = await this.write([
-      { kind: 'food', id: existing?.id ?? this.favoriteId, name: food.name, food },
+    await this.write([
+      { kind: 'food', id: this.savedFavorite()?.id ?? this.favoriteId, name: food.name, food },
     ]);
-    if (saved) {this.editorError.set('Saved to your foods.');fly(document.querySelector('dialog[open] h2'),'♥',document.activeElement?.getBoundingClientRect())}
   }
   async remove(id: string) {
     if (this.busy() || !this.currentOwner() || this.pending().some(row => row.id === id)) return;

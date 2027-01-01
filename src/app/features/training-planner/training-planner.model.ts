@@ -78,6 +78,7 @@ export interface TrainingDay {
   estimatedMinutes: number;
 }
 export interface TrainingPlan {
+  name?: string;
   id: string;
   createdAt: string;
   preferences: TrainingPreferences;

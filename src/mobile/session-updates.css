@@ -1,0 +1,164 @@
+@layer sessionUpdates {
+  /* Native nested dialog, both save actions use the same name field. */
+  .plan-naming {
+    margin:auto !important;
+    padding:24px !important;
+    box-sizing:border-box;
+    width:min(390px,calc(100vw - 32px)) !important;
+    max-height:calc(100dvh - 32px);
+    border-radius:28px !important;
+    border:0;
+    background:var(--surface) !important;
+    color:var(--ink);
+  }
+  .plan-naming::backdrop,dialog[aria-labelledby=rest-picker-title]::backdrop {
+    background:rgb(8 15 27 / .66) !important;
+  }
+  .plan-naming h2 { font-size:24px !important; color:inherit; margin:0 }
+  .plan-naming p { font-size:14px; color:var(--ink-secondary); margin:4px 0 20px }
+  .plan-naming label { display:block; font-size:14px; margin-bottom:6px; font-weight:500 }
+  .plan-naming input {
+    width:100%; min-height:54px; padding:0 12px; font:inherit; font-size:16px;
+    background:transparent; color:inherit; border:1px solid var(--outline,var(--ink-secondary)); border-radius:8px;
+  }
+  .plan-naming input:focus { outline:2px solid var(--accent); outline-offset:-2px }
+  .naming-actions { display:flex; gap:8px; margin-top:20px; justify-content:flex-end }
+  .naming-actions button {
+    border:0; border-radius:26px; min-height:48px; font:inherit; font-weight:500; cursor:pointer;
+    padding:0 16px; background:transparent; color:var(--accent);
+  }
+  .naming-actions button[type=submit] { background:var(--accent) !important; color:var(--on-primary,white) !important }
+  .naming-actions button:disabled { opacity:.42 }
+
+  @media (max-width:900px) {
+    .library-heading h1 small {
+      display:block !important; color:var(--ink-secondary) !important; font-size:14px !important;
+      font-weight:400 !important; letter-spacing:0 !important; margin-top:2px; line-height:1.35;
+    }
+    .plan-row .library-row-open strong,.plan-intro h1 { overflow-wrap:anywhere; white-space:normal !important }
+    .program-exercises article > div { align-items:center !important }
+    :is(.exercise-order,.movement-step,.wm-exercise-num) {
+      width:36px !important; height:36px !important; border-radius:50% !important;
+      color:var(--deep) !important; background:var(--foam) !important;
+      font-size:14px !important; font-weight:500 !important;
+    }
+    .wizard-main .equipment-choice .selection-dot {
+      border-radius:6px !important;
+      color:var(--on-primary) !important;
+      box-shadow:none !important;
+    }
+    .wizard-main .equipment-choice[aria-pressed=true] .selection-dot {
+      background:var(--accent) !important; border-color:var(--accent) !important;
+    }
+    .wizard-main .equipment-choice .selection-dot::before { content:none !important }
+    .wizard-main .equipment-choice[aria-pressed=true] .selection-dot::after {
+      content:'' !important; display:block !important; box-sizing:border-box;
+      position:absolute !important; inset:50% auto auto 50% !important;
+      width:7px !important; height:13px !important; background:none !important;
+      border:solid currentColor !important; border-width:0 2px 2px 0 !important;
+      border-radius:0 !important; transform:translate(-50%,-60%) rotate(45deg) !important;
+    }
+    dialog[aria-labelledby=rest-picker-title] {
+      background:var(--surface) !important; padding:16px 18px max(16px,var(--safe-end)) !important;
+      overscroll-behavior:contain;
+    }
+    dialog[aria-labelledby=rest-picker-title]::before { display:none !important }
+    dialog[aria-labelledby=rest-picker-title] .readout { color:var(--accent) !important; font-weight:500 !important }
+    dialog[aria-labelledby=rest-picker-title] .tick small { width:max-content; white-space:nowrap !important }
+    dialog[aria-labelledby=rest-picker-title] .start { border-radius:30px !important; min-height:52px !important }
+    .workout-live {
+      overflow:hidden !important; height:100dvh !important; max-height:100dvh !important;
+      padding-block:max(8px,var(--safe-top)) max(8px,var(--safe-end)) !important;
+    }
+    .workout-live .live-body {
+      min-height:0 !important; flex:1 1 0% !important; gap:clamp(6px,1.3dvh,12px) !important;
+      padding:8px 0 !important; overscroll-behavior:none;
+      /* Keep oversized custom routines and keyboards accessible. */
+      overflow:auto !important; overflow-x:hidden !important;
+    }
+    .workout-live .live-top { gap:4px !important }
+    .workout-live .set-navigation { padding:0 !important; gap:0 8px !important }
+    .workout-live .live-actions { padding:0 !important; margin:0 !important }
+    .workout-live .live-exercise-head h1 { margin-top:4px !important; font-size:clamp(22px,3.3dvh,29px) !important }
+    .workout-live .live-weight { padding:12px !important }
+    .workout-live .live-adjust-stack { gap:8px !important }
+    .workout-live .live-adjust + .live-adjust { padding-top:8px !important }
+    .workout-live .rest-next { padding:0 !important }
+    @media (max-height:740px) {
+      .workout-live .live-body { gap:6px !important; padding:4px 0 !important }
+      .workout-live .live-stat { padding:6px 8px !important; min-height:0 !important }
+      .workout-live .live-weight { padding:6px 10px !important }
+      .workout-live .live-adjust-stack { gap:4px !important }
+      .workout-live .live-adjust + .live-adjust { padding-top:4px !important }
+      .workout-live .timer-display { --diameter:min(43vw,22dvh) !important; margin:4px auto !important }
+      .workout-live .live-body p { margin:2px 0 !important; line-height:1.25 !important }
+    }
+    .session-summary {
+      background:var(--page-canvas) !important; color:var(--ink) !important; overscroll-behavior:none;
+      padding:max(16px,var(--safe-top)) var(--gutter) max(12px,var(--safe-end)) !important;
+      --summary-ink:var(--ink) !important;
+    }
+    .session-summary .saved-date,.session-summary .sets-heading button,
+    .session-summary .best-volume { color:var(--accent) !important; font-weight:500 !important }
+    .session-summary h1 { font-size:clamp(24px,7vw,32px) !important; font-weight:500 !important; margin:4px 0 !important }
+    .session-summary .summary-metrics {
+      display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+      padding:0 !important; margin:clamp(8px,2dvh,18px) 0 !important; gap:8px !important;
+      flex-shrink:0; border:0 !important;
+    }
+    .session-summary .summary-metrics > div {
+      border-radius:20px !important; padding:clamp(10px,1.4dvh,14px) 14px !important;
+      background:var(--tile) !important; border:none !important;
+    }
+    .summary-metrics>div:nth-child(1) { --tile:var(--mint); --value:var(--deep) }
+    .summary-metrics>div:nth-child(2) { --tile:var(--peach); --value:var(--rust) }
+    .summary-metrics>div:nth-child(3) { --tile:var(--lav); --value:var(--violet) }
+    .summary-metrics>div:nth-child(4),.cardio-summary>div:last-child { --tile:var(--lime); --value:var(--olive) }
+    .cardio-summary>div:last-child { grid-column:1/-1 }
+    .session-summary .summary-metrics > div :is(span,strong,small) { color:var(--value) !important }
+    .session-summary .summary-metrics span {
+      font-size:13px !important; font-weight:500 !important;
+      text-transform:none !important; letter-spacing:0 !important;
+    }
+    .session-summary .summary-metrics strong {
+      line-height:1.15 !important; margin:4px 0 0 !important;
+      font-size:clamp(20px,5.8vw,26px) !important; font-weight:500 !important;
+    }
+    .session-summary .summary-comparison {
+      background:var(--surface) !important; border-radius:18px !important;
+      display:grid !important; grid-template-columns:minmax(0,1fr) auto;
+      padding:12px !important; gap:4px 8px !important; margin:0 0 6px !important;
+      flex-shrink:0; line-height:1.35;
+    }
+    .session-summary .summary-comparison > strong {
+      color:var(--accent) !important; grid-row:1/3; grid-column:2; align-self:center;
+      font-size:18px !important; font-weight:500 !important;
+    }
+    .session-summary .summary-comparison > :is(span,small) { font-size:13px !important; color:var(--ink-secondary) !important }
+    .session-summary .sets-heading { flex:none; gap:4px; justify-content:space-between !important; flex-wrap:wrap }
+    .session-summary .sets-heading strong { font-size:17px !important; text-transform:none !important; letter-spacing:0 !important }
+    .session-summary .summary-exercises { padding:0 !important; gap:0 !important; border-radius:0 !important; overscroll-behavior:contain }
+    .session-summary .summary-exercises > div {
+      grid-template-columns:28px minmax(0,1fr) auto; align-items:center; flex:0 0 auto !important;
+      padding:8px 0 !important; min-height:44px !important; border-bottom:1px solid var(--hairline) !important;
+    }
+    .session-summary .summary-exercises > div > small {
+      display:grid; place-items:center; height:28px; border-radius:50%;
+      color:var(--deep) !important; background:var(--foam) !important;
+    }
+    .session-summary .summary-exercises > div > span { color:var(--ink-secondary) !important; font-size:13px }
+    .session-summary .summary-actions { padding:0 !important; gap:8px !important; flex:none }
+    .session-summary .summary-actions > * {
+      display:grid !important; place-content:center;
+      border:0 !important; min-height:52px !important; border-radius:28px !important; font-weight:500;
+      background:var(--foam) !important; color:var(--deep) !important;
+    }
+    .session-summary .summary-actions .summary-primary, .session-image-sheet .summary-download {
+      background:var(--accent) !important; color:var(--on-primary) !important; border-radius:28px !important;
+    }
+    .session-image-sheet .ant-modal-content::before { content:none !important }
+    .session-image-sheet .summary-share-image {
+      width:100%; max-height:calc(100dvh - 208px); object-fit:contain; border-radius:16px !important;
+    }
+  }
+}

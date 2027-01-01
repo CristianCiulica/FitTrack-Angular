@@ -13,7 +13,7 @@ export function installEdgeScroll() {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 
     function target(event: Event) {
-      if (reduced?.matches || !(event.target instanceof Element) ||
+      if (window.innerWidth <= 900 || reduced?.matches || !(event.target instanceof Element) ||
           event.target.closest('dialog, input, textarea, select, [contenteditable], .map, .run-layout, .workout-live, .cdk-overlay-container')) return null;
       const root = event.target.closest<HTMLElement>('ft-navigation > router-outlet + *');
       if (!root || root.offsetHeight === 0) return null;

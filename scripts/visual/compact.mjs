@@ -92,7 +92,14 @@ for (const [engine, device, width, height, theme] of [
         } else {
           assert.equal(await dock.count(), 0);
         }
-        if (width <= 900 && secondary.includes(path)) assert.ok(await page.locator('app-menu .m-back').isVisible());
+        if (width <= 900 && secondary.includes(path)) {
+          const back = page.locator('app-menu .m-back');
+          assert.ok(await back.isVisible());
+          const top = (await back.boundingBox()).y;
+          await page.evaluate(() => window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+          assert.ok(Math.abs((await back.boundingBox()).y - top) < 1, path + ' secondary header moved');
+          await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+        }
         if (process.env.FITTRACK_SCREENSHOTS === '1') await page.screenshot({path:'__screenshots__/' + id + '.png'});
         const capture = async (label, selector) => {
           await page.locator(selector).first().waitFor({ state: 'visible' });
@@ -168,6 +175,10 @@ for (const [engine, device, width, height, theme] of [
             await training.getByText('Ready to train',{exact:true}).click();
             await training.getByRole('button',{name:'Build my plan'}).click();
             await capture('plan-result','.result-layout .session-title');
+            await training.getByText('Save my plan',{exact:true}).click();
+            await capture('name','.plan-naming[open] input');
+            await page.locator('.plan-naming input').fill('Three days');
+            await page.locator('.plan-naming').getByText('Cancel').click();
             await page.locator('.planner-close').click();
             await page.locator('#training-planner-screen').waitFor({state:'hidden'});
             await page.locator('.assistant-pair > ft-action .lg-button').click();
@@ -199,7 +210,7 @@ for (const [engine, device, width, height, theme] of [
             await capture('routine', '.program-dialog[open] .program-exercises');
             const number = page.locator('.program-dialog[open] .exercise-order').first();
             assert.equal((await number.innerText()).trim(),'01');
-            assert.equal(await number.evaluate(el => getComputedStyle(el).borderRadius),'0px');
+            assert.equal(await number.evaluate(el => getComputedStyle(el).borderRadius),'50%');
             await page.locator('.program-dialog[open] .library-primary').click();
             await capture('timer','[aria-labelledby=rest-picker-title][open]');
             await page.locator('[aria-labelledby=rest-picker-title][open] .start').click();
@@ -308,8 +319,12 @@ for (const [engine, device, width, height, theme] of [
             assert.match(await region.getAttribute('href'), /#waist$/);
             assert.equal(await page.locator('.measurement-editor').evaluate(el => getComputedStyle(el).borderRadius), '0px');
             assert.equal(await page.locator('.atlas.zoomed').evaluate(el => getComputedStyle(el).backgroundColor),
-              theme === 'dark' ? 'rgb(59, 71, 38)' : 'rgb(228, 239, 255)');
+              theme === 'dark' ? 'rgb(6, 27, 20)' : 'rgb(255, 255, 255)');
             assert.equal(await page.locator('.atlas.zoomed').evaluate(el => getComputedStyle(el).borderRadius), '0px');
+          }
+          if (path === 'account') {
+            await page.locator('.badge-heading').click();
+            await capture('badges', '.profile-badges[open]');
           }
           if (path === 'settings') {
             const palettes = [

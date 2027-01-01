@@ -207,3 +207,16 @@ it('logs a corrected photo meal once with all macros in the selected meal and da
   expect(diary.totals().values).toEqual({kcal:before.kcal+360,protein:before.protein+35.5,
     carbs:before.carbs+42,fat:before.fat+5.5});
 });
+
+it('fills the saved food heart without moving the editor or adding a status row', async () => {
+  const {diary} = await fixture();
+  expect(diary.savedFavorite()).toBeUndefined();
+  await diary.favorite();
+  expect(diary.savedFavorite()?.name).toBe(food.name);
+  expect(diary.editorError()).toBe('');
+  expect(diary.close).toHaveBeenCalledTimes(1); // only the fixture's initial diary entry
+  await diary.favorite();
+  expect(diary.library()).toHaveLength(1);
+  diary.chooseFood({...food,name:'Beans'},100,true);
+  expect(diary.savedFavorite()).toBeUndefined();
+});

@@ -112,6 +112,25 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
   private kilometreTimes: number[] | undefined = [];
   private routePoints: [number, number][] = [];
   private marker?: L.Marker;
+  private range?: L.Circle;
+  readonly showRange = signal(false);
+  toggleRange() {
+    this.showRange.update(shown => !shown);
+    this.drawRange();
+  }
+  private drawRange() {
+    const center = this.marker?.getLatLng() ?? this.initialPosition;
+    if (!this.showRange() || this.isTracking || !center || !this.map) {
+      this.range?.remove();
+      this.range = undefined;
+      return;
+    }
+    if (this.range) this.range.setLatLng(center);
+    else this.range = L.circle(center, {
+      radius:500, color:'#1766d7', weight:2, fillOpacity:.08, dashArray:'6 6', interactive:false
+    }).addTo(this.map);
+    this.map.fitBounds(this.range.getBounds(), {padding:[36,36],maxZoom:16,animate:false});
+  }
   private startMarker?: L.CircleMarker;
   private elapsedTimer: ReturnType<typeof setInterval> | null = null;
   private watchId: number | null = null;
@@ -395,7 +414,7 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
   recenter(): void {
     const position = this.marker?.getLatLng() ?? this.initialPosition;
     if (!position || !this.map) return;
-    const zoom = Math.max(16, this.map.getZoom());
+    const zoom = Math.max(window.innerWidth <= 900 && !this.isTracking ? 15 : 16, this.map.getZoom());
     const center = this.map.project(position, zoom);
     const panel = this.recordingPanel?.nativeElement.getBoundingClientRect();
     if (panel) {
@@ -472,6 +491,7 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
     this.polylineCasing?.setLatLngs([]);
     this.routePoints = [];
     this.nativeRouteVersion = undefined;
+    this.range?.remove(); this.range = undefined; this.showRange.set(false);
     this.marker?.remove();
     this.marker = undefined;
     if (clearStatus) {
@@ -536,6 +556,10 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
     if (!container) return;
 
     this.map = L.map(container, { zoomControl: false, attributionControl: false }).setView(this.initialPosition ?? [44.4268, 26.1025], 16);
+    if (window.innerWidth <= 900) {
+      this.map.setZoom(15, { animate:false });
+      L.control.scale({position:'bottomleft', imperial:false, maxWidth:82}).addTo(this.map);
+    }
     const tiles = L.tileLayer(MAP_TILE_URL, MAP_TILE_OPTIONS);
     this.tiles = tiles;
     tiles.on('load', () => {
@@ -1005,6 +1029,7 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
     }
 
     this.marker?.setLatLng(point);
+    if (this.range) this.drawRange();
     if (followPosition && this.map && !this.map.getBounds().pad(-0.2).contains(point)) {
       this.recenter();
     }
@@ -1080,7 +1105,7 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
         const { latitude, longitude } = position.coords;
         this.initialPosition = L.latLng(latitude, longitude);
         if (this.map && !this.isTracking) {
-          this.map.setView([latitude, longitude], 17);
+          this.map.setView([latitude, longitude], window.innerWidth <= 900 && !this.isTracking ? 15 : 17);
           if (!this.recoveredRun) this.updateMarker(this.initialPosition, false);
         }
         this.weatherReads.add(this.weatherService.getWeatherByCoords(latitude, longitude).subscribe({

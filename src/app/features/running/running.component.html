@@ -168,6 +168,10 @@
         } @else {
           <div class="m-only map-actions">
             @if (hasLocation && !mapUnavailable()) {
+              <button type="button" class="range-map" aria-label="Show 500 metre radius" [attr.aria-pressed]="showRange()" (click)="toggleRange()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2"/><path d="M12 12 19 5"/></svg>
+              </button>
+              @if (showRange()) { <span class="radius-caption">500 m radius</span> }
               <button type="button" aria-label="Center on my location" (click)="recenter()">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
               </button>

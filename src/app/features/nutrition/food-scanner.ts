@@ -40,24 +40,68 @@ export function scannerCrop(video: HTMLVideoElement, frame: HTMLElement) {
   return width > 0 && height > 0 ? { x, y, width, height } : null;
 }
 
+export type CameraOption = Pick<MediaDeviceInfo, 'deviceId' | 'label'>;
+
+interface CameraCapabilities extends MediaTrackCapabilities {
+  torch?: boolean;
+  focusMode?: string[];
+  zoom?: { min: number; max: number };
+}
+
+const rear = /back|rear|environment|arrière|trasera|spate/i;
+const front = /front|user|selfie|facetime/i;
+
+export function primaryCamera(devices: CameraOption[], current: string) {
+  function rank({ label, deviceId }: CameraOption) {
+    // Android usually exposes the logical, autofocus rear camera as camera2 0.
+    // Avoid relying on enumeration order when multiple physical lenses are listed.
+    if (front.test(label)) return -10;
+    if (/ultra|0[.,][4567]\s*[×x]|telephoto|macro|depth|infrared/i.test(label)) return -5;
+    if (/\b(main|primary|principal[aă]?)\b|\b1[.,]?0?\s*[×x]\b/i.test(label)) return 8;
+    if (rear.test(label) && /\bcamera2?\s*[:#-]?\s*0\b/i.test(label)) return 7;
+    return (rear.test(label) ? 3 : 0) + (deviceId === current ? 1 : 0);
+  }
+  const main = devices.filter(camera => rank(camera) > 0).sort((a,b) => rank(b) - rank(a))[0];
+  return main?.deviceId ?? current;
+}
+
+async function cameraStream(deviceId: string, android: boolean) {
+  return navigator.mediaDevices.getUserMedia({
+    audio: false,
+    video: {
+      ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: 'environment' } }),
+      width: { ideal: 1920 },
+      height: { ideal: 1080 },
+      ...(android ? { frameRate: { ideal: 24 } } : {}),
+    },
+  });
+}
+
+type NativeDetector = {
+  detect(source: ImageBitmap): Promise<{format:string;rawValue:string}[]>;
+};
+
+function nativeDetector() {
+  const Detector = (window as Window & {BarcodeDetector?: new () => NativeDetector}).BarcodeDetector;
+  if (!Detector) return;
+  try { return new Detector(); } catch { return; }
+}
+
 export async function scanFood(
   video: HTMLVideoElement,
   frame: HTMLElement,
   signal: AbortSignal,
   onBarcode: (barcode: string) => void,
   onTorch?: (track: MediaStreamTrack) => void,
+  preferredDevice = '',
+  onDevices?: (devices: CameraOption[], selected: string) => void,
 ): Promise<void> {
   if (signal.aborted) return;
   if (!navigator.mediaDevices) throw new Error('Camera access is unavailable.');
   const android = /Android/i.test(navigator.userAgent);
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: false,
-    video: {
-      facingMode: { ideal: 'environment' },
-      width: { ideal: 1280 },
-      height: { ideal: 720 },
-      ...(android ? { frameRate: { ideal: 24, max: 30 } } : {}),
-    },
+  let stream = await cameraStream(preferredDevice, android).catch(error => {
+    if (signal.aborted || !preferredDevice || error.name === 'NotAllowedError') throw error;
+    return cameraStream('', android);
   });
   const stop = () => {
     stream.getTracks().forEach((track) => track.stop());
@@ -67,12 +111,43 @@ export async function scanFood(
   try {
     if (signal.aborted) return;
 
+    const devices = (await navigator.mediaDevices.enumerateDevices?.().catch(() => []) ?? [])
+      .filter(device => device.kind === 'videoinput' && device.deviceId);
+    if (signal.aborted) return;
+    let track = stream.getVideoTracks()[0];
+    const current = track.getSettings?.().deviceId ?? '';
+    const requested = !preferredDevice && android ? primaryCamera(devices, current) : current;
+    if (requested && requested !== current) {
+      // Only one rear camera can be open at a time on many Samsung devices.
+      stop();
+      try {
+        stream = await cameraStream(requested, android);
+      } catch (error) {
+        if (signal.aborted) return;
+        if ((error as DOMException).name === 'NotAllowedError') throw error;
+        stream = await cameraStream('', android);
+      }
+      if (signal.aborted) return;
+      track = stream.getVideoTracks()[0];
+    }
+
     video.srcObject = stream;
     await video.play();
     if (signal.aborted) return;
-    const track = stream.getVideoTracks()[0];
-    const capabilities = track?.getCapabilities?.() as (MediaTrackCapabilities & { torch?: boolean }) | undefined;
+    const capabilities = track.getCapabilities?.() as CameraCapabilities | undefined;
+    const advanced: MediaTrackConstraintSet[] = [];
+    if (capabilities?.focusMode?.includes('continuous')) advanced.push({focusMode:'continuous'} as MediaTrackConstraintSet);
+    if (capabilities?.zoom && capabilities.zoom.min <= 1 && capabilities.zoom.max >= 1) {
+      advanced.push({zoom:1} as MediaTrackConstraintSet);
+    }
+    if (advanced.length) await track.applyConstraints({advanced}).catch(() => {});
+    if (signal.aborted) return;
+    const selected = track.getSettings?.().deviceId || requested;
+    const rearDevices = devices.filter(d => !front.test(d.label) || d.deviceId === selected);
+    onDevices?.(rearDevices, selected);
     if (capabilities?.torch) onTorch?.(track);
+    if (signal.aborted) return;
+
     if (android && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' &&
         typeof createImageBitmap === 'function') {
       const code = await scanInWorker(video, frame, signal).catch(() => undefined);
@@ -163,6 +238,8 @@ async function scanInWorker(video: HTMLVideoElement, frame: HTMLElement, signal:
   };
   signal.addEventListener('abort', cancel, { once: true });
   try {
+    let detector = nativeDetector();
+    let frameIndex = 0;
     while (!signal.aborted) {
       if (workerError) throw workerError;
       const crop = scannerCrop(video, frame);
@@ -170,6 +247,19 @@ async function scanInWorker(video: HTMLVideoElement, frame: HTMLElement, signal:
         const bitmap = await createImageBitmap(
           video, Math.floor(crop.x), Math.floor(crop.y), Math.ceil(crop.width), Math.ceil(crop.height),
         );
+        // Try the native decoder on the same guided crop, not another
+        // package outside the frame. ZXing still runs when no code is found.
+        if (detector && !signal.aborted && frameIndex++ % 3 === 0) {
+          try {
+            for (const result of await detector.detect(bitmap)) {
+              const code = result.format === 'upc_e' ? expandUpce(result.rawValue) : extractFoodCode(result.rawValue);
+              if (code && barcodePattern.test(code)) {
+                bitmap.close();
+                return signal.aborted ? undefined : code;
+              }
+            }
+          } catch { detector = undefined; }
+        }
         if (signal.aborted || workerError) {
           bitmap.close();
           if (workerError) throw workerError;

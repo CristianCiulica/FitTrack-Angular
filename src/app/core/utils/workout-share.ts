@@ -3,58 +3,90 @@ export function createWorkoutSummaryImage(summary: {
   date: string;
   durationSeconds: number;
   sets: number;
+  exercises: number;
   hasTimedCardio?: boolean;
   calories: number;
-  volumeKg: number | null;
-  volumeChangeKg: number | null;
+  volume: number | null;
+  volumeChange: number | null;
+  unit: string;
 }): string {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1350;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Image export unavailable');
-  const light = document.documentElement.dataset['theme'] === 'light';
-  const ink = light ? '#141419' : '#f5f5f7';
-  const muted = light ? '#5c5e68' : '#9b9ca6';
-  ctx.scale(3, 3);
-  ctx.fillStyle = light ? '#fafafa' : '#0b0b0e';
-  ctx.fillRect(0, 0, 360, 450);
-  const draw = (value: string, x: number, y: number, size: number, weight: number, color = ink, width = 312) => {
-    ctx.font = `${weight} ${size}px system-ui, sans-serif`;
-    ctx.fillStyle = color;
+  const root = document.documentElement;
+  const dark = root.dataset['theme'] === 'dark';
+  const theme = getComputedStyle(root);
+  const color = (key: string, light: string, night: string) =>
+    theme.getPropertyValue('--' + key).trim() || (dark ? night : light);
+  const ink = color('ink', '#191c20', '#f2f3f5');
+  const muted = color('ink-secondary', '#44474e', '#c4c6cf');
+  const accent = color('accent', '#0b57d0', '#a8c7fa');
+  const blue = color('mint', '#d3e3fd', '#0842a0');
+  const deep = color('deep', '#062e6f', '#d3e3fd');
+  const draw = (value: string, x: number, y: number, size: number, paint = ink, width = 320) => {
+    ctx.font = '500 ' + size + 'px "Fit Roboto", Roboto, system-ui, sans-serif';
+    ctx.fillStyle = paint;
     ctx.fillText(value, x, y, width);
   };
-  draw('FitTrack.', 24, 39, 16, 750);
+  const rect = (x: number, y: number, width: number, height: number, radius: number, paint: string) => {
+    ctx.fillStyle = paint;
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, radius);
+    ctx.fill();
+  };
+  ctx.scale(3, 3);
+  ctx.fillStyle = color('page-canvas', '#fff', '#000');
+  ctx.fillRect(0, 0, 360, 450);
+  rect(20, 20, 34, 34, 17, blue);
+  ctx.save();
+  ctx.translate(37, 37);
+  ctx.rotate(-Math.PI / 4);
+  rect(-11, -1.5, 22, 3, 1.5, deep);
+  for (const x of [-7, 7]) rect(x - 2, -7, 4, 14, 2, deep);
+  ctx.restore();
+  draw('FitTrack', 62, 43, 18, accent);
   ctx.textAlign = 'right';
   draw(new Date(summary.date.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-GB', {
     day: 'numeric', month: 'short', year: 'numeric',
-  }), 336, 39, 12, 500, muted);
+  }), 340, 42, 13, muted, 145);
   ctx.textAlign = 'left';
-  const title = summary.name.trim().replace(/\s+workout$/i, '');
-  draw(title, 24, 104, 64, 800);
-  draw('Workout', 24, 165, 64, 800);
-  ctx.fillStyle = muted;
-  ctx.fillRect(24, 196, 312, 4);
-  draw(`${summary.sets} ${summary.hasTimedCardio ? 'steps' : 'sets'} completed`, 24, 223, 13, 650);
-  ctx.fillStyle = light ? '#dedee2' : '#222226';
-  ctx.fillRect(24, 246, 312, 1);
-  ctx.fillRect(24, 330, 312, 1);
-  ctx.fillRect(180, 246, 1, 84);
-  draw('DURATION', 24, 275, 10, 650, muted);
-  draw('BURNED', 199, 275, 10, 650, muted);
-  const clock = Math.floor(summary.durationSeconds / 60) + ':' + String(summary.durationSeconds % 60).padStart(2, '0');
-  for (const [value, unit, x] of [[clock, 'min', 24], [String(summary.calories), 'kcal', 199]] as const) {
-    draw(value, x, 309, 28, 750, ink, 100);
-    draw(unit, x + Math.min(100, ctx.measureText(value).width) + 4, 309, 13, 550, muted);
+
+  // Allow long custom titles to wrap without colliding with the statistics.
+  const title = summary.name.trim();
+  ctx.font = '500 29px "Fit Roboto", Roboto, system-ui, sans-serif';
+  let split = title.length;
+  if (ctx.measureText(title).width > 320) {
+    const center = Math.floor(title.length / 2);
+    const left = title.lastIndexOf(' ', center);
+    const right = title.indexOf(' ', center);
+    const nearest = left > 0 && (right < 0 || center - left < right - center) ? left : right;
+    split = nearest > title.length / 4 && nearest < title.length * .75 ? nearest : center;
+    if (/^[\uDC00-\uDFFF]/.test(title.slice(split))) split++;
   }
-  if (summary.volumeKg !== null) {
-    const kg = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
-    draw('TOTAL LIFTED', 24, 359, 10, 650, muted);
-    draw(kg.format(summary.volumeKg) + ' kg', 24, 393, 32, 750);
-    if (summary.volumeChangeKg !== null) {
-      const change = summary.volumeChangeKg;
-      draw((change > 0 ? '+' : '') + kg.format(change) + ' kg vs last session', 24, 420, 14, 550, muted);
-    }
-  }
+  draw(title.slice(0, split).trim(), 20, split < title.length ? 95 : 112, 29);
+  if (split < title.length) draw(title.slice(split).trim(), 20, 127, 29);
+  draw(summary.sets + (summary.hasTimedCardio ? ' steps' : ' sets') + ' completed', 20, 153, 14, muted);
+  const tile = (x: number, y: number, label: string, value: string, fill: string, text: string) => {
+    rect(x, y, 155, 94, 20, fill);
+    draw(label, x + 14, y + 29, 13, text, 127);
+    draw(value, x + 14, y + 70, 26, text, 127);
+  };
+  const minutes = Math.floor(summary.durationSeconds / 60);
+  const clock = minutes + 'm ' + (summary.durationSeconds % 60) + 's';
+  const format = (load: number) => load.toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' ' + summary.unit;
+  tile(20, 175, 'Duration', clock, blue, deep);
+  tile(185, 175, 'Est. energy', summary.calories + ' kcal', color('peach', '#ffe1c5', '#492e1c'), color('rust', '#924b17', '#ffcda0'));
+  tile(20, 279, summary.volume === null ? 'Steps' : 'Volume',
+    summary.volume === null ? String(summary.sets) : format(summary.volume),
+    color('lav', '#e7dfff', '#372e4d'), color('violet', '#5c4691', '#d9c7ff'));
+  tile(185, 279, 'Exercises', String(summary.exercises), color('lime', '#e4f4ac', '#32431b'), color('olive', '#405412', '#e4f4ac'));
+  const delta = summary.volumeChange;
+  const caption = summary.volume === null || delta === null
+    ? 'Workout completed'
+    : (delta > 0 ? '+' : '') + format(delta) + ' vs previous session';
+  rect(20, 389, 320, 42, 21, color('surface', '#f0f4f9', '#15171b'));
+  draw(caption, 36, 415, 14, accent, 288);
   return canvas.toDataURL('image/png');
 }
