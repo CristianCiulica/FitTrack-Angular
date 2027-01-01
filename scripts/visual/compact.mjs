@@ -316,10 +316,12 @@ for (const [engine, device, width, height, theme] of [
               await option.click();
               await page.waitForFunction(color => getComputedStyle(document.documentElement).backgroundColor === color &&
                 !document.documentElement.classList.contains('theme-wipe'),canvas);
+              const chosen = option.and(page.locator('[aria-pressed="true"]'));
+              await chosen.waitFor({state:'visible'});
               assert.equal(await option.getAttribute('aria-pressed'),'true',label + ' selected');
               await page.reload({waitUntil:'domcontentloaded'});
               await page.locator('#app-startup').waitFor({state:'hidden'});
-              await option.waitFor({state:'visible'});
+              await chosen.waitFor({state:'visible'});
               assert.equal(await option.getAttribute('aria-pressed'),'true',label + ' persisted');
               assert.equal(await page.locator('html').getAttribute('data-theme'),scheme);
               assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor),canvas);
