@@ -43,7 +43,9 @@
                 <span [class.complete]="i <= step()"></span>
               }
             </div>
-            <div class="m-only coach-art training-art" aria-hidden="true"></div>
+            @if (step() === 0) {
+              <div class="m-only coach-art training-art" aria-hidden="true"></div>
+            }
             <h1 #heading tabindex="-1">{{ questions[step()].title }}</h1>
             <p class="m-only coach-hint">{{ questions[step()].description }}</p>
 

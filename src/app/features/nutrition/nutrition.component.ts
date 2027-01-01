@@ -414,7 +414,7 @@ export class NutritionComponent {
   }
 
   private open(meal: Meal, pane: ReturnType<typeof this.pane>, camera = false) {
-    if (!this.loaded() || this.busy()) return;
+    if (!this.loaded() || this.busy() || this.leaving) return;
     this.activeMeal.set(meal);
     this.foodFilter.set(this.recent().length ? 'Recent' : 'Common');
     this.pane.set(pane);
@@ -443,7 +443,7 @@ export class NutritionComponent {
     if (!sheet.open || !sheet.animate || !sheet.matches('.food-browser, .meal-photo') ||
         !matchMedia('(max-width: 900px) and (prefers-reduced-motion: no-preference)').matches) return;
     const start = getComputedStyle(sheet).translate;
-    this.motion?.cancel();
+    if (this.motion?.playState === 'running') this.motion.cancel();
     this.motion = sheet.animate(
       { translate: exit ? [start, '0 100%'] : ['0 100%', '0 0'] },
       { duration: exit ? 220 : 300, easing: exit ? 'cubic-bezier(.4,0,1,1)' : 'cubic-bezier(.2,0,0,1)' }
@@ -461,13 +461,18 @@ export class NutritionComponent {
     if (!slide) return sheet.close();
     this.leaving = true;
     const finish = () => {
+      if (this.motion !== slide) return;
+      this.motion = undefined;
       this.leaving = false;
       sheet.close();
     };
-    slide.onfinish = slide.oncancel = finish;
+    void slide.finished.then(finish, finish);
   }
   editorClosed() {
     if (this.dialog().nativeElement.open) return;
+    this.motion?.cancel();
+    this.motion = undefined;
+    this.leaving = false;
     if (this.pane() === 'photo') this.pane.set('find');
     this.stopCamera();
     this.invalidateCatalog();

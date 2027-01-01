@@ -169,16 +169,18 @@
                   <div class="progress-copy">
                     <span>{{ assistantQuestion().eyebrow }}</span>
                     @if (assistantStep(); as step) {
-                      @if (step !== 'result') { <span>{{ assistantStepOrder.indexOf(step) + 1 }} / {{ assistantStepOrder.length }}</span> }
+                      @if (step !== 'result') { <span>{{ assistantCompleted() }} / {{ assistantStepOrder.length }}</span> }
                     }
                   </div>
                   <div class="assistant-step-track" role="progressbar" aria-label="Meal preferences" [attr.aria-valuenow]="assistantProgress()" aria-valuemin="0" aria-valuemax="100">
-                    <span *ngFor="let step of assistantStepOrder; let index = index" [class.completed]="(index + 1) * 20 <= assistantProgress()"></span>
+                    <span *ngFor="let step of assistantStepOrder; let index = index" [class.completed]="index < assistantCompleted()"></span>
                   </div>
                 </div>
 
                 <section class="assistant-question">
-                  <div class="m-only coach-art food-art" aria-hidden="true"></div>
+                  @if (assistantStep() === 'goal') {
+                    <div class="m-only coach-art food-art" aria-hidden="true"></div>
+                  }
                   <h4 #assistantHeading tabindex="-1">{{ assistantQuestion().title }}</h4>
                   <p class="m-only coach-hint">{{ assistantQuestion().description }}</p>
 

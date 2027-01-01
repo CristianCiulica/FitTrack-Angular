@@ -82,12 +82,11 @@ export class DashboardComponent implements OnInit {
   assistantAnswers = signal<Partial<AssistantAnswers>>({});
   assistantResult = signal<MealRecommendation | null>(null);
 
-  assistantProgress = computed(() => {
+  readonly assistantCompleted = computed(() => {
     const step = this.assistantStep();
-    if (step === 'result') return 100;
-    const index = this.assistantStepOrder.indexOf(step);
-    return Math.round(((index + 1) / this.assistantStepOrder.length) * 100);
+    return step === 'result' ? this.assistantStepOrder.length : this.assistantStepOrder.indexOf(step) + 1;
   });
+  readonly assistantProgress = computed(() => Math.round(this.assistantCompleted() / this.assistantStepOrder.length * 100));
 
   assistantQuestion = computed(() => {
     switch (this.assistantStep()) {

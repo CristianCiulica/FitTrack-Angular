@@ -145,10 +145,36 @@ for (const [engine, device, width, height, theme] of [
             await capture('training', '#training-planner-screen[open]');
             const goal = page.locator('.choice-stack .choice').first();
             assert.equal(await goal.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)');
+            const training = page.locator('#training-planner-screen');
+            const trainNext = training.getByRole('button',{name:'Continue'});
+            await goal.click();
+            await trainNext.click();
+            await training.getByText('Training consistently',{exact:true}).click();
+            await trainNext.click();
+            await training.getByText('Select gym setup',{exact:true}).click();
+            await capture('equipment', '.equipment-grid');
+            await trainNext.click();
+            for (const name of ['Monday','Wednesday','Friday']) {
+              await training.getByRole('button',{name,exact:true}).click();
+            }
+            await training.getByRole('button',{name:/60\s*min/}).click();
+            await capture('schedule','.weekday-picker');
+            await trainNext.click();
+            await training.getByText('Balanced development',{exact:true}).click();
+            await trainNext.click();
+            await training.getByText('Ready to train',{exact:true}).click();
+            await training.getByRole('button',{name:'Build my plan'}).click();
+            await capture('plan-result','.result-layout .session-title');
             await page.locator('.planner-close').click();
             await page.locator('#training-planner-screen').waitFor({state:'hidden'});
             await page.locator('.assistant-pair > ft-action .lg-button').click();
             await capture('meals', '#nutrition-assistant-screen[open]');
+            const nutrition = page.locator('#nutrition-assistant-screen');
+            for (const name of ['Maintain','Lunch','No restrictions','Up to 30 min','Balanced budget']) {
+              await nutrition.getByRole('button',{name,exact:true}).click();
+              await nutrition.getByRole('button',{name:/Continue|Find my meal/}).click();
+            }
+            await capture('meal-result','.meal-heading');
             await page.locator('.assistant-collapse').click();
             await page.locator('#nutrition-assistant-screen').waitFor({state:'hidden'});
             await page.locator('app-activity-goals .goals-link').click();
@@ -217,7 +243,8 @@ for (const [engine, device, width, height, theme] of [
                 'scanner not centered: ' + JSON.stringify(rect));
             }
             await page.locator('.scan-close').click();
-            await page.locator('.nutrition-editor[open]').evaluate(el => el.close());
+            await page.locator('.food-browser [aria-label=Close]').click();
+            await page.locator('.nutrition-editor').waitFor({state:'hidden'});
             await page.locator('.main-actions button.primary').click();
             await capture('food','.nutrition-editor[open]');
             const results = page.locator('.food-browser .dialog-body');
@@ -280,19 +307,24 @@ for (const [engine, device, width, height, theme] of [
             const options = page.locator('[aria-label="Appearance"] .appearance-option');
             assert.deepEqual((await options.locator('.appearance-label').allTextContents()).map(label => label.trim()),
               palettes.map(([label]) => label));
-            await page.evaluate(() => history.replaceState(history.state, '', location.pathname));
+            // Load the unseeded fixture before switching palettes, including on WebKit reloads.
+            await page.goto(origin + '/settings', {waitUntil:'domcontentloaded'});
+            await page.locator('#app-startup').waitFor({state:'hidden'});
             for (const [label, canvas, scheme] of palettes) {
               const option = options.filter({hasText:label});
               assert.equal(await option.locator('.appearance-preview').evaluate(el => getComputedStyle(el).backgroundColor),canvas);
               await option.click();
               await page.waitForFunction(color => getComputedStyle(document.documentElement).backgroundColor === color &&
                 !document.documentElement.classList.contains('theme-wipe'),canvas);
+              assert.equal(await option.getAttribute('aria-pressed'),'true',label + ' selected');
               await page.reload({waitUntil:'domcontentloaded'});
+              await page.locator('#app-startup').waitFor({state:'hidden'});
               await option.waitFor({state:'visible'});
-              assert.equal(await option.getAttribute('aria-pressed'),'true');
+              assert.equal(await option.getAttribute('aria-pressed'),'true',label + ' persisted');
               assert.equal(await page.locator('html').getAttribute('data-theme'),scheme);
               assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor),canvas);
               await checkCards();
+              if (process.env.FITTRACK_SCREENSHOTS === '1') await capture(label, '.appearance-option.selected');
             }
           }
         }

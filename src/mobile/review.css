@@ -1,7 +1,7 @@
 @layer review {
 @media (max-width:900px) {
-  /* All four selectors keep every choice visible, including the long first meal. */
-  :is(.history-filters,.library-tabs,.portion-meals,.portion-units,.photo-meals,.settings-wrap .segmented) {
+  /* Segmented controls keep every choice visible, including the long first meal. */
+  :is(.history-filters,.library-tabs,.portion-meals,.portion-units,.photo-meals,.settings-wrap .segmented,.wizard-main .duration-picker) {
     display:flex !important;
     flex-wrap:nowrap !important;
     width:100% !important;
@@ -15,7 +15,7 @@
     overflow:clip !important;
     min-height:52px !important;
   }
-  :is(.history-filters,.library-tabs,.portion-meals,.portion-units,.photo-meals,.settings-wrap .segmented)>button {
+  :is(.history-filters,.library-tabs,.portion-meals,.portion-units,.photo-meals,.settings-wrap .segmented,.wizard-main .duration-picker)>button {
     border:0 !important;
     min-height:44px !important;
     border-radius:24px !important;
@@ -26,7 +26,7 @@
   }
   .portion-group { min-inline-size:0 !important }
   :is(.portion-meals,.photo-meals,.portion-units)>button { flex:1 0 auto !important; font-size:clamp(12px,3.55vw,15px) !important }
-  :is(.history-filters,.library-tabs,.portion-meals,.portion-units,.photo-meals,.settings-wrap .segmented)>button[aria-pressed=true] {
+  :is(.history-filters,.library-tabs,.portion-meals,.portion-units,.photo-meals,.settings-wrap .segmented,.wizard-main .duration-picker)>button[aria-pressed=true] {
     color:var(--on-primary) !important;
     background:var(--accent) !important;
   }
@@ -54,6 +54,14 @@
   .dashboard-content .dashboard-week { margin-top:-14px !important }
   .dashboard-week { display:block !important; flex:none !important; overflow-anchor:none }
   .dashboard-week .calendar-header { min-height:48px; align-items:center }
+  /* WebKit gives date fields a minimum width larger than the calendar icon. */
+  .dashboard-week .date-picker { position:relative !important; flex:0 0 44px; overflow:hidden; contain:paint }
+  .dashboard-week .date-picker input {
+    position:absolute !important; inset:0 !important; width:100% !important; max-width:100% !important;
+    min-width:0 !important; min-height:0 !important; height:100% !important; padding:0 !important; box-sizing:border-box;
+  }
+  .dashboard-week .calendar-header h2 { white-space:nowrap; min-width:0 }
+  @media (max-width:355px) { .dashboard-week .calendar-header h2 { font-size:14px !important } }
   .dashboard-week .calendar-day { height:56px !important; box-sizing:border-box; transform:none !important; scale:1 !important }
   .dashboard-week .calendar-day small,.dashboard-week .day-ring b { line-height:1.2 !important; transform:none !important }
   .dashboard-week .calendar-days { align-items:start !important }
@@ -90,10 +98,50 @@
   .progress-page { padding-bottom:0 !important }
   .main-layout:has(.progress-page) { padding-bottom:var(--safe-end) !important }
   .progress-information .month-overview { min-height:0 !important; margin-bottom:0 !important }
-}
-}
-@layer review {
-@media (max-width:900px) {
+  .activity-goals-modal .ant-modal-close-x { display:none !important }
+
+  .portion-editor .portion-amount { grid-template-columns:minmax(74px,1fr) minmax(0,2.4fr) !important; gap:8px }
+  .portion-editor .portion-units button { white-space:nowrap !important; padding-inline:2px !important }
+  .portion-editor .new-food {
+    display:grid !important; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:10px;
+    align-items:end; background:transparent !important; padding:0 !important;
+  }
+  .portion-editor .new-food .portion-code { display:block; min-width:0; margin:0; background:none !important; padding:0 !important }
+  .portion-editor .new-food .portion-code svg { display:none }
+  .portion-editor .new-food .portion-code input { width:100% !important; padding:0 8px !important; font-size:14px !important }
+  .portion-editor .portion-form { gap:14px !important }
+  .portion-editor .portion-facts { gap:10px !important; overflow:visible !important }
+  .portion-editor .portion-facts label { border:none !important; padding:0 !important }
+  .portion-editor .portion-footer { margin-top:auto !important; padding-top:0 !important }
+  .portion-editor .portion-footer:has(.text-button):not(:has(.destructive)) { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center }
+  .portion-editor .portion-footer .primary { padding-inline:8px !important }
+  .portion-editor .portion-footer .text-button { padding-inline:4px !important }
+  dialog.nutrition-editor.portion-sheet[open] { min-height:min(92dvh,804px) !important; box-sizing:border-box }
+  dialog.nutrition-editor.portion-editor[open] { height:auto !important; min-height:0 !important }
+  .nutrition-editor .photo-meals { width:calc(100% - 32px) !important; margin:0 auto 12px !important; flex-shrink:0 }
+  @media (max-width:350px) {
+    .portion-editor .portion-amount { grid-template-columns:74px minmax(0,1fr) !important }
+    .portion-editor .dialog-body { padding-inline:14px !important }
+    .portion-editor .portion-units button { font-size:12px !important }
+    .portion-editor .new-food { grid-template-columns:1fr 1fr; gap:8px }
+    .portion-editor .new-food .portion-code input { font-size:13px !important }
+    .dashboard-brand { font-size:20px !important }
+    .daily-art { flex-basis:50px }
+  }
+  .food-browser .find-panel > :not(.catalog-search) { flex-shrink:0 }
+  .food-browser .food-rows { overflow:visible !important; max-height:none !important }
+  .food-browser .dialog-body { scroll-padding-top:72px }
+  .food-browser .catalog-search { box-shadow:0 -4px 0 var(--bg) !important }
+  @media (max-height:740px) {
+    dialog.nutrition-editor.portion-editor[open] { max-height:100dvh !important; padding-bottom:max(8px,var(--safe-end)) !important }
+    .portion-editor .dialog-head { padding-top:0 !important }
+    .portion-editor .editor-heading p { display:none }
+    .portion-editor .portion-form { gap:8px !important }
+    .portion-editor .dialog-body { padding-block:4px !important }
+    .portion-editor .portion-facts { row-gap:6px !important }
+    .portion-editor .portion-facts label { min-height:0 !important }
+  }
+
   .atlas.zoomed .scene { display:grid !important; inset:0 !important }
   .atlas.zoomed .pin { display:none !important }
   .atlas .figure img { filter:none !important }
@@ -106,6 +154,10 @@
     .atlas .region-highlight { animation:region-on 280ms 70ms both !important }
     @keyframes region-on { from { opacity:0 } to { opacity:.79 } }
   }
+
+  .measurement-editor .field label { white-space:nowrap; min-width:0 }
+  .measurement-editor .field label input { flex:1 1 auto; min-width:0 !important }
+  .measurement-editor .field label span { flex-shrink:0; white-space:nowrap !important }
 
   /* The two assistants share a step layout and action bar. */
   :is(.training-screen,.nutrition-screen .chat-container,.planner-header,.planner-footer,.chat-header-modern,.assistant-footer,.achievements-scroll,.achievements-header,.achievements-screen,.collection) {
@@ -157,11 +209,11 @@
     text-wrap:balance;
   }
   .coach-hint { display:block !important; font-size:15px; color:var(--ink-secondary); line-height:1.45; margin:8px 0 16px !important }
-  .choice-stack,.assistant-options {
+  .choice-stack,.assistant-options,.wizard-main .equipment-grid {
     display:grid !important; grid-template-columns:1fr !important;
     border:0 !important; padding:0 !important; margin:0 !important; gap:0 !important;
   }
-  :is(.choice-stack,.assistant-options)>button {
+  :is(.choice-stack,.assistant-options,.wizard-main .equipment-grid)>button {
     display:flex !important; gap:14px !important; width:100% !important; align-items:center !important;
     justify-content:space-between !important; text-align:left !important;
     padding:15px 2px !important; min-height:66px !important;
@@ -169,13 +221,13 @@
     background:transparent !important; border-radius:0 !important;
   }
   .choice-stack .choice-symbol { display:none !important }
-  :is(.choice-stack,.assistant-options) strong { font-size:16px !important; font-weight:500 !important }
-  :is(.choice-stack,.assistant-options) .selection-dot {
+  :is(.choice-stack,.assistant-options,.wizard-main .equipment-grid) strong { font-size:16px !important; font-weight:500 !important }
+  :is(.choice-stack,.assistant-options,.wizard-main .equipment-grid) .selection-dot {
     display:block !important; position:relative !important; inset:auto !important;
     width:22px !important; height:22px !important; flex:0 0 22px;
     box-sizing:border-box; border:2px solid var(--ink-secondary) !important; border-radius:50%;
   }
-  :is(.choice-stack,.assistant-options) [aria-pressed=true] .selection-dot {
+  :is(.choice-stack,.assistant-options,.wizard-main .equipment-grid) [aria-pressed=true] .selection-dot {
     background:var(--accent) !important; border-color:var(--accent) !important; box-shadow:inset 0 0 0 4px var(--page-canvas) !important;
   }
   .planner-footer,.assistant-footer { padding:12px var(--inset) max(16px,var(--safe-end)) !important }
@@ -191,6 +243,36 @@
   .meal-ingredients { padding-inline-start:20px !important }
   @media (max-height:680px) { .coach-art { display:none !important } .step-track,.assistant-step-track { margin-bottom:18px !important } }
 
+  .wizard-main:not(:has(.coach-art)) h1,.assistant-question:not(:has(.coach-art)) h4 { margin-top:24px !important }
+  .wizard-main .choice small,.wizard-main legend span,.wizard-main .field-note {
+    display:block; font-size:14px !important; color:var(--ink-secondary) !important; line-height:1.45 !important;
+  }
+  .equipment-grid .selection-dot { border-radius:6px !important }
+  .equipment-grid button[aria-pressed=true] .selection-dot { box-shadow:none !important }
+  .equipment-grid button[aria-pressed=true] .selection-dot::after {
+    content:''; position:absolute; width:7px; height:12px; top:1px; left:5px;
+    border:solid var(--on-primary); border-width:0 2px 2px 0; transform:rotate(45deg);
+  }
+  .wizard-main .preset-actions { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:12px }
+  .wizard-main .preset-actions button { padding:8px !important; min-height:48px !important; font-size:14px !important; border-radius:24px !important; white-space:normal !important }
+  .result-layout :is(.exercise-list,.exercise-card,.session-title,.plan-intro,.plan-guidance,.plan-sources) {
+    background:none !important; border-radius:0 !important; box-shadow:none !important; padding-inline:0 !important;
+  }
+  .result-layout .session-title { padding-block:8px !important }
+  .result-layout .exercise-card + .exercise-card { border-top:1px solid var(--hairline) !important }
+  .result-layout .exercise-card summary { color:var(--accent) !important }
+  .result-layout .plan-intro,.meal-heading { padding-block:0 !important; display:block !important }
+  .result-layout .plan-week { margin-block:12px 20px !important }
+  .result-layout .plan-week button { border-radius:22px !important }
+  .result-actions button { border:none !important; min-height:52px !important; padding-inline:8px !important; font-size:15px !important; border-radius:28px !important }
+  .result-actions .secondary-action { background:var(--surface) !important; color:var(--accent) !important }
+  .meal-nutrients { padding:0 !important; margin:4px 0 24px !important }
+  .meal-nutrients>div:last-child { background:var(--lime) !important; color:var(--olive) !important }
+  .meal-nutrients>div :is(dt,dd) { color:inherit !important }
+  .meal-ingredients li { padding:12px 0 !important }
+  .assistant-result summary { min-height:48px; color:var(--accent) !important }
+
+  /* Progress and achievements */
   .milestone-count { display:grid !important; gap:10px; padding:6px 4px 20px !important; font-size:14px; color:var(--ink-secondary) }
   .milestone-count progress { appearance:none; width:100%; height:8px; border:0; background:var(--surface); border-radius:8px; overflow:hidden; accent-color:var(--accent) }
   .milestone-count progress::-webkit-progress-bar { background:var(--surface) }
@@ -213,6 +295,8 @@
   .medal-copy { flex:1; min-width:0 }
   .medal-row app-achievement-badge { flex:0 0 48px; height:48px !important }
   .medal-row .fraction { color:var(--ink-secondary) !important; font-size:13px }
+
+  /* Theme previews */
   .settings-wrap .appearance-section .appearance-option {
     display:grid !important; grid-template-columns:1fr auto; align-items:center; text-align:left;
     background:none !important; border:0 !important; padding:0 !important; gap:12px 4px !important; min-width:0;
@@ -231,63 +315,10 @@
   .appearance-section .appearance-option.selected .selection-dot {
     border-color:var(--accent) !important; background:var(--accent) !important; box-shadow:inset 0 0 0 3px var(--page-canvas) !important;
   }
-}
-}
-@layer review {
-@media (max-width:900px) {
   .settings-wrap .appearance-options { gap:20px 16px !important; padding:4px !important }
   .settings-wrap .appearance-option:not(:focus-visible) { outline:none !important }
   .settings-wrap .appearance-option .appearance-label { color:var(--ink) !important; padding-left:4px }
   .settings-wrap .appearance-option.selected .appearance-label { color:var(--accent) !important }
   .settings-wrap .segmented { background:var(--bg) !important }
-  .activity-goals-modal .ant-modal-close-x { display:none !important }
-  .measurement-editor .field label { white-space:nowrap; min-width:0 }
-  .measurement-editor .field label input { flex:1 1 auto; min-width:0 !important }
-  .measurement-editor .field label span { flex-shrink:0; white-space:nowrap !important }
-  .portion-editor .portion-amount { grid-template-columns:minmax(74px,1fr) minmax(0,2.4fr) !important; gap:8px }
-  .portion-editor .portion-units button { white-space:nowrap !important; padding-inline:2px !important }
-  .portion-editor .new-food {
-    display:grid !important; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:10px;
-    align-items:end; background:transparent !important; padding:0 !important;
-  }
-  .portion-editor .new-food .portion-code { display:block; min-width:0; margin:0; background:none !important; padding:0 !important }
-  .portion-editor .new-food .portion-code svg { display:none }
-  .portion-editor .new-food .portion-code input { width:100% !important; padding:0 8px !important; font-size:14px !important }
-  .portion-editor .portion-form { gap:14px !important }
-  .portion-editor .portion-facts { gap:10px !important; overflow:visible !important }
-  .portion-editor .portion-facts label { border:none !important; padding:0 !important }
-  .portion-editor .portion-footer { margin-top:auto !important; padding-top:0 !important }
-  .portion-editor .portion-footer:has(.text-button):not(:has(.destructive)) { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center }
-  .portion-editor .portion-footer .primary { padding-inline:8px !important }
-  .portion-editor .portion-footer .text-button { padding-inline:4px !important }
-  dialog.nutrition-editor.portion-sheet[open] { min-height:min(92dvh,804px) !important; box-sizing:border-box }
-  dialog.nutrition-editor.portion-editor[open] { height:auto !important; min-height:0 !important }
-  .nutrition-editor .photo-meals { width:calc(100% - 32px) !important; margin:0 auto 12px !important; flex-shrink:0 }
-  @media (max-width:350px) {
-    .portion-editor .portion-amount { grid-template-columns:74px minmax(0,1fr) !important }
-    .portion-editor .dialog-body { padding-inline:14px !important }
-    .portion-editor .portion-units button { font-size:12px !important }
-    .portion-editor .new-food { grid-template-columns:1fr 1fr; gap:8px }
-    .portion-editor .new-food .portion-code input { font-size:13px !important }
-    .dashboard-brand { font-size:20px !important }
-    .daily-art { flex-basis:50px }
-  }
-}
-}
-@layer review {
-@media (max-width:900px) {
-  .food-browser .find-panel > :not(.catalog-search) { flex-shrink:0 }
-  .food-browser .food-rows { overflow:visible !important; max-height:none !important }
-  .food-browser .dialog-body { scroll-padding-top:72px }
-  .food-browser .catalog-search { box-shadow:0 -4px 0 var(--bg) !important }
-  @media (max-height:740px) {
-    dialog.nutrition-editor.portion-editor[open] { max-height:100dvh !important; padding-bottom:max(8px,var(--safe-end)) !important }
-    .portion-editor .dialog-head { padding-top:0 !important }
-    .portion-editor .editor-heading p { display:none }
-    .portion-editor .portion-form { gap:8px !important }
-    .portion-editor .dialog-body { padding-block:4px !important }
-    .portion-editor .portion-facts { row-gap:6px !important }
-    .portion-editor .portion-facts label { min-height:0 !important }
-  }
 }
 }
