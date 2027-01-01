@@ -273,6 +273,7 @@
       } @else if (plan(); as p) {
         <div class="result-layout">
           <section class="plan-intro">
+            <img class="m-only plan-visual" [src]="planArt(p.days[activeDay()]?.name || p.split)" alt=""/>
             <div>
               <h1 #heading tabindex="-1">{{ p.name || p.split }}</h1>
               <p>{{ p.days.length }} days a week · {{ p.preferences.minutes }} min per session</p>

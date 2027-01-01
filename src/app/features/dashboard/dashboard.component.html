@@ -7,7 +7,7 @@
         <app-menu />
         <span class="dashboard-brand">{{ selectedDateKey() === todayKey ? 'Today' : (selectedDate() | date:'EEE, d MMM') }}<small>Daily overview</small></span>
         <span class="header-art daily-art" aria-hidden="true"></span>
-        <a class="dashboard-account" routerLink="/account" aria-label="My account">
+        <a class="dashboard-account" routerLink="/account" aria-label="My account"> @if (avatar()) { <img class="home-avatar" [src]="avatar()" alt=""/> }
           <svg class="m-symbol m-only" aria-hidden="true" viewBox="0 0 24 24"><use href="images/rounded.svg#profile"/></svg>
           <svg width="30" height="30" viewBox="0 0 36 32" fill="currentColor" aria-hidden="true">
             <circle cx="18" cy="10" r="5"/>
@@ -16,7 +16,7 @@
         </a>
       </header>
 
-      <ft-week-calendar class="dashboard-week" [dayValues]="exerciseByDay()" [goal]="exerciseGoal()" [selected]="selectedDateKey()" [markedDates]="activityDates()"
+      <ft-week-calendar class="dashboard-week" [trainingDates]="trainingDates()" [dayValues]="exerciseByDay()" [goal]="exerciseGoal()" [selected]="selectedDateKey()" [markedDates]="activityDates()"
         (selectedChange)="selectCalendarDate($event)" />
 
       <div class="planner-actions" data-skeleton="block">
@@ -203,17 +203,7 @@
 
               <ng-template #assistantResultTemplate>
                 <div class="assistant-result" *ngIf="assistantResult() as result">
-                  <svg aria-hidden="true" class="m-only recipe-bowl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<circle cx="32" cy="32" r="32" fill="#74ac7d" opacity=".23"/>
-<path d="M9 31Q12 56 32 56T55 31" fill="#ce753f"/>
-<ellipse cx="32" cy="31" rx="23" ry="12" fill="#f3ad6f"/>
-<ellipse cx="32" cy="30" rx="20" ry="9" fill="#ffdfae"/>
-<path fill="#599939" d="M31 28Q11 31 12 13Q31 13 31 28M34 27Q33 7 52 12Q49 29 34 27"/>
-<path fill="#a3d449" d="M29 27Q20 11 31 6Q42 18 29 27"/>
-<g fill="#e6553b"><circle cx="22" cy="27" r="6"/><circle cx="40" cy="25" r="6"/></g>
-<g fill="#584385"><circle cx="28" cy="32" r="4"/><circle cx="36" cy="32" r="3"/><circle cx="46" cy="30" r="3"/></g>
-<path stroke="#ffd296" stroke-width="3" stroke-linecap="round" d="M16 40Q22 49 30 49" fill="none"/>
-</svg>
+                  <img class="m-only recipe-bowl" [src]="recipeImage(result.title)" alt=""/> <p class="dish-intro">{{ result.subtitle }}</p>
                   <header class="meal-heading">
                     <div>
                       <h4 #assistantHeading tabindex="-1">{{ result.title }}</h4>
@@ -267,5 +257,3 @@
     </main>
   </nz-layout>
 </nz-layout>
-
-<ft-welcome-tour />

@@ -43,32 +43,13 @@ export class AppMenuComponent {
   });
 
   readonly links: MenuLink[] = [
-    {
-      label: 'Progress',
-      icon: 'ft:progress',
-      path: '/progress',
-    },
-    {
-      label: 'Weight',
-      icon: 'ft:weight',
-      path: '/weight',
-    },
-    {
-      label: 'Measurements',
-      icon: 'ft:measure',
-      path: '/measurements',
-    },
-    {
-      label: 'Profile',
-      icon: 'ft:profile',
-      path: '/account',
-    },
-    {
-      label: 'Settings',
-      icon: 'ft:settings',
-      path: '/settings',
-    },
+    { label: 'Profile', icon: 'ft:profile', path: '/account' },
+    { label: 'Progress', icon: 'ft:progress', path: '/progress' },
     { label: 'Nutrition goals', icon: 'ft:nutrition', path: '/nutrition-goals' },
+    { label: 'Measurements', icon: 'ft:measure', path: '/measurements' },
+    { label: 'Weight', icon: 'ft:weight', path: '/weight' },
+    { label: 'Settings', icon: 'ft:settings', path: '/settings' },
+    { label: 'Contact Developer', icon: 'ft:contact', path: '/contact' },
   ];
 
   constructor() {

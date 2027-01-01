@@ -15,6 +15,7 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval } from 'rxjs';
+import { isWorkoutSession } from '../../../core/utils/workout-kind';
 import { WorkoutService } from '../../../core/services/workout.service';
 import { RunningSessionService } from '../../../core/services/running-session.service';
 import { ActivityDay, activityYear } from '../../../core/utils/activity-calendar';
@@ -51,6 +52,7 @@ export class ActivityCalendarComponent implements OnInit {
     ),
   );
   // Use 32 vertices even for short months so the browser can interpolate the two curves.
+  readonly lifetime = computed(()=>this.workouts.workouts().filter(isWorkoutSession).length);
   readonly sessionTrend = computed(() => {
     const days = this.month().days.filter(day => day.state !== 'future');
     let total = 0;

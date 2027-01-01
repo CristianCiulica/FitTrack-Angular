@@ -268,7 +268,7 @@
 
   <!-- REST -->
   <div class="live-body rest" *ngIf="state() === 'rest'">
-    <span class="rest-label">Rest</span>
+
     @if (confirmedSet()) {
       <small class="m-only confirmed-set">
         @if (currentWeight()) { {{ displayLoad(currentWeight()) | number:'1.0-2' }} {{ weightUnit() }} × }

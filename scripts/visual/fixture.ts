@@ -13,6 +13,7 @@ import { ApiService } from './app/core/services/api.service';
 import { localDateKey } from './app/core/utils/weight-progress';
 
 const query = new URLSearchParams(location.search);
+if(query.has('tour')) history.replaceState({fitTrackWelcome:true},'');
 const palette = query.get('theme');
 if (palette && ['light','dark','black','blue'].includes(palette)) localStorage.setItem('fittrack_theme', palette);
 installSelectionFeedback();

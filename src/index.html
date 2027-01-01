@@ -25,8 +25,7 @@
         (!['light', 'blue'].includes(choice) && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-      var canvas = dark ? (mobile && choice !== 'black' ? '#061b14' : '#000000')
-                        : (mobile && choice === 'blue' ? '#e3efff' : '#ffffff');
+      var canvas = dark ? '#000000' : '#ffffff';
       document.documentElement.style.setProperty('--page-canvas', canvas);
       document.documentElement.style.backgroundColor = canvas;
       document.querySelector('meta[name="theme-color"]').content = canvas;

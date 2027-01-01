@@ -35,10 +35,8 @@ describe('Theme preference', () => {
     window.history.replaceState({}, '', originalUrl);
   });
   it.each([
-    ['olive', 'dark', '#061b14'],
     ['dark', 'dark', '#000000'],
     ['light', 'light', '#ffffff'],
-    ['blue', 'light', '#e3efff'],
   ] as const)('restores the %s phone palette without changing its base scheme', (palette, scheme, color) => {
     systemDark = true;
     const service = TestBed.inject(ThemeService);
@@ -54,10 +52,10 @@ describe('Theme preference', () => {
     expect(service.theme()).toBe(scheme);
   });
 
-  it('keeps the existing green mobile background for legacy dark preferences', () => {
+  it('uses black for legacy dark preferences', () => {
     systemDark = true;
     localStorage.setItem(THEME_STORAGE_KEY, 'dark');
-    expect(TestBed.inject(ThemeService).palette()).toBe('olive');
+    expect(TestBed.inject(ThemeService).palette()).toBe('dark');
   });
 
   it('reveals from the selected control and cleans up after the transition', async () => {

@@ -270,6 +270,7 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
   }
 
   // GPS tracking logic
+  locationHelp = signal(false);
   startTracking() {
     if (this.isTracking || this.destroyed || this.recoveredRun) return;
     this.mapExpanded.set(false);
@@ -670,7 +671,7 @@ export class RunningComponent implements AfterViewInit, OnDestroy, OnInit {
 
     if (err.code === err.PERMISSION_DENIED) {
       this.statusText.set('Location permission denied.');
-      this.message.error('Location permission denied. Please enable it and try again.');
+      this.locationHelp.set(true);
       return;
     }
 

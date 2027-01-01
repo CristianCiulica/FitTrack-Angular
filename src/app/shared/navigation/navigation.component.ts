@@ -1,3 +1,4 @@
+import { WelcomeTour } from '../../features/dashboard/welcome-tour';
 import {captureCard} from '../card-motion';
 import { installEdgeScroll } from '../edge-scroll';
 import { Component, DestroyRef, ElementRef, HostListener, computed, inject, signal, viewChild } from '@angular/core';
@@ -9,14 +10,14 @@ import { FitTabBar } from '../glisse/controls';
 
 @Component({
   selector: 'ft-navigation',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, NzIconModule, FitTabBar],
+  imports: [WelcomeTour, RouterLink, RouterLinkActive, RouterOutlet, NzIconModule, FitTabBar],
   host: {
     '[class.ft-mountain-theme]': 'showMountainBg()',
     '[class.ft-gradient-theme]': 'gradientPage()',
     '[class.ft-dashboard-theme]': 'isDashboard()',
   },
   template: `
-    <aside [class.m-secondary]="!desktop() && !isRoot()">
+    <ft-welcome-tour /><aside [class.m-secondary]="!desktop() && !isRoot()">
       <div class="bar">
         <div class="wordmark">FitTrack<span>.</span></div>
         @if (desktop()) {

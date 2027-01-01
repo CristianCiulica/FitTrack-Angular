@@ -1,78 +1,104 @@
-import { Component, ElementRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, HostListener, afterNextRender, inject, signal } from '@angular/core';
+import { Router, NavigationEnd } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../core/services/auth.service';
-import { FitnessArt } from '../onboarding/fitness-art';
 
 @Component({
-  selector: 'ft-welcome-tour',
-  imports: [FitnessArt],
-  template: `
-    <dialog #tour class="ft-tour" aria-labelledby="tour-heading" aria-describedby="tour-details"
-      (cancel)="finish()" (keydown.arrowleft)="move(-1)" (keydown.arrowright)="move(1)">
-      <header>
-        <span>FitTrack · {{ index() + 1 }} of {{ stops.length }}</span>
-        <button type="button" (click)="finish()">Skip tour</button>
-      </header>
-      <div aria-live="polite" aria-atomic="true">
-        @for (stop of [stops[index()]]; track stop.icon) {
-          <section animate.enter="ft-tour-enter">
-            <ft-fitness-art [stage]="stop.icon" />
-            <h2 id="tour-heading">{{ stop.title }}</h2>
-            <p id="tour-details">{{ stop.copy }}</p>
-          </section>
-        }
-      </div>
-      <nav aria-label="Tour topics">
-        @for (stop of stops; track stop.icon; let i = $index) {
-          <button type="button" [attr.aria-current]="i === index() ? 'step' : null" (click)="index.set(i)">
-            <span><svg class="m-symbol" viewBox="0 0 24 24" aria-hidden="true"><use [attr.href]="'images/rounded.svg#' + stop.icon"/></svg></span>
-            {{ stop.name }}
-          </button>
-        }
-      </nav>
-      <footer>
-        <button type="button" [disabled]="!index()" (click)="move(-1)">Back</button>
-        <button type="button" class="ft-next" autofocus (click)="next()">{{ index() === stops.length - 1 ? 'Explore FitTrack' : 'Next' }}</button>
-      </footer>
-    </dialog>
-  `
+ selector:'ft-welcome-tour',
+ template:`
+ @if (box(); as rect) {
+   <div class="spot" [style.top.px]="rect.top" [style.left.px]="rect.left" [style.width.px]="rect.width" [style.height.px]="rect.height"></div>
+   <button class="skip" (click)="finish()">Skip tour</button>
+   <section role="status" [style.bottom.px]="rect.bottom">
+   <small>FitTrack · {{step()+1}} / {{stops.length}}</small>
+   <h2>{{stops[step()][1]}}</h2>
+   {{stops[step()][2]}}
+   </section>
+ }`,
+ styles:`
+ :host{pointer-events:none;position:fixed;inset:0;z-index:2147483640;overflow:hidden}
+ .spot,.skip,section{position:absolute;border-radius:22px}
+ .spot{box-shadow:0 0 0 200vmax #030913b8;outline:2px solid #b1ceff}
+ .skip{pointer-events:auto;top:max(env(safe-area-inset-top),16px);right:16px;background:#172440;color:white;padding:12px 18px;border:0}
+ section{left:16px;right:16px;background:#e4eeff;color:#10294b;padding:18px;font-size:15px;line-height:1.45}
+ h2{color:inherit;margin:4px 0;font-size:21px}
+ @media(prefers-reduced-motion:no-preference){.spot{animation:pulse 1.5s ease-in-out infinite}@keyframes pulse{50%{outline-offset:5px;outline-color:#fff}}}`
 })
 export class WelcomeTour {
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('tour');
-  private readonly auth = inject(AuthService);
-  private key = '';
-  readonly index = signal(0);
-  readonly stops = [
-    { icon: 'home', name: 'Home', title: 'Your day at a glance', copy: 'Track your goals, log water and check your meals. Tap a date to look back at another day.' },
-    { icon: 'history', name: 'History', title: 'See how far you’ve come', copy: 'Find past workouts and runs by month. Open any session to review the details.' },
-    { icon: 'workout', name: 'Workout', title: 'Start your first session', copy: 'Pick a routine or build your own. Log sets and reps as you go, with a timer for every rest.' },
-    { icon: 'run', name: 'Run', title: 'Take your workout outside', copy: 'Tap Start run and allow location access to record your route, distance and pace.' },
-    { icon: 'apple', name: 'Nutrition', title: 'Keep track of meals', copy: 'Search for foods or scan a barcode. Your diary shows how much energy, protein, carbs and fat you’ve logged.' },
-  ];
-
-  constructor() {
-    // Only the successful mobile setup navigates with this flag. Existing accounts never see a prompt.
-    afterNextRender(() => {
-      if (!history.state?.fitTrackWelcome || !this.auth.currentUserId) return;
-      this.key = 'fittrack.tour.v1.' + this.auth.currentUserId;
-      try { if (localStorage.getItem(this.key)) return; } catch { /* private browsing */ }
-      this.dialog().nativeElement.showModal();
-    });
-  }
-
-  move(delta: number) {
-    this.index.update(i => Math.max(0, Math.min(this.stops.length - 1, i + delta)));
-  }
-
-  next() {
-    if (this.index() === this.stops.length - 1) this.finish();
-    else this.move(1);
-  }
-
-  finish() {
-    this.dialog().nativeElement.close();
-    try { localStorage.setItem(this.key, 'done'); } catch { /* private browsing */ }
-    if (history.state?.fitTrackWelcome) {
-      history.replaceState({ ...history.state, fitTrackWelcome: false }, '');
-    }
-  }
+ private auth=inject(AuthService);
+ private router=inject(Router);
+ private timer?:number;
+ private observer?:ResizeObserver;
+ private target?:HTMLElement;
+ private pending=false;
+ private frame=0;
+ private active=false;
+ step=signal(0);
+ box=signal<{left:number;top:number;width:number;height:number;bottom:number}|null>(null);
+ stops=[
+ ['workouts','See your history','Tap History to review past workouts, runs and progress.'],
+ ['start-workout','Choose a workout','Tap Workout to find a plan or start a single session.'],
+ ['running','Record a run','Tap Run to explore GPS tracking and live pace.'],
+ ['nutrition','Track your meals','Tap Nutrition to log food and check calories.'],
+ ['dashboard','You’re ready!','Tap Home to see your daily goals and log water.']
+ ];
+ constructor(){
+   inject(DestroyRef).onDestroy(()=>this.finish());
+   this.router.events.pipe(takeUntilDestroyed()).subscribe(e=>{
+     if(e instanceof NavigationEnd){
+       if(!this.active){this.start();return}
+       if(!this.pending || e.urlAfterRedirects.split('?')[0]!=='/'+this.stops[this.step()][0]){this.finish();return}
+       this.pending=false;
+       if(this.step()===this.stops.length-1){this.finish();return}
+       this.step.update(i=>i+1);
+       this.locate();
+     }
+   });
+   afterNextRender(()=>this.start());
+ }
+ private start(){
+   if(this.active||!history.state?.fitTrackWelcome||!this.auth.currentUserId||innerWidth>900)return;
+   const key='fittrack.tour.v1.'+this.auth.currentUserId;
+   history.replaceState({...history.state,fitTrackWelcome:false},'');
+   try{if(localStorage.getItem(key))return;localStorage.setItem(key,'shown')}catch{}
+   this.active=true;
+   this.timer=window.setTimeout(()=>this.finish(),60000);
+   document.addEventListener('click',this.guard,true);
+   document.addEventListener('touchmove',this.block,{passive:false});
+   this.locate();
+ }
+ private block=(e:Event)=>e.preventDefault();
+ private guard=(e:MouseEvent)=>{
+   if(!(e.target instanceof Element)||e.target.closest('ft-welcome-tour .skip'))return;
+   if(!this.pending&&this.target?.contains(e.target)){this.pending=true;return}
+   e.stopImmediatePropagation();e.preventDefault();
+ };
+ @HostListener('window:resize')
+ locate(){
+   if(!this.active)return;
+   cancelAnimationFrame(this.frame);
+   this.frame=requestAnimationFrame(()=>{
+     const item=document.querySelector<HTMLElement>('.m-dock a[href="/'+this.stops[this.step()][0]+'"]');
+     if(!item?.offsetWidth){this.finish();return}
+     if(this.target!==item){
+       this.target=item;
+       this.observer?.disconnect();
+       this.observer=new ResizeObserver(()=>this.locate());
+       this.observer.observe(item);
+       item.focus({preventScroll:true});
+     }
+     const {left,top,width,height}=item.getBoundingClientRect();
+     this.box.set({left,top,width,height,bottom:innerHeight-top+18});
+   });
+ }
+ @HostListener('document:keydown.escape')
+ finish(){
+   this.active=false;
+   this.observer?.disconnect();
+   clearTimeout(this.timer);
+   cancelAnimationFrame(this.frame);
+   document.removeEventListener('click',this.guard,true);
+   document.removeEventListener('touchmove',this.block);
+   this.box.set(null);
+ }
 }

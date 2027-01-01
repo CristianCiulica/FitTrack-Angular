@@ -78,6 +78,7 @@ export const routes: Routes = [
         loadChildren: () => import('./features/account/account.routes').then((m) => m.accountRoutes),
       },
       { path: 'measurements', title: 'Body measurements · FitTrack', canActivate: [authGuard, onboardingGuard], loadComponent: () => import('./features/measurements/measurements.component').then(m => m.MeasurementsComponent) },
+      { path: 'contact', title:'Contact Developer · FitTrack', canActivate:[authGuard], loadComponent:()=>import('./features/contact').then(m=>m.Contact) },
       { path: 'weight', title: 'Weight history · FitTrack', canActivate: [authGuard, onboardingGuard], loadComponent: () => import('./features/weight/weight.component').then(m => m.WeightComponent) },
       {
         path: 'settings',

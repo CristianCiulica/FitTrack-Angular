@@ -86,13 +86,7 @@
           </section>
           @if (logs().length > limit()) {<button (click)="limit.set(limit()+8)">Show more</button>}
         }
-        <details class="panel guide">
-          <summary>How to measure</summary>
-          <p>Use a flexible tape, snug without pressing into the skin. Use the same position and time of day each time.</p>
-          @for (site of sites; track site.key) {
-            @if (!site.key.startsWith('right')) { <p><b>{{site.name.replace('Left ', '') | titlecase}}</b> · {{site.tip}}</p> }
-          }
-        </details>
+
       }
     </div>
   </nz-content>
@@ -156,7 +150,7 @@
       <button type="button" aria-label="Close" [disabled]="busy()" (click)="editor.close()" data-window="close"></button>
     </div>
     <div class="workspace" [class.detail]="area()">
-      <ng-container *ngTemplateOutlet="map; context: {editing: true}" />
+      @if (area() || showMap()) { <ng-container *ngTemplateOutlet="map; context: {editing: true}" /> }
       <fieldset [disabled]="busy()">
         <label class="date">Date<input type="date" name="date" min="1900-01-01" [max]="today()" [disabled]="dirty" [ngModel]="date" (ngModelChange)="loadDay($event)"/></label>
         @if (area(); as active) {
@@ -176,8 +170,8 @@
             } @else { <p>No earlier measurements for this area.</p> }
           </div>
         } @else {
-          <h2>Body areas</h2>
-          <p>Choose an area to zoom in or enter values below.</p>
+          <button class="map-switch" type="button" (click)="showMap.set(!showMap())">{{showMap() ? "Hide body map" : "Show body map"}}</button><h2>Body areas</h2>
+          <p>Enter one or more measurements below.</p>
         }
         <div class="fields">
           @for (site of sites; track site.key) {

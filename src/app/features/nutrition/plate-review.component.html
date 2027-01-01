@@ -191,6 +191,11 @@
       Photo sent to OpenAI · avoid personal details
     </p>
   } @else if (items().length) {
+<footer>
+      <button type="button" class="primary" [disabled]="!valid() || saving()" (click)="confirm()">
+        {{ saving() ? 'Adding meal…' : 'Add meal' }} · {{ meal() }}
+      </button>
+    </footer>
     @if (valid()) {
       <div class="total" aria-live="polite">
         <div>
@@ -259,10 +264,6 @@
     @if (!valid() && grams() >= 0) {
       <p role="alert">Check the total weight, food names and nutrition values.</p>
     }
-    <footer>
-      <button type="button" class="primary" [disabled]="!valid() || saving()" (click)="confirm()">
-        {{ saving() ? 'Adding meal…' : 'Add meal' }} · {{ meal() }}
-      </button>
-    </footer>
+
   }
 </fieldset>

@@ -1,67 +1,51 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
+import { Subject } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService } from '../../core/services/auth.service';
 import { WelcomeTour } from './welcome-tour';
 
-describe('First visit tour', () => {
-  const storageKey = 'fittrack.tour.v1.demo';
-  const original = history.state;
-
-  afterEach(() => {
-    localStorage.removeItem(storageKey);
-    history.replaceState(original, '');
-    TestBed.resetTestingModule();
-  });
-
-  function open(welcome: boolean) {
-    history.replaceState({ fitTrackWelcome: welcome }, '');
-    const fixture = TestBed.createComponent(WelcomeTour);
-    const dialog = fixture.nativeElement.querySelector('dialog');
-    dialog.showModal = vi.fn();
-    dialog.close = vi.fn();
-    fixture.detectChanges();
-    TestBed.tick();
-    return { component: fixture.componentInstance, dialog };
-  }
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [WelcomeTour],
-      providers: [
-        { provide: AuthService, useValue: { currentUserId: 'demo' } },
-        { provide: Router, useValue: { navigate: vi.fn() } },
-      ],
-    });
-  });
-
-  it('does not interrupt a normal dashboard visit', () => {
-    expect(open(false).dialog.showModal).not.toHaveBeenCalled();
-  });
-
-  it('allows skipping without changing the route or navigating to a plan', () => {
-    const { component } = open(true);
-    component.finish();
-    expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
-    expect(open(true).dialog.showModal).not.toHaveBeenCalled();
-  });
-
-  it('visits each topic and dismisses permanently on the last one', () => {
-    const { component, dialog } = open(true);
-    expect(dialog.showModal).toHaveBeenCalledOnce();
-    component.move(-1);
-    expect(component.index()).toBe(0);
-    for (let i = 0; i < component.stops.length; i++) {
-      TestBed.tick();
-      expect(component.index()).toBe(i);
-      const actions = dialog.querySelectorAll('footer button');
-      expect(actions).toHaveLength(2);
-      expect(actions[0].disabled).toBe(i === 0);
-      expect(dialog.textContent).not.toContain('Open Push Pull Legs');
-      component.next();
-    }
-    expect(dialog.close).toHaveBeenCalledOnce();
-    expect(history.state.fitTrackWelcome).toBe(false);
-    expect(open(true).dialog.showModal).not.toHaveBeenCalled();
-  });
+describe('First visit tour',()=>{
+ const key='fittrack.tour.v1.demo', original=history.state;
+ const events=new Subject<NavigationEnd>();
+ const dock=document.createElement('nav');
+ beforeEach(()=>{
+   vi.stubGlobal('innerWidth',390);
+   vi.stubGlobal('ResizeObserver',class {observe(){} disconnect(){}});
+   vi.stubGlobal('requestAnimationFrame',(fn:FrameRequestCallback)=>{fn(0);return 1});
+   dock.className='m-dock';
+   document.body.append(dock);
+   TestBed.configureTestingModule({providers:[
+     {provide:AuthService,useValue:{currentUserId:'demo'}},{provide:Router,useValue:{events}}
+   ]});
+ });
+ afterEach(()=>{
+   TestBed.resetTestingModule();vi.unstubAllGlobals();dock.remove();dock.replaceChildren();
+   history.replaceState(original,'');localStorage.removeItem(key);
+ });
+ function visit(welcome:boolean){
+   history.replaceState({fitTrackWelcome:welcome},'');
+   const fixture=TestBed.createComponent(WelcomeTour);
+   const tour=fixture.componentInstance;
+   for(const [path] of tour.stops){
+     const link=document.createElement('a');link.href='/'+path;
+     Object.defineProperty(link,'offsetWidth',{value:64});
+     link.onclick=e=>e.preventDefault();dock.append(link);
+   }
+   fixture.detectChanges();TestBed.tick();return tour;
+ }
+ it('leaves returning users alone',()=>expect(visit(false).box()).toBeNull());
+ it('remembers skip',()=>{
+   const tour=visit(true);expect(tour.box()).toBeTruthy();tour.finish();
+   expect(visit(true).box()).toBeNull();
+ });
+ it('advances on each highlighted link and finishes at home',()=>{
+   const tour=visit(true);
+   tour.stops.forEach(([path],i)=>{
+     expect(tour.step()).toBe(i);
+     (dock.children[i] as HTMLElement).click();
+     events.next(new NavigationEnd(i,'/'+path,'/'+path));
+   });
+   expect(tour.box()).toBeNull();expect(visit(true).box()).toBeNull();
+ });
 });

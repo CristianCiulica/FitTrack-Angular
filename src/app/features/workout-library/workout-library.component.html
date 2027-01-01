@@ -358,7 +358,7 @@
                     <article>
                       <div>
                         <span class="exercise-order">{{
-                          ($index + 1).toString().padStart(2, '0')
+                          $index + 1
                         }}</span>
                         <div>
                           <h4>{{ exercise.name }}</h4>
@@ -458,7 +458,7 @@
                 <article>
                   <div>
                     <span class="exercise-order">{{
-                      ($index + 1).toString().padStart(2, '0')
+                      $index + 1
                     }}</span>
                     <div>
                       <h4>{{ exercise.name }}</h4>
@@ -559,8 +559,7 @@
               }
             }
           } @else {
-            <span class="program-footer-hint">Compounds first · Isolations last</span
-            ><button
+            <button
               type="button"
               class="library-primary"
               [disabled]="!selectedRoutine()"

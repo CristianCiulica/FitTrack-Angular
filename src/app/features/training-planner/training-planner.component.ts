@@ -1,3 +1,4 @@
+import { workoutArt } from '../../shared/workout-art';
 import { CommonModule } from '@angular/common';
 import {
   Component,
@@ -49,6 +50,7 @@ import { savedTrainingPlans, trainingPlanWorkouts } from './training-plan-storag
   styleUrls: ['./training-planner-result.scss', './training-planner.component.scss'],
 })
 export class TrainingPlannerComponent {
+  readonly planArt = workoutArt;
   @ViewChild('launcher') private launcher!: FitAction;
   @ViewChild('dialog') private dialog!: ElementRef<HTMLDialogElement>;
   @ViewChild('screen') private screen!: ElementRef<HTMLElement>;

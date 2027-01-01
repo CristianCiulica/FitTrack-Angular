@@ -5,7 +5,7 @@ import { chromium, webkit, devices } from 'playwright';
 
 const origin = 'http://127.0.0.1:4220';
 const roots = ['dashboard', 'workouts', 'start-workout', 'running', 'nutrition'];
-const secondary = ['nutrition-goals', 'progress', 'account', 'measurements', 'weight', 'settings'];
+const secondary = ['nutrition-goals', 'progress', 'account', 'measurements', 'weight', 'settings','contact'];
 const pages = ['auth/login', 'auth/register', 'onboarding', ...roots, ...secondary, 'privacy-policy.html', 'delete-account.html'];
 await mkdir('__screenshots__', { recursive: true });
 const failures = [];
@@ -21,7 +21,7 @@ for (const [engine, device, width, height, theme] of [
   const browser = await engine.launch();
   try {
     const context = await browser.newContext({ ...devices[device], viewport:{ width, height }, colorScheme:['dark','black'].includes(theme) ? 'dark' : 'light', deviceScaleFactor:1 });
-    const canvasColor = {light:'rgb(255, 255, 255)', dark:'rgb(6, 27, 20)', black:'rgb(0, 0, 0)', blue:'rgb(227, 239, 255)'}[theme];
+    const canvasColor = {light:'rgb(255, 255, 255)', dark:'rgb(0, 0, 0)', black:'rgb(0, 0, 0)', blue:'rgb(255, 255, 255)'}[theme];
     context.setDefaultTimeout(12000);
     await context.route('**/*', route => {
       const url = new URL(route.request().url());
@@ -313,6 +313,8 @@ for (const [engine, device, width, height, theme] of [
           }
           if (path === 'measurements') {
             await page.locator('.toolbar .primary').click();
+            await capture('fields','.measurement-editor .map-switch');
+            await page.locator('.measurement-editor .map-switch').click();
             const legend = page.locator('.measurement-editor[open] .body-legend');
             await legend.waitFor({state:'visible'});
             assert.equal(await legend.locator('button').count(),13);
@@ -349,10 +351,8 @@ for (const [engine, device, width, height, theme] of [
               await page.locator('.feedback-toggle[aria-checked=true]').waitFor();
             }
             const palettes = [
-              ['Olive', 'rgb(6, 27, 20)', 'dark'],
               ['Dark', 'rgb(0, 0, 0)', 'dark'],
               ['Light', 'rgb(255, 255, 255)', 'light'],
-              ['Blue', 'rgb(227, 239, 255)', 'light'],
             ];
             const options = page.locator('[aria-label="Appearance"] .appearance-option');
             assert.deepEqual((await options.locator('.appearance-label').allTextContents()).map(label => label.trim()),
@@ -379,6 +379,17 @@ for (const [engine, device, width, height, theme] of [
               if (process.env.FITTRACK_SCREENSHOTS === '1') await capture(label, '.appearance-option.selected');
             }
           }
+        }
+        if (width===390 && path==='dashboard') {
+          await page.goto(origin+'/dashboard?tour=1&theme=dark');
+          await page.locator('ft-welcome-tour .skip').waitFor();
+          for(const [index,route] of ['workouts','start-workout','running','nutrition','dashboard'].entries()){
+            await page.waitForTimeout(600);
+            await capture('tour-'+index, 'ft-welcome-tour .spot');
+            await page.locator('.m-dock a[href="/'+route+'"]').click();
+            await page.waitForURL('**/'+route);
+          }
+          await page.locator('ft-welcome-tour .skip').waitFor({state:'hidden'});
         }
         assert.deepEqual(errors, []);
         console.log('PASS',id);

@@ -18,7 +18,7 @@
     My foods
   </button>
 </header>
-  <ft-week-calendar class="dashboard-week" [dayValues]="dayCalories()" [goal]="target() ?? 0"
+  <ft-week-calendar class="dashboard-week" [trainingDates]="trainingDates()" [dayValues]="dayCalories()" [goal]="target() ?? 0"
     label="Diary calendar"
     markerLabel="food logged"
     [selected]="date()"
@@ -229,7 +229,7 @@
               <small>{{ items[0]?.food?.name || 'Nothing logged yet' }}{{ items.length > 1 ? ' + ' + (items.length - 1) : '' }}</small>
             </span>
             <span>{{ summary.incomplete.kcal ? '—' : (summary.values.kcal | number:'1.0-1') }} kcal</span>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            <span class="see-meal">{{ expandedMeal() === meal.id ? 'Hide' : 'See your' }} {{ meal.name.toLowerCase() }}</span>
           </button>
           <div class="meal-heading">
             <h2><span class="m-only meal-symbol" aria-hidden="true">

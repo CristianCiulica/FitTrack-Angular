@@ -111,7 +111,10 @@
       @if (!failed()) {
         @let trend = sessionTrend();
         <figure class="session-trend" [attr.aria-hidden]="loading() ? true : null">
-          <figcaption>Sessions to date <strong>{{trend.total}}</strong></figcaption>
+          <figcaption>Sessions to date <strong>{{lifetime()}}</strong></figcaption>
+          <ol class="session-milestones">@for (target of [10,50,100]; track target) {
+            <li [class.earned]="lifetime()>=target">{{ lifetime()>=target ? '✓ ' : '' }}{{target}}<small> workouts</small></li>
+          }</ol><small>This month · {{trend.total}} sessions</small>
           <svg viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true">
             <path d="M4 54H316M4 30H316M4 6H316" stroke="var(--hairline)" stroke-dasharray="3 4"/>
             <path class="curve" [attr.d]="trend.path" fill="none" stroke="currentColor" stroke-width="2.5"

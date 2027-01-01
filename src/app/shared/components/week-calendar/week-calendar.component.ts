@@ -49,6 +49,7 @@ export class WeekCalendarComponent {
   readonly today = input(localDateKey());
   readonly label = input('Activity calendar');
   readonly markerLabel = input('activity recorded');
+  readonly trainingDates = input<ReadonlySet<string>>(new Set());
   readonly markedDates = input<ReadonlySet<string>>(new Set());
   readonly min = input('');
   readonly max = input('');

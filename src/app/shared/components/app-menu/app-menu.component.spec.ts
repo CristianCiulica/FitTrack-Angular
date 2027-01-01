@@ -60,7 +60,7 @@ describe('Mobile navigation lifecycle', () => {
     first.nativeElement.querySelector('.hamburger').click();
     first.detectChanges();
     expect(document.querySelector('.ant-drawer-open')).not.toBeNull();
-    expect(document.querySelectorAll('#mobile-navigation .menu-link')).toHaveLength(6);
+    expect(document.querySelectorAll('#mobile-navigation .menu-link')).toHaveLength(7);
     first.destroy();
     const refreshed = TestBed.createComponent(AppMenuComponent);
     refreshed.detectChanges();
@@ -100,12 +100,7 @@ describe('Mobile navigation lifecycle', () => {
     fixture.detectChanges();
     const paths = fixture.componentInstance.links.map((link) => link.path);
     expect(paths).toEqual([
-      '/progress',
-      '/weight',
-      '/measurements',
-      '/account',
-      '/settings',
-      '/nutrition-goals',
+      '/account', '/progress', '/nutrition-goals', '/measurements', '/weight', '/settings', '/contact',
     ]);
     expect(fixture.componentInstance.isCurrent('/progress')).toBe(true);
     fixture.destroy();

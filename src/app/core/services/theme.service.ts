@@ -4,8 +4,8 @@ import { DOCUMENT } from '@angular/common';
 import { computed, DestroyRef, Injectable, inject, signal } from '@angular/core';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
-export const mobileThemes = ['olive', 'dark', 'light', 'blue'] as const;
-type Palette = typeof mobileThemes[number];
+export const mobileThemes = ['dark', 'light'] as const;
+type Palette = typeof mobileThemes[number] | 'olive' | 'blue';
 type Choice = Palette | 'system';
 const canvasColors: Record<Palette, string> = {
   olive: '#061b14', dark: '#000000', light: '#ffffff', blue: '#e3efff',
@@ -45,7 +45,7 @@ export class ThemeService {
   readonly palette = computed(() => {
     const choice = this.selected();
     if (!this.mobile()) return this.resolved();
-    return choice === 'system' ? (this.resolved() === 'dark' ? 'olive' : 'light') : choice;
+    const mode = baseTheme(choice); return mode === 'system' ? this.resolved() : mode;
   });
   readonly theme = this.resolved.asReadonly();
 

@@ -49,6 +49,7 @@ const endpoint = '/me/measurements';
   styleUrl: './measurements.component.scss',
 })
 export class MeasurementsComponent {
+ readonly showMap = signal(false);
   private readonly api = inject(ApiService);
   private readonly profile = inject(ProfileService);
   private readonly destroy = inject(DestroyRef);

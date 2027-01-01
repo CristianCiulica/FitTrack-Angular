@@ -1,3 +1,5 @@
+import { WorkoutService } from '../../core/services/workout.service';
+import { isWorkoutSession } from '../../core/utils/workout-kind';
 import { vibrate } from '../../core/utils/haptics';
 import {SwipeAction,fly} from '../../shared/motion';
 import { HandoffDirective } from '../../shared/handoff.directive';
@@ -88,6 +90,8 @@ function networkFailure(error: unknown) {
   styleUrl: './nutrition.component.scss',
 })
 export class NutritionComponent {
+  private readonly trainingLog = inject(WorkoutService);
+  readonly trainingDates = computed(()=>new Set(this.trainingLog.workouts().filter(isWorkoutSession).map(w=>(w.date??'').slice(0,10))));
   private readonly zone = inject(NgZone);
   private readonly api = inject(ApiService);
   private readonly profile = inject(ProfileService);
