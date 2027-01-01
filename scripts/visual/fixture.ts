@@ -49,7 +49,7 @@ appConfig.providers.push(
   { provide: Auth, useValue: { currentUser: guest ? null : user } },
   { provide: AuthService, useValue: { currentUser: signal(guest ? null : user), currentUserId: user.uid, isLoggedIn$: of(!guest) } },
   { provide: ApiService, useValue: { get, getOnce: (path: string) => path === '/nutrition/plate' ? of({remaining: 3,correctionAvailable:true}) : get(path), patch: get, post: (path: string, data: object) => path === '/workouts' ? of({workout:{...data,id:'sample-session'}}) : path === '/nutrition/plate'
-    ? of({ items: [{name:'Chicken and rice', grams:360, kcal:480, protein:42, carbs:56, fat:10}], uncertainty:'Check portion size.' })
+    ? of({ items: [{name:'Chicken and rice', grams:360, kcal:133, protein:11.7, carbs:15.6, fat:2.8}], uncertainty:'Check portion size.' })
     : get(), put: (path: string, data: object) => path.startsWith('/me/measurements/')
     ? of({entry:{...data,date:path.split('/').pop(),revision:1}}) : get(), delete: get } },
 );

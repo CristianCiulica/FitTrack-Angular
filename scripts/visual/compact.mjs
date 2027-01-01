@@ -339,6 +339,8 @@ for (const [engine, device, width, height, theme] of [
               await page.locator('app-plate-review input[type=file]').setInputFiles({name:'meal.webp',mimeType:'image/webp',buffer:Buffer.from(data)});
               await page.locator('app-plate-review .primary').click();
               await capture('review','app-plate-review .total');
+              await page.locator('app-plate-review .item').first().evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+              await capture('detected','app-plate-review .item');
             }
             assert.equal(await page.locator('app-plate-review .weight').evaluate(el => getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
           }

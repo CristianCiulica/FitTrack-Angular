@@ -195,7 +195,7 @@
  <div class="geo-shade"><section role="alertdialog" aria-modal="true" aria-label="Location access">
  <h2>Allow location access</h2>
  <p>FitTrack needs your location to record a route. Turn on Location in your phone settings, then allow location for this site in your browser’s site settings.</p>
- <button (click)="locationHelp.set(false)">Cancel</button>
- <button (click)="locationHelp.set(false);startTracking()">Try again</button>
+ <button type="button" (click)="locationHelp.set(false)">Cancel</button>
+ <button type="button" (click)="locationHelp.set(false);startTracking()">Try again</button>
  </section></div>
 }

@@ -266,3 +266,19 @@
    body .geo-shade section button:last-child{background:#0b57d0;color:white}
  }
 }
+@layer phone {
+ html body .geo-shade{position:fixed!important;inset:0!important;z-index:2147483600!important;display:flex!important;align-items:flex-end!important;padding:0!important}
+ html body .geo-shade section[role=alertdialog]{
+   display:block!important;box-sizing:border-box!important;padding:24px 20px max(26px,env(safe-area-inset-bottom))!important;
+   border-radius:28px 28px 0 0!important;background:var(--page-canvas)!important;color:var(--ink)!important;
+   width:100%!important;max-width:500px!important;margin:0 auto!important;text-align:left!important;
+ }
+ html body .geo-shade section[role=alertdialog] p{margin:12px 0 20px!important;font-size:16px!important;line-height:1.5!important}
+ html body .geo-shade section[role=alertdialog] button[type=button]{
+   display:inline-flex!important;align-items:center!important;justify-content:center!important;position:static!important;
+   width:47%!important;max-width:none!important;min-width:0!important;height:52px!important;aspect-ratio:auto!important;
+   border:0!important;border-radius:28px!important;margin:0!important;padding:0 10px!important;
+   color:#103663!important;background:#d7e8ff!important;font-size:16px!important
+ }
+ html body .geo-shade section[role=alertdialog] button[type=button]:last-child{margin-left:5%!important;color:white!important;background:#0b57d0!important}
+}
