@@ -431,15 +431,40 @@ export class NutritionComponent {
     this.scanning.set(camera);
     this.changeDetector?.detectChanges();
     this.dialog().nativeElement.showModal();
+    if (!camera) this.slideEditor(false);
     if (camera) void this.startCamera();
   }
 
+  private leaving = false;
+  private motion?: Animation;
+
+  private slideEditor(exit: boolean) {
+    const sheet = this.dialog().nativeElement;
+    if (!sheet.open || !sheet.animate || !sheet.matches('.food-browser, .meal-photo') ||
+        !matchMedia('(max-width: 900px) and (prefers-reduced-motion: no-preference)').matches) return;
+    const start = getComputedStyle(sheet).translate;
+    this.motion?.cancel();
+    this.motion = sheet.animate(
+      { translate: exit ? [start, '0 100%'] : ['0 100%', '0 0'] },
+      { duration: exit ? 220 : 300, easing: exit ? 'cubic-bezier(.4,0,1,1)' : 'cubic-bezier(.2,0,0,1)' }
+    );
+    return this.motion;
+  }
+
   close() {
-    if (this.busy()) return;
+    if (this.busy() || this.leaving) return;
     this.stopCamera();
     this.invalidateCatalog();
     this.quantity().nativeElement.close();
-    this.dialog().nativeElement.close();
+    const sheet = this.dialog().nativeElement;
+    const slide = this.slideEditor(true);
+    if (!slide) return sheet.close();
+    this.leaving = true;
+    const finish = () => {
+      this.leaving = false;
+      sheet.close();
+    };
+    slide.onfinish = slide.oncancel = finish;
   }
   editorClosed() {
     if (this.dialog().nativeElement.open) return;
@@ -460,7 +485,9 @@ export class NutritionComponent {
     this.invalidateCatalog();
     this.editorError.set('');
     this.pane.set('photo');
+    this.changeDetector?.detectChanges();
     this.dialog().nativeElement.scrollTop = 0;
+    this.slideEditor(false);
   }
 
   async savePlate(rows: PlateRow[]) {

@@ -1,0 +1,293 @@
+@layer review {
+@media (max-width:900px) {
+  /* All four selectors keep every choice visible, including the long first meal. */
+  :is(.history-filters,.library-tabs,.portion-meals,.portion-units,.photo-meals,.settings-wrap .segmented) {
+    display:flex !important;
+    flex-wrap:nowrap !important;
+    width:100% !important;
+    max-width:100% !important;
+    box-sizing:border-box !important;
+    padding:4px !important;
+    gap:2px !important;
+    border:0 !important;
+    border-radius:28px !important;
+    background:var(--surface) !important;
+    overflow:clip !important;
+    min-height:52px !important;
+  }
+  :is(.history-filters,.library-tabs,.portion-meals,.portion-units,.photo-meals,.settings-wrap .segmented)>button {
+    border:0 !important;
+    min-height:44px !important;
+    border-radius:24px !important;
+    font-size:clamp(13px,4vw,15px) !important;
+    padding-inline:3px !important;
+    background:transparent !important;
+    color:var(--ink-secondary) !important;
+  }
+  .portion-group { min-inline-size:0 !important }
+  :is(.portion-meals,.photo-meals,.portion-units)>button { flex:1 0 auto !important; font-size:clamp(12px,3.55vw,15px) !important }
+  :is(.history-filters,.library-tabs,.portion-meals,.portion-units,.photo-meals,.settings-wrap .segmented)>button[aria-pressed=true] {
+    color:var(--on-primary) !important;
+    background:var(--accent) !important;
+  }
+  .desktop-history { display:none }
+  .header-art {
+    display:block !important;
+    height:54px;
+    flex:0 0 clamp(64px,25vw,112px);
+    margin-left:auto !important;
+    background:right center/contain no-repeat;
+  }
+  .history-art { background-image:url('../../public/images/history-clock.svg') }
+  .daily-art { background-image:url('../../public/images/home-kit.svg'); flex-basis:clamp(52px,20vw,94px) }
+  .dashboard-mobile-header .dashboard-account { margin-left:0 !important; flex-shrink:0 }
+  .dashboard-brand { font-size:clamp(21px,6.65vw,30px) !important; white-space:nowrap; line-height:1.2 !important }
+  .dashboard-brand small,.history-content .page-heading small {
+    display:block !important;
+    color:var(--ink-secondary) !important;
+    font-size:clamp(13px,3.8vw,14px) !important;
+    font-weight:400 !important;
+    letter-spacing:0 !important;
+    line-height:1.35 !important;
+  }
+  .dashboard-content .dashboard-mobile-header,.nutrition-header { margin-bottom:0 !important; flex-shrink:0 }
+  .dashboard-content .dashboard-week { margin-top:-14px !important }
+  .dashboard-week { display:block !important; flex:none !important; overflow-anchor:none }
+  .dashboard-week .calendar-header { min-height:48px; align-items:center }
+  .dashboard-week .calendar-day { height:56px !important; box-sizing:border-box; transform:none !important; scale:1 !important }
+  .dashboard-week .calendar-day small,.dashboard-week .day-ring b { line-height:1.2 !important; transform:none !important }
+  .dashboard-week .calendar-days { align-items:start !important }
+  .activity-goals-modal .ant-modal-header { padding:20px 60px 12px 22px !important }
+  .activity-goals-modal .ant-modal-title { line-height:28px !important }
+  .activity-goals-modal .ant-modal-close {
+    display:grid !important; place-items:center; width:48px !important; height:48px !important; line-height:1 !important; padding:0 !important;
+  }
+  .activity-goals-modal .ant-modal-close { inset:10px 10px auto auto !important; color:var(--ink) !important }
+  /* The dialog title and search stay put. Only the results scroll. */
+  dialog.food-browser[open] { overflow:hidden !important; display:flex !important; flex-direction:column !important }
+  .food-browser .dialog-body {
+    display:flex !important; flex:1 1 0 !important; min-height:0;
+    overflow-y:auto !important; overscroll-behavior:contain;
+    padding-top:0 !important;
+  }
+  .food-browser .find-panel { flex:1 0 auto !important; overflow:visible !important }
+  .food-browser .catalog-search {
+    position:sticky !important; top:0; z-index:4;
+    padding:6px 0 10px !important; border-radius:0 !important;
+    background:var(--bg) !important; flex:none;
+  }
+  .food-browser .catalog-toggle[aria-expanded=false],.food-browser .find-search {
+    background:var(--surface) !important;
+    border-radius:28px !important;
+    padding:4px 16px !important;
+    min-height:52px !important;
+    border:0 !important;
+    color:var(--ink-secondary) !important;
+  }
+  .food-browser .find-search { padding-right:5px !important; min-width:0 }
+  .food-browser .find-search input { background:none !important; border:none !important; padding:0 !important; min-width:0 }
+  .food-browser .catalog-toggle[aria-expanded=true] { flex:0 0 44px; justify-content:center }
+  .progress-page { padding-bottom:0 !important }
+  .main-layout:has(.progress-page) { padding-bottom:var(--safe-end) !important }
+  .progress-information .month-overview { min-height:0 !important; margin-bottom:0 !important }
+}
+}
+@layer review {
+@media (max-width:900px) {
+  .atlas.zoomed .scene { display:grid !important; inset:0 !important }
+  .atlas.zoomed .pin { display:none !important }
+  .atlas .figure img { filter:none !important }
+  .atlas .region-highlight {
+    position:absolute; inset:0; width:100%; height:100%; pointer-events:none; display:block !important;
+    fill:#e62338; opacity:.79;
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .atlas .figure { transition:transform 340ms cubic-bezier(.2,0,0,1) !important }
+    .atlas .region-highlight { animation:region-on 280ms 70ms both !important }
+    @keyframes region-on { from { opacity:0 } to { opacity:.79 } }
+  }
+
+  /* The two assistants share a step layout and action bar. */
+  :is(.training-screen,.nutrition-screen .chat-container,.planner-header,.planner-footer,.chat-header-modern,.assistant-footer,.achievements-scroll,.achievements-header,.achievements-screen,.collection) {
+    background:var(--page-canvas) !important;
+    color:var(--ink) !important;
+    border:0 !important;
+  }
+  .training-screen,.nutrition-screen .chat-container {
+    --inset:max(20px,calc((100vw - 600px)/2));
+    padding:0 !important;
+  }
+  .planner-header,.chat-header-modern,.achievements-header {
+    display:flex !important;
+    justify-content:space-between !important;
+    align-items:center !important;
+    padding:calc(10px + var(--safe-top)) max(18px,calc((100vw - 600px)/2)) 8px !important;
+    gap:6px !important;
+    min-height:0 !important;
+  }
+  :is(.planner-header,.chat-header-modern,.achievements-header) :is(h2,h3) {
+    font-size:clamp(19px,5.6vw,23px) !important;
+    font-weight:500 !important;
+    line-height:1.24 !important; margin:0 !important;
+  }
+  :is(.planner-close,.assistant-collapse,.achievements-close) { flex-shrink:0; background:var(--surface) !important; border-radius:50% !important }
+  .planner-scroll,.assistant-body { padding:8px var(--inset) 24px !important }
+  .wizard-layout,.wizard-main,.assistant-progress,.assistant-question,.assistant-result,.meal-ingredients {
+    background:transparent !important; padding:0 !important; border:none !important; box-shadow:none !important;
+  }
+  .wizard-layout,.wizard-main { display:block !important; min-height:0 !important }
+  .step-caption,.assistant-progress .progress-copy { display:flex !important; justify-content:space-between; margin:0 0 9px !important; font-weight:500; line-height:20px }
+  :is(.step-track,.assistant-step-track) { display:flex !important; gap:5px !important; margin:0 !important; height:6px !important }
+  :is(.step-track,.assistant-step-track) span { flex:1; height:6px !important; border-radius:8px !important; transition:background-color .2s ease !important }
+  :is(.step-track,.assistant-step-track) :is(.complete,.completed) { background:var(--accent) !important }
+  .coach-art {
+    display:block !important; margin:clamp(12px,3dvh,26px) 0 16px !important;
+    height:clamp(66px,13dvh,132px); background:center/contain no-repeat;
+  }
+  .training-art { background-image:url('../../public/images/home-kit.svg') }
+  .food-art { background-image:url('../../public/images/bowl.svg') }
+  .wizard-main h1,.assistant-question h4,.meal-heading h4,.result-layout h1 {
+    font-size:clamp(25px,7vw,32px) !important;
+    font-weight:500 !important;
+    color:var(--ink) !important;
+    text-align:left !important;
+    line-height:1.16 !important;
+    margin:0 !important;
+    letter-spacing:-.03em !important;
+    text-wrap:balance;
+  }
+  .coach-hint { display:block !important; font-size:15px; color:var(--ink-secondary); line-height:1.45; margin:8px 0 16px !important }
+  .choice-stack,.assistant-options {
+    display:grid !important; grid-template-columns:1fr !important;
+    border:0 !important; padding:0 !important; margin:0 !important; gap:0 !important;
+  }
+  :is(.choice-stack,.assistant-options)>button {
+    display:flex !important; gap:14px !important; width:100% !important; align-items:center !important;
+    justify-content:space-between !important; text-align:left !important;
+    padding:15px 2px !important; min-height:66px !important;
+    border:0 !important; border-bottom:1px solid var(--hairline) !important;
+    background:transparent !important; border-radius:0 !important;
+  }
+  .choice-stack .choice-symbol { display:none !important }
+  :is(.choice-stack,.assistant-options) strong { font-size:16px !important; font-weight:500 !important }
+  :is(.choice-stack,.assistant-options) .selection-dot {
+    display:block !important; position:relative !important; inset:auto !important;
+    width:22px !important; height:22px !important; flex:0 0 22px;
+    box-sizing:border-box; border:2px solid var(--ink-secondary) !important; border-radius:50%;
+  }
+  :is(.choice-stack,.assistant-options) [aria-pressed=true] .selection-dot {
+    background:var(--accent) !important; border-color:var(--accent) !important; box-shadow:inset 0 0 0 4px var(--page-canvas) !important;
+  }
+  .planner-footer,.assistant-footer { padding:12px var(--inset) max(16px,var(--safe-end)) !important }
+  .planner-footer .footer-inner,.assistant-footer { display:flex !important; gap:12px !important; align-items:center }
+  .planner-footer .footer-inner,.result-actions { width:100% !important; padding:0 !important }
+  .planner-footer .footer-inner>button,.assistant-footer button { height:auto !important; min-height:52px !important; border:0 !important; border-radius:28px !important; font-size:16px !important }
+  :is(.planner-footer,.assistant-footer) :is(.back-action,.assistant-back) { width:auto !important; flex:0 0 26% !important; background:var(--surface) !important; color:var(--ink) !important }
+  .planner-footer .footer-inner>.primary-action,.assistant-footer .meal-next { flex:1 !important; max-width:none !important; color:var(--on-primary) !important; background:var(--accent) !important }
+  .meal-heading { flex-wrap:wrap }
+  .meal-nutrients { grid-template-columns:repeat(2,minmax(0,1fr)) !important; border:0 !important; margin:12px 0 !important }
+  .meal-nutrients>div { padding:14px !important; border-radius:18px !important }
+  .meal-nutrients dd { font-size:20px; font-weight:500 }
+  .meal-ingredients { padding-inline-start:20px !important }
+  @media (max-height:680px) { .coach-art { display:none !important } .step-track,.assistant-step-track { margin-bottom:18px !important } }
+
+  .milestone-count { display:grid !important; gap:10px; padding:6px 4px 20px !important; font-size:14px; color:var(--ink-secondary) }
+  .milestone-count progress { appearance:none; width:100%; height:8px; border:0; background:var(--surface); border-radius:8px; overflow:hidden; accent-color:var(--accent) }
+  .milestone-count progress::-webkit-progress-bar { background:var(--surface) }
+  .milestone-count progress::-webkit-progress-value { background:var(--accent); border-radius:8px }
+  .collection { gap:22px !important; grid-template-columns:minmax(0,1fr) !important }
+  .collection .showcase {
+    display:grid !important; align-items:center; grid-template-columns:32% minmax(0,1fr); gap:16px;
+    background:var(--foam) !important; padding:20px 16px !important; border-radius:26px !important;
+    text-align:left !important; border:0 !important;
+  }
+  .showcase .medal-stage { height:auto !important; aspect-ratio:1 }
+  .showcase .medal-stage::before,.collection-heading span { display:none !important }
+  .medal-stage app-achievement-badge { height:100% !important; width:100% !important; filter:none !important }
+  .showcase .award-copy { min-height:0 !important; text-align:left !important }
+  .showcase .award-state { font-size:13px !important; font-weight:500 !important; letter-spacing:0 !important; text-transform:none !important; color:var(--accent) !important }
+  .showcase .award-copy h3 { font-size:22px !important; margin:4px 0 !important }
+  .showcase .award-copy progress { margin-inline:0; max-width:100% }
+  .collection .medal-row { gap:12px !important; padding:14px 10px !important; border-radius:20px !important }
+  .collection .medal-row[aria-pressed=true] { background:var(--surface) !important; color:var(--ink) !important }
+  .medal-copy { flex:1; min-width:0 }
+  .medal-row app-achievement-badge { flex:0 0 48px; height:48px !important }
+  .medal-row .fraction { color:var(--ink-secondary) !important; font-size:13px }
+  .settings-wrap .appearance-section .appearance-option {
+    display:grid !important; grid-template-columns:1fr auto; align-items:center; text-align:left;
+    background:none !important; border:0 !important; padding:0 !important; gap:12px 4px !important; min-width:0;
+  }
+  .settings-wrap .appearance-preview {
+    display:block !important; width:100% !important; height:auto !important; aspect-ratio:152/94;
+    grid-column:1/-1; padding:0 !important; border-radius:20px !important; color:#0b57d0;
+    border:1px solid #80889840 !important;
+  }
+  .settings-wrap .appearance-preview:is(.preview-dark,.preview-olive) { color:#a8c7fa }
+  .theme-sample { width:100%; height:100% }
+  .appearance-section .appearance-option .selection-dot {
+    position:static !important; display:block !important; width:20px !important; height:20px !important;
+    border:2px solid var(--outline) !important; border-radius:50%;
+  }
+  .appearance-section .appearance-option.selected .selection-dot {
+    border-color:var(--accent) !important; background:var(--accent) !important; box-shadow:inset 0 0 0 3px var(--page-canvas) !important;
+  }
+}
+}
+@layer review {
+@media (max-width:900px) {
+  .settings-wrap .appearance-options { gap:20px 16px !important; padding:4px !important }
+  .settings-wrap .appearance-option:not(:focus-visible) { outline:none !important }
+  .settings-wrap .appearance-option .appearance-label { color:var(--ink) !important; padding-left:4px }
+  .settings-wrap .appearance-option.selected .appearance-label { color:var(--accent) !important }
+  .settings-wrap .segmented { background:var(--bg) !important }
+  .activity-goals-modal .ant-modal-close-x { display:none !important }
+  .measurement-editor .field label { white-space:nowrap; min-width:0 }
+  .measurement-editor .field label input { flex:1 1 auto; min-width:0 !important }
+  .measurement-editor .field label span { flex-shrink:0; white-space:nowrap !important }
+  .portion-editor .portion-amount { grid-template-columns:minmax(74px,1fr) minmax(0,2.4fr) !important; gap:8px }
+  .portion-editor .portion-units button { white-space:nowrap !important; padding-inline:2px !important }
+  .portion-editor .new-food {
+    display:grid !important; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:10px;
+    align-items:end; background:transparent !important; padding:0 !important;
+  }
+  .portion-editor .new-food .portion-code { display:block; min-width:0; margin:0; background:none !important; padding:0 !important }
+  .portion-editor .new-food .portion-code svg { display:none }
+  .portion-editor .new-food .portion-code input { width:100% !important; padding:0 8px !important; font-size:14px !important }
+  .portion-editor .portion-form { gap:14px !important }
+  .portion-editor .portion-facts { gap:10px !important; overflow:visible !important }
+  .portion-editor .portion-facts label { border:none !important; padding:0 !important }
+  .portion-editor .portion-footer { margin-top:auto !important; padding-top:0 !important }
+  .portion-editor .portion-footer:has(.text-button):not(:has(.destructive)) { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center }
+  .portion-editor .portion-footer .primary { padding-inline:8px !important }
+  .portion-editor .portion-footer .text-button { padding-inline:4px !important }
+  dialog.nutrition-editor.portion-sheet[open] { min-height:min(92dvh,804px) !important; box-sizing:border-box }
+  dialog.nutrition-editor.portion-editor[open] { height:auto !important; min-height:0 !important }
+  .nutrition-editor .photo-meals { width:calc(100% - 32px) !important; margin:0 auto 12px !important; flex-shrink:0 }
+  @media (max-width:350px) {
+    .portion-editor .portion-amount { grid-template-columns:74px minmax(0,1fr) !important }
+    .portion-editor .dialog-body { padding-inline:14px !important }
+    .portion-editor .portion-units button { font-size:12px !important }
+    .portion-editor .new-food { grid-template-columns:1fr 1fr; gap:8px }
+    .portion-editor .new-food .portion-code input { font-size:13px !important }
+    .dashboard-brand { font-size:20px !important }
+    .daily-art { flex-basis:50px }
+  }
+}
+}
+@layer review {
+@media (max-width:900px) {
+  .food-browser .find-panel > :not(.catalog-search) { flex-shrink:0 }
+  .food-browser .food-rows { overflow:visible !important; max-height:none !important }
+  .food-browser .dialog-body { scroll-padding-top:72px }
+  .food-browser .catalog-search { box-shadow:0 -4px 0 var(--bg) !important }
+  @media (max-height:740px) {
+    dialog.nutrition-editor.portion-editor[open] { max-height:100dvh !important; padding-bottom:max(8px,var(--safe-end)) !important }
+    .portion-editor .dialog-head { padding-top:0 !important }
+    .portion-editor .editor-heading p { display:none }
+    .portion-editor .portion-form { gap:8px !important }
+    .portion-editor .dialog-body { padding-block:4px !important }
+    .portion-editor .portion-facts { row-gap:6px !important }
+    .portion-editor .portion-facts label { min-height:0 !important }
+  }
+}
+}

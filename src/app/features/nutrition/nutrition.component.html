@@ -363,6 +363,7 @@
   class="nutrition-editor"
   [class.food-browser]="pane() === 'find' && !scanning() && ingredientIndex === null"
   [class.meal-photo]="pane() === 'photo'"
+  [class.portion-editor]="pane() === 'portion'"
   [class.scanner-open]="scanning()"
   [class.portion-sheet]="
     pane() === 'photo' || pane() === 'portion' || pane() === 'library' || (pane() === 'find' && !scanning())
@@ -370,7 +371,7 @@
   [class.find-sheet]="pane() === 'library' || (pane() === 'find' && !scanning())"
   aria-labelledby="editor-title"
   (close)="editorClosed()"
-  (cancel)="busy() && $event.preventDefault()"
+  (cancel)="$event.preventDefault(); close()"
 >
   <div class="dialog-head">
     <div class="editor-heading">
@@ -387,7 +388,7 @@
           }
           @case ('photo') { Meal photo }
           @case ('portion') {
-            {{ editId ? 'Edit food' : 'Add portion' }}
+            {{ editId ? 'Edit food' : food().origin === 'manual' && !labelOnly() ? 'Create food' : 'Add portion' }}
           }
           @case ('library') {
             My foods
@@ -606,7 +607,7 @@
             </label>
           } @else {
           <ng-container [ngTemplateOutlet]="mealPicker" />
-          <div class="portion-food">
+          <div class="portion-food" [class.new-food]="food().origin === 'manual' && !labelOnly()">
             <label class="field portion-field"
               >Food name
               <input

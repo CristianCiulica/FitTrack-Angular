@@ -9,7 +9,7 @@ import { ProfileService } from '../../../core/services/profile.service';
     <button type="button" class="goals-link" (click)="show()"><span class="m-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Goals</span><span class="desktop-goal-label">Edit goals</span></button>
     <nz-modal [nzVisible]="open()" nzTitle="Your Activity goals" [nzFooter]="null"
       [nzClosable]="!saving()" [nzMaskClosable]="!saving()" [nzKeyboard]="!saving()"
-      nzCentered [nzWidth]="'min(420px, calc(100vw - 32px))'" nzClassName="solid-modal"
+      nzCentered [nzWidth]="'min(420px, calc(100vw - 32px))'" nzClassName="solid-modal activity-goals-modal"
       (nzOnCancel)="open.set(false)">
       <ng-container *nzModalContent>
         <form class="goals-form" (ngSubmit)="save()">

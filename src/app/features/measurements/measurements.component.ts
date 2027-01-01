@@ -62,10 +62,10 @@ export class MeasurementsComponent {
   readonly area = signal<Site | null>(null);
   // Percent coordinates on the compact illustration, in reading order.
   readonly markers: Record<Key, [number, number, number]> = {
-    neck:[1,50,17.5], chest:[2,50,27.5], waist:[3,50,43], hips:[4,50,52.3],
-    rightArm:[5,13,36], leftArm:[6,87.5,36], rightThigh:[7,33.5,69.5], leftThigh:[8,71,69.5],
-    shoulders:[9,76,23], rightForearm:[10,9,47], leftForearm:[11,91,47],
-    rightCalf:[12,30,84], leftCalf:[13,72,84]
+    neck:[1,50,17.5], chest:[2,50,24], waist:[3,50,35.5], hips:[4,67,48],
+    rightArm:[5,16,30], leftArm:[6,84,30], rightThigh:[7,34,65], leftThigh:[8,66,65],
+    shoulders:[9,78,20], rightForearm:[10,10,42], leftForearm:[11,90,42],
+    rightCalf:[12,30,80], leftCalf:[13,70,80]
   };
   readonly pins = sites.map(site => ({site, ...landmarks[site.key]}));
   readonly legend = [...this.pins].sort((a,b) => this.markers[a.site.key][0] - this.markers[b.site.key][0]);
@@ -78,8 +78,8 @@ export class MeasurementsComponent {
     const x = point.width >= 30 ? 50 : point.x;
     const scale = Math.min(4.2, 1.12 / (point.width / 100));
     return {
-      compactTransform: `scale(${point.width >= 30 ? 2.8 : 3.6}) translate(${50 - (point.width >= 30 ? 50 : mx)}%, ${50 - my}%)`,
-      tapeWidth: (point.width >= 30 ? point.width + 2 : 16) + '%',
+      compactTransform: `scale(${site.key === 'shoulders' ? 2.25 : point.width >= 30 ? 3.4 : 3.8}) translate(${50 - (point.width >= 30 ? 50 : mx)}%, ${50 - my}%)`,
+      region: 'images/body-map.svg#' + site.key,
       contour: point.contour,
       mirrored: site.key.startsWith('left'),
       both: point.both,

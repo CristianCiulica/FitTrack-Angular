@@ -5,7 +5,8 @@
       <h1 class="sr-only">Dashboard</h1>
       <header class="dashboard-mobile-header">
         <app-menu />
-        <span class="dashboard-brand">{{ selectedDateKey() === todayKey ? 'Today' : (selectedDate() | date:'EEE, d MMM') }}</span>
+        <span class="dashboard-brand">{{ selectedDateKey() === todayKey ? 'Today' : (selectedDate() | date:'EEE, d MMM') }}<small>Daily overview</small></span>
+        <span class="header-art daily-art" aria-hidden="true"></span>
         <a class="dashboard-account" routerLink="/account" aria-label="My account">
           <svg class="m-symbol m-only" aria-hidden="true" viewBox="0 0 24 24"><use href="images/rounded.svg#profile"/></svg>
           <svg width="30" height="30" viewBox="0 0 36 32" fill="currentColor" aria-hidden="true">
@@ -177,7 +178,9 @@
                 </div>
 
                 <section class="assistant-question">
+                  <div class="m-only coach-art food-art" aria-hidden="true"></div>
                   <h4 #assistantHeading tabindex="-1">{{ assistantQuestion().title }}</h4>
+                  <p class="m-only coach-hint">{{ assistantQuestion().description }}</p>
 
                 </section>
 

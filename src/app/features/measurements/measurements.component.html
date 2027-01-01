@@ -99,10 +99,10 @@
 </nz-layout></nz-layout>
 <ng-template #map let-editing="editing">
   @let zoom = editing ? focus() : null;
-  <section class="atlas" [attr.data-skeleton]="editing ? null : 'block'" [class.zoomed]="zoom" [class.waist-detail]="zoom && area()?.key === 'waist'" aria-label="Body map">
+  <section class="atlas" [attr.data-skeleton]="editing ? null : 'block'" [class.zoomed]="zoom" aria-label="Body map">
     @if (!zoom) { <div class="map-heading"><span>Tap an area to measure</span></div> }
     <div class="scene">
-      <div class="figure" [style.transform]="zoom?.transform" [style.--focus]="zoom?.compactTransform" [style.--tape]="zoom?.tapeWidth">
+      <div class="figure" [style.transform]="zoom?.transform" [style.--focus]="zoom?.compactTransform">
         <picture>
           <source media="(max-width:900px)" srcset="images/body-map.svg" />
           <img src="images/measurement-body.webp" alt="Body measurements, front view" draggable="false" />
@@ -121,6 +121,9 @@
           </button>
         }
         @if (zoom) {
+          <svg class="m-only region-highlight" viewBox="0 0 128 314" aria-hidden="true">
+            <use [attr.href]="zoom.region" />
+          </svg>
           <svg class="muscle-highlight" [class.hips]="zoom.hips" viewBox="0 0 887 1774" aria-hidden="true">
             @if (!zoom.mirrored) { <path [attr.d]="zoom.contour" /> }
             @if (zoom.mirrored || zoom.both) {
@@ -186,7 +189,7 @@
                 <input [id]="'measure-'+site.key" [name]="site.key" type="text" inputmode="decimal" maxlength="6"
                   [attr.aria-label]="site.name + ' in ' + unit()" placeholder="—"
                   [(ngModel)]="draft[site.key]" (ngModelChange)="dirty=true; formError.set('')" />
-                {{unit()}}
+                <span>{{unit()}}</span>
               </label>
             </div>
           }

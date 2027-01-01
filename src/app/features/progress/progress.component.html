@@ -90,6 +90,10 @@
         </div>
       }
       @if (!error() && achievementsOpen()) {
+        <div class="m-only milestone-count">
+          <span>{{earnedAchievements()}} of {{summary().milestones.length}} unlocked</span>
+          <progress [value]="earnedAchievements()" [max]="summary().milestones.length || 1" aria-label="Achievements unlocked"></progress>
+        </div>
         <div class="collection" [class.data-pending]="loading()" [attr.inert]="loading() ? '' : null" [attr.aria-busy]="loading()">
           <div class="showcase" data-skeleton="block" aria-live="polite" aria-atomic="true">
             @for (badge of [featuredBadge()]; track badge.id) {

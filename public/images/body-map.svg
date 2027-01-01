@@ -1,26 +1,56 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 314" fill="none">
  <defs>
-  <g id="arm">
-   <path fill="#f3b18a" d="M8 151l10 2-1 10c6 8 4 14 2 14l-4-7 1 17c0 3-4 3-6 0l-5-8z"/>
-   <path fill="#1b60c6" d="M46 57Q24 58 21 75l-9 37q-6 11-6 45l13 3 12-36 11-33z"/>
-   <path fill="#15489e" d="M36 77l-13 40-7 42 3 1 12-36 11-33z"/>
-   <path fill="#91bdff" d="M6 151l14 3-1 6-13-3z"/>
-  </g>
-  <g id="leg">
-   <path fill="#12396b" d="M40 143q-14 40-7 81-6 25-2 68h14l9-65 10-42 2-30z"/>
-   <path fill="#20529a" d="M36 162q-10 34-3 62-6 25-2 68h4l4-64z"/>
-   <path fill="#fcfcff" d="M30 283h16l-1 13H31z"/>
+  <!-- The detail view references these same contours in its highlight layer. -->
+  <path id="neck" d="M54 34h20v11l9 7-19 10-19-10 9-7Z"/>
+  <path id="deltoid" d="M44 53Q22 52 19 70l-2 12q14 1 19-9Z"/>
+  <path id="pec" d="M41 57q12-3 22 4v22q-9 10-28-1l-1-8Z"/>
+  <path id="abs" d="M41 89q13 4 22-1v52l-22-6q4-22 0-45Z"/>
+  <path id="hip" d="M40 138q10 3 24 3v18q-14 3-29-1Z"/>
+  <g id="shoulders"><use href="#deltoid"/><use href="#deltoid" transform="translate(128) scale(-1 1)"/></g>
+  <g id="chest"><use href="#pec"/><use href="#pec" transform="translate(128) scale(-1 1)"/></g>
+  <g id="waist"><use href="#abs"/><use href="#abs" transform="translate(128) scale(-1 1)"/></g>
+  <g id="hips"><use href="#hip"/><use href="#hip" transform="translate(128) scale(-1 1)"/></g>
+  <path id="rightArm" d="M18 77q-7 12-6 28l-1 6q14 3 18-11l7-21Z"/>
+  <path id="rightForearm" d="M11 108Q3 117 6 152l10 1q2-9 9-24l2-22Z"/>
+  <path id="rightThigh" d="M33 185l28 3-6 24q-2 11-7 13t-14-2q-4-10-1-38Z"/>
+  <path id="rightCalf" d="M34 227q7 3 16-1 6 15 0 32l-6 24H33l-4-32q0-12 5-23Z"/>
+  <use id="leftArm" href="#rightArm" transform="translate(128) scale(-1 1)"/>
+  <use id="leftForearm" href="#rightForearm" transform="translate(128) scale(-1 1)"/>
+  <use id="leftThigh" href="#rightThigh" transform="translate(128) scale(-1 1)"/>
+  <use id="leftCalf" href="#rightCalf" transform="translate(128) scale(-1 1)"/>
+  <g id="side">
+   <path fill="#edaa80" d="M7 147h9l-1 9q7 12 4 16l-6-8 2 15q-3 8-10-3l-2-12Z"/>
+   <use href="#rightForearm" fill="#f3b084"/>
+   <path fill="#d88a64" d="M13 152q4-26 11-42l3-3-2 22-9 24Z"/>
+   <use href="#rightArm" fill="#dc8964"/>
+   <path fill="#ffc59d" d="M18 79q-7 14-4 28 15-3 17-28Z"/>
+   <use href="#deltoid" fill="#f6af83"/>
+   <path fill="#ffc59d" d="M20 74q2-18 20-19-5 15-20 19"/>
+   <path fill="#e99c72" d="M34 186h25l-9 46-16 1Z"/>
+   <use href="#rightThigh" fill="#f7b386"/>
+   <path fill="#ffc69e" d="M35 186l16 2-11 30q-7-10-5-32"/>
+   <path fill="#d28460" d="M47 219q1-15 9-29h4l-6 25-4 6Z"/>
+   <use href="#rightCalf" fill="#efaa80"/>
+   <path fill="#d28460" d="M48 234q8 20-4 29l-2 17h-3l4-36Z"/>
+   <path fill="#f8fcff" d="M30 273h17l-2 23H31Z"/>
    <path fill="#3479de" d="M30 292q7 6 15 1v15l-27 2v-5q10-6 12-13"/>
    <path fill="#a2c9ff" d="M18 307h27v4H18z"/>
   </g>
+  <g id="core">
+   <path fill="#e59b72" d="M64 60 43 51 30 61q4 24 8 37l4 24-3 19 25 6Z"/>
+   <use href="#pec" fill="#ffc298"/>
+   <path fill="#d7835f" d="M35 79q14 10 28 0v5q-14 9-28-2Z"/>
+   <path fill="#faba90" d="M51 92q9-4 12-2v11l-12 1Zm0 13 12-2v11l-12 1Zm0 13 12-2v20q-11-3-12-18"/>
+   <path fill="#cd805b" d="m40 90 9 5v8l-7-6Zm3 12 6 5v7l-4-5Zm2 13 5 5 4 11-8-7Z"/>
+  </g>
  </defs>
- <use href="#leg"/><use href="#leg" transform="translate(128) scale(-1 1)"/>
- <use href="#arm"/><use href="#arm" transform="translate(128) scale(-1 1)"/>
- <path fill="#f4b184" d="M55 35h18l1 14 10 6-20 19-20-19 10-6z"/>
+ <use href="#side"/><use href="#side" transform="translate(128) scale(-1 1)"/>
+ <use href="#neck" fill="#f4b184"/>
  <path fill="#d78a67" d="M55 33h18v13l-18 4z"/>
  <path fill="#ffc59d" d="M49 17l30-1-2 17q-7 14-13 13t-13-12z"/>
  <path fill="#152136" d="M50 29Q39 0 63 4q23-2 15 24l-4-10q-11 2-20-1z"/>
- <path fill="#2268d5" d="M52 50q12 11 24 0l22 10q-12 44-9 63l5 31q-32 6-60 0l5-31q3-19-9-63z"/>
- <path fill="#1651ab" d="M37 88l8 13-2 30-2 24-7-1 5-31zM91 88l-8 13 2 30 2 24 7-1-5-31z"/>
- <path fill="#80b5ff" d="M51 50q13 12 26 0l3 2q-15 17-32 0z"/>
+ <use href="#core"/><use href="#core" transform="translate(128) scale(-1 1)"/>
+ <path fill="#184ea4" d="M40 135q24 6 48 0 9 25 10 54l-30 4-4-16-4 16-30-4q1-29 10-54"/>
+ <path fill="#2f74d9" d="M40 141q24 6 48 0l6 45-25 3-5-21-5 21-25-3Z"/>
+ <path stroke="#b3d5ff" stroke-width="2" d="m61 143-2 12m6-12 3 10m-29-8-7 40m57-40 7 40"/>
 </svg>

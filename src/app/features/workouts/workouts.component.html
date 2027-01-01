@@ -1,7 +1,8 @@
 <nz-layout class="app-layout">
   <nz-layout class="main-layout">
     <nz-content role="main" class="history-content mobile-menu-content" [ftHandoff]="(loadingWorkouts() || loadingRuns()) && !months().length">
-      <header class="page-heading"><app-menu /><h1>Activity History</h1></header>
+      <header class="page-heading"><app-menu /><h1><span class="desktop-history">Activity </span>History<small class="m-only">Workouts and runs</small></h1>
+        <span class="m-only header-art history-art" aria-hidden="true"></span></header>
       <div class="history-filters" data-skeleton="pill" role="group" aria-label="Activity type">
         @for (option of filters; track option) {
           <button type="button" [attr.aria-pressed]="filter() === option" (click)="filter.set(option)">{{ option }}</button>

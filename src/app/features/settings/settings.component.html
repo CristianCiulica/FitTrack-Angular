@@ -7,7 +7,7 @@
         <nz-card class="settings-card" data-skeleton="block">
           <section class="appearance-section" aria-labelledby="appearance-title">
             <div class="setting-copy">
-              <strong id="appearance-title">Appearance</strong>
+              <strong id="appearance-title">{{ appearance.mobile() ? 'Themes' : 'Appearance' }}</strong>
               <small>Make FitTrack feel at home on your device.</small>
             </div>
             <div class="appearance-options" role="group" aria-label="Appearance">
@@ -24,9 +24,20 @@
                     [class]="'appearance-preview preview-' + option"
                     aria-hidden="true"
                   >
+                    @if (appearance.mobile()) {
+                      <svg class="theme-sample" viewBox="0 0 152 88" fill="none">
+                        <rect x="14" y="13" width="48" height="6" rx="3" fill="currentColor"/>
+                        <path d="M17 33H73M17 46H59" stroke="currentColor" stroke-opacity=".2" stroke-width="6" stroke-linecap="round"/>
+                        <circle cx="113" cy="48" r="26" fill="currentColor" opacity=".08"/>
+                        <circle cx="113" cy="48" r="19" stroke="currentColor" opacity=".2" stroke-width="7"/>
+                        <circle cx="113" cy="48" r="19" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-dasharray="82 120" transform="rotate(-90 113 48)"/>
+                        <rect x="14" y="62" width="54" height="14" rx="7" fill="currentColor"/>
+                      </svg>
+                    } @else {
                     <span class="preview-header"></span>
                     <span class="preview-card"><i></i><i></i></span>
                     <span class="preview-dock"><i></i><i></i><i></i></span>
+                    }
                   </span>
                   <span class="appearance-label">{{
                     option === 'system' ? 'Auto' : (option | titlecase)
@@ -78,6 +89,7 @@
               <button
                 type="button"
                 [class.selected]="units() === 'metric'"
+                [attr.aria-pressed]="units() === 'metric'"
                 (click)="setUnits('metric')"
               >
                 Metric
@@ -85,6 +97,7 @@
               <button
                 type="button"
                 [class.selected]="units() === 'imperial'"
+                [attr.aria-pressed]="units() === 'imperial'"
                 (click)="setUnits('imperial')"
               >
                 Imperial

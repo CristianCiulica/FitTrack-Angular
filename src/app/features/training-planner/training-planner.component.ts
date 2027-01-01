@@ -96,6 +96,7 @@ export class TrainingPlannerComponent {
     },
     {
       title: 'What equipment can you use?',
+      description: 'Select the equipment available for your workouts.',
     },
     {
       title: 'When can you train?',

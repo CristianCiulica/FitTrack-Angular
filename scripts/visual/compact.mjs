@@ -121,6 +121,15 @@ for (const [engine, device, width, height, theme] of [
             await page.locator('.m-back').click();
             await page.locator('.login-email-btn').waitFor();
           }
+          if (path === 'dashboard' || path === 'nutrition') {
+            const row = page.locator('.dashboard-week .calendar-days');
+            const before = await row.boundingBox();
+            await page.getByLabel('Previous week', {exact:true}).click();
+            await capture('previous-week', '.calendar-day[aria-pressed=true]');
+            assert.deepEqual(await row.boundingBox(), before, 'calendar moved after changing week');
+            await page.getByLabel('Next week', {exact:true}).click();
+            assert.deepEqual(await row.boundingBox(), before, 'calendar moved on return');
+          }
           if (path === 'dashboard') {
             assert.equal(await page.locator('.dial-arc path').count(),2);
             assert.ok(await page.locator('.activity-rings').isHidden());
@@ -154,6 +163,9 @@ for (const [engine, device, width, height, theme] of [
               getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)'));
           }
           if (path === 'start-workout') {
+            await page.locator('.library-tabs button').last().click();
+            await capture('plans','.library-tabs button[aria-pressed=true]');
+            await page.locator('.library-tabs button').first().click();
             await page.locator('.preset-row').first().click();
             await capture('routine', '.program-dialog[open] .program-exercises');
             const number = page.locator('.program-dialog[open] .exercise-order').first();
@@ -208,13 +220,29 @@ for (const [engine, device, width, height, theme] of [
             await page.locator('.nutrition-editor[open]').evaluate(el => el.close());
             await page.locator('.main-actions button.primary').click();
             await capture('food','.nutrition-editor[open]');
-            await page.locator('.photo-shortcut').click();
+            const results = page.locator('.food-browser .dialog-body');
+            const search = page.locator('.catalog-search');
+            await page.getByLabel('Browse foods').selectOption({label:'Common foods'});
+            const top = (await search.boundingBox()).y;
+            await results.evaluate(el => el.scrollTop = 320);
+            await capture('scrolled', '.food-row');
+            assert.ok(await results.evaluate(el => el.scrollTop > 0));
+            assert.ok(Math.abs((await search.boundingBox()).y - top) < 1, 'search moved');
+            await results.evaluate(el => el.scrollTop = 0);
+            await page.getByLabel('Create food', {exact:true}).click();
+            await capture('create', '.portion-units');
+            assert.ok(await page.locator('.portion-units,.portion-meals').evaluateAll(groups =>
+              groups.every(el => el.scrollWidth <= el.clientWidth + 1)));
+            await page.locator('.portion-editor [aria-label=Close]').click();
+            await page.locator('.main-actions .add-meal').click();
             await capture('photo', 'app-plate-review .quota .available');
             if (width < 360) assert.ok(await page.locator('app-plate-review .weight').evaluate(el =>
               el.querySelector('label').getBoundingClientRect().bottom <= el.querySelector('input').getBoundingClientRect().top));
             assert.equal(await page.locator('app-plate-review .weight').evaluate(el => getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
           }
           if (path === 'progress') {
+            await page.locator('.month-overview').evaluate(el => el.scrollIntoView({block:'end', behavior:'instant'}));
+            await capture('overview','.month-overview');
             await page.locator('.progress-intro button[aria-label="Achievements"]').click();
             await capture('achievements', 'dialog[open] .medal-row');
           }
@@ -226,10 +254,17 @@ for (const [engine, device, width, height, theme] of [
             assert.ok(await legend.evaluate(el => el.scrollHeight <= el.clientHeight + 1 &&
               [...el.children].every(row => row.getBoundingClientRect().height >= 48)));
             assert.ok(await legend.evaluate(el => el.previousElementSibling.getBoundingClientRect().right <= el.getBoundingClientRect().left + 1));
+            await capture('map','.measurement-editor[open] .body-legend');
+            await legend.getByText('Hips',{exact:false}).click();
+            await capture('hips','#measure-hips');
+            await page.locator('.measurement-editor [aria-label="All areas"]').click();
             await legend.locator('button').last().click();
             await page.locator('.measurement-editor [aria-label="All areas"]').click();
             await page.locator('.measurement-editor[open] .pin[aria-label=Waist]').click();
             await capture('waist','#measure-waist');
+            const region = page.locator('.atlas.zoomed .region-highlight use');
+            await page.waitForFunction(() => document.querySelector('.atlas.zoomed .region-highlight use')?.getBBox().width > 0);
+            assert.match(await region.getAttribute('href'), /#waist$/);
             assert.equal(await page.locator('.measurement-editor').evaluate(el => getComputedStyle(el).borderRadius), '0px');
             assert.equal(await page.locator('.atlas.zoomed').evaluate(el => getComputedStyle(el).backgroundColor),
               theme === 'dark' ? 'rgb(59, 71, 38)' : 'rgb(228, 239, 255)');

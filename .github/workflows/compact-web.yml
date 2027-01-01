@@ -31,6 +31,8 @@ jobs:
           "$RUNNER_TEMP/compact/node_modules/.bin/playwright" install --with-deps chromium webkit
           cp scripts/visual/compact.mjs "$RUNNER_TEMP/compact/"
       - name: Exercise mobile routes and desktop fallback
+        env:
+          FITTRACK_SCREENSHOTS: ${{ contains(github.event.head_commit.message, '[preview]') && '1' || '0' }}
         run: |
           bash scripts/visual/serve.sh &
           server=$!

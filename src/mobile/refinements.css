@@ -120,7 +120,7 @@ dialog.portrait-hint::before {
   .map-fallback .route-icon { display:none !important }
   .run-layout .live-map:not(.active) .map-fallback { top:84px !important }
 }
-.run-top .wide-menu,.atlas:not(.zoomed) :is(.caption,.orientation,.map-heading),.atlas.waist-detail .scene { display:none !important }
+.run-top .wide-menu,.atlas:not(.zoomed) :is(.caption,.orientation,.map-heading) { display:none !important }
 .atlas:not(.zoomed) .figure { aspect-ratio:128/314 !important; width:min(40cqh,90cqw) !important }
 .atlas .pin {
   left:var(--mx) !important;
@@ -132,14 +132,6 @@ dialog.portrait-hint::before {
 }
 .atlas.zoomed .figure { aspect-ratio:128/314 !important; width:40cqh !important; transform:var(--focus) !important }
 .atlas.zoomed .muscle-highlight,.atlas.zoomed .pin.measuring::before { display:none !important }
-.atlas.zoomed .pin.measuring {
-  opacity:1 !important;
-  width:var(--tape) !important;
-  height:5px !important;
-  border-radius:2px !important;
-  border-bottom:2px solid #ffdc61 !important;
-  background:repeating-linear-gradient(90deg,#ffdc61 0 3px,#865124 3px 3.5px) !important;
-}
 .body-legend button {
   display:flex !important;
   align-items:center !important;
@@ -163,7 +155,6 @@ dialog.portrait-hint::before {
   border:1px solid #bcdf70 !important;
 }
 .atlas:not(.zoomed) .pin.logged::before { background:#a8c7fa !important }
-.measurement-editor .atlas.waist-detail { background:#e8f0fe url('../../public/images/waist-guide.svg') center/contain no-repeat !important }
 .nutrition-header h1 small { display:block !important; font-size:14px !important; color:var(--ink-secondary) !important; font-weight:400 !important; letter-spacing:0 !important }
 .nutrition-header .library {
   width:clamp(78px,32vw,150px) !important;
@@ -311,7 +302,6 @@ ft-macro-summary:not(.overview ft-macro-summary) .nutrient-share { display:none 
 .body-legend button { min-height:32px !important; justify-content:flex-start !important; border-radius:0 !important }
 .body-legend b { margin-right:1px !important }
 .atlas .figure picture img { inset:0 !important }
-.measurement-editor .atlas.waist-detail { background-size:cover !important }
 .atlas .pin::before { content:attr(data-number) !important; font-size:13px !important; font-weight:600 !important }
 .atlas:not(.zoomed) .pin::before { width:25px !important; height:25px !important }
 .nutrition-shell .overview ft-macro-summary dl { padding-block:14px !important }
