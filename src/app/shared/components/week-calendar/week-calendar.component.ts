@@ -35,7 +35,7 @@ export class WeekCalendarComponent {
         const from = cells[this.days().findIndex(day => day.key === previous)];
         const to = cells[this.days().findIndex(day => day.key === selected)];
         if (from && to) to.querySelector('.date-highlight')?.animate(
-          [{translate:(from.offsetLeft - to.offsetLeft)+'px'}, {translate:'0px'}], options);
+          [{opacity:.45, scale:'.9'}, {opacity:1, scale:'1'}], options);
       }
     });
   }
