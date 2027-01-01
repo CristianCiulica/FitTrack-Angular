@@ -204,6 +204,17 @@ for (const [engine, device, width, height, theme] of [
             await capture('timer','[aria-labelledby=rest-picker-title][open]');
             await page.locator('[aria-labelledby=rest-picker-title][open] .start').click();
             await capture('sets','.workout-live .live-exercise-head');
+            await page.locator('#live-reps').fill('10');
+            await page.locator('#live-weight').fill('20');
+            await page.locator('.workout-live .live-primary').click();
+            await capture('rest','.rest-arc');
+            assert.ok(await page.locator('.confirmed-set').isVisible());
+            assert.ok(await page.locator('.rest-arc').evaluate(el =>
+              el.getBoundingClientRect().width <= el.parentElement.clientWidth + 1));
+            await page.emulateMedia({reducedMotion:'reduce'});
+            assert.equal(await page.locator('.rest-arc circle:last-child').evaluate(el =>
+              getComputedStyle(el).transitionDuration), '0s');
+            await page.emulateMedia({reducedMotion:'no-preference'});
             assert.ok(await dock.isHidden());
           }
           if (path === 'nutrition') {

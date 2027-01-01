@@ -20,8 +20,14 @@
         <!-- FINISHED STATE -->
         <ng-container *ngIf="state() === 'finished'">
           <section class="session-summary" aria-labelledby="summary-title">
+            <div class="m-only finish-mark" aria-hidden="true" [class.spark]="volumeRecord()">
+              <svg viewBox="0 0 48 48"><path d="M12 25l8 8 16-18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" pathLength="1"/></svg>
+            </div>
             <p class="saved-date">Workout saved · {{ targetDate() | date:'d MMM y' }}</p>
             <h1 id="summary-title">{{ currentRoutine().name }}</h1>
+            @if (volumeRecord()) {
+              <span class="m-only best-volume"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#edac23" d="m12 1 3.2 7 7.8 1-5.8 5.3 1.6 7.7-6.8-4-6.8 4 1.6-7.7L1 9l7.8-1Z"/></svg>Personal best · volume</span>
+            }
             <div class="summary-metrics">
               <div><span>Duration</span><strong>{{ durationLabel(finishedDuration()) }}</strong></div>
               <div><span>Est. energy</span><strong>{{ finishedCalories() }} <small>kcal</small></strong></div>
@@ -266,6 +272,12 @@
   <!-- REST -->
   <div class="live-body rest" *ngIf="state() === 'rest'">
     <span class="rest-label">Rest</span>
+    @if (confirmedSet()) {
+      <small class="m-only confirmed-set">
+        @if (currentWeight()) { {{ displayLoad(currentWeight()) | number:'1.0-2' }} {{ weightUnit() }} × }
+        {{ currentReps() }} {{ currentExercise()?.repUnit === 'seconds' ? 's' : 'reps' }} logged
+      </small>
+    }
     <div class="rest-next">
       <span>Next up</span>
       @if (currentExercise(); as exercise) {
@@ -280,7 +292,10 @@
         }
       }
     </div>
-    <div class="timer-display" [class.last-seconds]="restTimeRemaining() > 0 && restTimeRemaining() <= 3">{{ restClock() }}</div>
+    <div class="timer-display" [class.last-seconds]="restTimeRemaining() > 0 && restTimeRemaining() <= 3"><svg class="m-only rest-arc" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="46"/>
+      <circle cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="100" [attr.stroke-dashoffset]="restOffset()"/>
+    </svg>{{ restClock() }}</div>
     <div class="timer-adjust">
       <ft-action (activated)="addTime(-10)">-10s</ft-action>
       <ft-action (activated)="addTime(10)">+10s</ft-action>

@@ -1,6 +1,6 @@
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, afterRenderEffect, ElementRef, viewChild } from '@angular/core';
 import { localDateKey } from '../../../core/utils/weight-progress';
 
 const weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -13,6 +13,32 @@ const month = new Intl.DateTimeFormat('en', { month: 'long' });
   styleUrl: './week-calendar.component.scss',
 })
 export class WeekCalendarComponent {
+  private readonly strip = viewChild<ElementRef<HTMLElement>>('strip');
+  constructor() {
+    let lastWeek = '';
+    let lastDay = '';
+    afterRenderEffect(() => {
+      const row = this.strip()?.nativeElement;
+      const week = this.days()[0].key;
+      const selected = this.selected();
+      const previous = lastDay;
+      const oldWeek = lastWeek;
+      lastDay = selected;
+      lastWeek = week;
+      if (!row || !oldWeek || previous === selected || !row.animate ||
+          !window.matchMedia?.('(max-width:900px) and (prefers-reduced-motion:no-preference)').matches) return;
+      const options = {duration:260, easing:'cubic-bezier(.2,0,0,1)'};
+      if (week !== oldWeek) {
+        row.querySelectorAll("button").forEach(cell => cell.animate([{translate:week > oldWeek ? '28px' : '-28px',opacity:.36}, {translate:'0px',opacity:1}], options));
+      } else {
+        const cells = row.querySelectorAll('button');
+        const from = cells[this.days().findIndex(day => day.key === previous)];
+        const to = cells[this.days().findIndex(day => day.key === selected)];
+        if (from && to) to.querySelector('.date-highlight')?.animate(
+          [{translate:(from.offsetLeft - to.offsetLeft)+'px'}, {translate:'0px'}], options);
+      }
+    });
+  }
   readonly dayValues = input<ReadonlyMap<string, number>>();
   readonly goal = input(0);
   progress(key: string) {

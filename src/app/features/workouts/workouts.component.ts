@@ -69,6 +69,9 @@ function routeThumbnail(run: RunningSession) {
   styleUrls: ['./workouts.component.scss']
 })
 export class WorkoutsComponent implements OnInit {
+  readonly clockTime = new Date();
+  readonly minuteAngle = this.clockTime.getMinutes() * 6;
+  readonly hourAngle = this.clockTime.getHours() % 12 * 30 + this.minuteAngle / 12;
   get distanceUnit() { return distanceUnitLabel(this.profileService.units()); }
   get weightUnit() { return weightUnitLabel(this.profileService.units()); }
   displayLoad(kg: number) { return displayWeight(kg, this.profileService.units()); }

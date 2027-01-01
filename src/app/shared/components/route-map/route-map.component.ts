@@ -103,11 +103,21 @@ export class RouteMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.layers.clearLayers();
     const points = this.points;
     if (!points.length) return;
-    L.polyline(points, { color: '#16325b', weight: 7, opacity: .55, interactive: false }).addTo(this.layers);
-    L.polyline(points, { color: '#3987ff', weight: 4, interactive: false }).addTo(this.layers);
+    L.polyline(points, { className: 'route-trace', color: '#16325b', weight: 7, opacity: .55, interactive: false }).addTo(this.layers);
+    L.polyline(points, { className: 'route-trace', color: '#3987ff', weight: 4, interactive: false }).addTo(this.layers);
     L.circleMarker(points[0], { radius: 5, color: '#fff', weight: 2, fillColor: '#158653', fillOpacity: 1, interactive: false }).addTo(this.layers);
     if (points.length > 1) L.circleMarker(points[points.length - 1], { radius: 5, color: '#fff', weight: 2, fillColor: '#3987ff', fillOpacity: 1, interactive: false }).addTo(this.layers);
     this.fitRoute();
+    if (window.matchMedia?.('(max-width:900px) and (prefers-reduced-motion:no-preference)').matches) {
+      this.canvas.nativeElement.querySelectorAll<SVGPathElement>('.route-trace').forEach(path => {
+        if (!path.animate || !path.getTotalLength) return;
+        const length = path.getTotalLength();
+        if (length) path.animate([
+          {strokeDasharray:String(length), strokeDashoffset:String(length)},
+          {strokeDasharray:String(length), strokeDashoffset:'0'}
+        ], {duration:680,easing:'ease-out'});
+      });
+    }
   }
 
   private fitRoute(): void {

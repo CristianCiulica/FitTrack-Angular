@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 85">
+ <style>@media(prefers-reduced-motion:no-preference){circle{animation:rise .68s ease-out}@keyframes rise{from{transform:translateY(45px)}}}</style>
  <circle cx="124" cy="33" r="29" fill="#ffe4a3"/>
  <path fill="#d3e3fd" d="M0 85 60 41l12 8 39-41 69 70v7"/>
  <path fill="#78a8eb" d="m0 85 69-22 31-31 13 6 14-14 53 51v10"/>

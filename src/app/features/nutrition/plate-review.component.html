@@ -9,7 +9,7 @@
   <button
     type="button"
     class="photo"
-    [class.has-image]="!!image()"
+    [class.recognizing]="loading() && !!image()" [class.has-image]="!!image()"
     [class.review]="analyzed()"
     (click)="picker.click()"
   >

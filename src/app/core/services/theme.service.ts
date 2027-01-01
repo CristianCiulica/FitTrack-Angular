@@ -88,7 +88,7 @@ export class ThemeService {
     const root = this.document.documentElement;
     const choice = ++this.choice;
     this.wipe?.skipTransition();
-    if (!(trigger instanceof HTMLElement) || next === this.theme() ||
+    if (!(trigger instanceof HTMLElement) || (this.mobile() ? value === this.palette() : next === this.theme()) ||
         !this.document.startViewTransition ||
         this.window?.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       this.commitPreference(value);

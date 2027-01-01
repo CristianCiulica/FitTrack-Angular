@@ -1,0 +1,82 @@
+@layer motion {
+@media (max-width:900px) {
+  .history-art { min-width:0; width:0; flex-shrink:0; overflow:visible }
+  .nutrition-header .library { background:none !important }
+  .apple-art { position:absolute; right:0; top:0; height:54px }
+  .apple-leaf { transform-origin:36px 16px }
+  .main-actions .primary::before { content:none !important }
+  .add-feedback { vertical-align:middle; margin-right:6px }
+  .confirm-symbol { transform-origin:center }
+  .recipe-bowl { float:right; width:clamp(48px,16vw,76px); margin:0 0 6px 10px }
+  .meal-nutrients { clear:both }
+  .finish-mark { width:48px; height:48px; margin:0 auto 6px; flex:none; position:relative }
+  .finish-mark svg { width:100%; border:2px solid currentColor; border-radius:50% }
+  .best-volume { display:flex; align-items:center; gap:6px; font-size:14px; margin-block:6px }
+  .live-body.rest .timer-display {
+    --diameter:min(53vw,26dvh,234px);
+    position:relative; display:grid; place-items:center;
+    width:var(--diameter); height:var(--diameter); flex:none; margin:12px auto;
+    font-size:calc(var(--diameter) * .235) !important; letter-spacing:-.04em;
+  }
+  .confirmed-set { color:var(--ink); margin-top:4px }
+  .rest-arc { position:absolute; inset:0; width:100%; height:100%; rotate:-90deg; fill:none; stroke:var(--accent); stroke-width:4; stroke-linecap:round }
+  .rest-arc circle:first-child { opacity:.15 }
+  @media (prefers-reduced-motion:no-preference) {
+    .dashboard-week .calendar-card { overflow:clip }
+    .dashboard-week .calendar-day { position:relative; overflow:visible !important; isolation:isolate; transition:color .18s !important }
+    .dashboard-week .calendar-day[aria-pressed=true] { background:transparent !important; z-index:1 }
+    .date-highlight { position:absolute; inset:0; border-radius:inherit; background:var(--mint); z-index:-1; pointer-events:none }
+    [data-theme=dark] .date-highlight { background:var(--accent) }
+    .clock-hand { animation:clock-set .68s cubic-bezier(.2,0,.2,1) }
+    .month-rhythm i { transform-origin:bottom; animation:bar-grow .38s calc(var(--bar)*9ms) backwards }
+    .dial-arc path:last-child { transition:stroke-dashoffset .32s ease-out !important }
+    .nutrition-shell .calorie-ring,.nutrition-shell .ring-tip { transition:none !important }
+    .rest-arc circle:last-child { transition:stroke-dashoffset 1s linear }
+    .rest-arc { animation:ring-enter .28s ease-out }
+    .confirmed-set { animation:settle-value .55s ease-out both }
+    .set-tick { animation:pop-in .26s ease-out }
+    .set-tick path,.finish-mark path { stroke-dasharray:1; animation:draw-tick .34s ease-out backwards }
+    .finish-mark,.best-volume svg { animation:pop-in .44s ease-out }
+    .summary-metrics>div { animation:ink-settle .24s .18s backwards }
+    .summary-metrics>div:nth-child(2) { animation-delay:.24s }
+    .summary-metrics>div:nth-child(3) { animation-delay:.3s }
+    .summary-metrics>div:nth-child(4) { animation-delay:.36s }
+    .spark { position:relative; overflow:visible !important }
+    .spark::after {
+      content:''; pointer-events:none; position:absolute; top:50%; left:50%; width:5px; height:5px;
+      border-radius:50%; opacity:0;
+      box-shadow:0 -40px #fdba4b,29px -30px #87b3ff,40px 0 #fda66a,29px 30px #c4a0f4,0 40px #8cdac6,-29px 30px #efac36,-40px 0 #aabcf3,-29px -30px #95d1af;
+      animation:sparkle .67s .15s ease-out;
+    }
+    .medal-stage.spark app-achievement-badge { animation:medal-pop .58s ease-out !important }
+    .medal-stage.spark::after { scale:1.55 }
+    .runner-position::after { content:''; position:absolute; inset:-5px; border-radius:50%; border:2px solid #3987ff; animation:location 1.8s ease-out infinite }
+    .photo.recognizing { position:relative; overflow:hidden }
+    .photo.recognizing::after {
+      content:''; position:absolute; left:4%; right:4%; height:3px; border-radius:4px; background:#e3efff;
+      box-shadow:0 0 9px 2px #4285f4; animation:photo-read 1.15s ease-in-out infinite alternate;
+    }
+    :is(.assistant-options,.wizard-main) [aria-pressed=true] .selection-dot { animation:pop-in .26s ease-out !important }
+    .recipe-bowl>:nth-child(n+5):not(:last-child) { animation:ingredient .32s ease-out backwards }
+    .recipe-bowl>:nth-child(6) { animation-delay:.09s }
+    .recipe-bowl>:nth-child(7) { animation-delay:.18s }
+    .recipe-bowl>:nth-child(8) { animation-delay:.27s }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .rest-arc circle,.atlas .figure,.step-track span,.assistant-step-track span { transition:none !important }
+    .date-highlight { display:none !important }
+  }
+}
+@keyframes clock-set { from { transform:rotate(calc(var(--angle) - 190deg)) } }
+@keyframes bar-grow { from { transform:scaleY(0) } }
+@keyframes draw-tick { from { stroke-dashoffset:1 } }
+@keyframes ring-enter { from { opacity:0; scale:.95 } }
+@keyframes settle-value { from {opacity:1} to {opacity:.68} }
+@keyframes ink-settle { from { opacity:.32 } }
+@keyframes pop-in { 0% {scale:.55;opacity:0} 65% {scale:1.1} 100% {scale:1} }
+@keyframes medal-pop { 0% {scale:.68;rotate:-18deg} 58% {scale:1.09;rotate:7deg} 100% {scale:1;rotate:0deg} }
+@keyframes sparkle { 0% {transform:scale(.4);opacity:0} 38% {opacity:1} 100% {transform:scale(1.22) rotate(24deg);opacity:0} }
+@keyframes location { from {scale:1;opacity:.85} to {scale:2.4;opacity:0} }
+@keyframes photo-read { from {top:6%} to {top:93%} }
+@keyframes ingredient { 0% {translate:0 -15px;opacity:0} 75% {translate:0 1px} }
+}

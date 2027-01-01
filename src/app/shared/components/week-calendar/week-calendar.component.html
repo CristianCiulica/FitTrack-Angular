@@ -36,7 +36,7 @@
       </button>
     </div>
   </div>
-  <div class="calendar-days" data-skeleton="block">
+  <div #strip class="calendar-days" data-skeleton="block">
     @for (day of days(); track day.key) {
       <button
         type="button"
@@ -49,6 +49,7 @@
         "
         (click)="select(day.key)"
       >
+        @if (day.key === selected()) { <span aria-hidden="true" class="m-only date-highlight"></span> }
         @if (dayValues()) {
           <small>{{ day.date | date: 'EEE' }}</small>
           <span class="day-ring">

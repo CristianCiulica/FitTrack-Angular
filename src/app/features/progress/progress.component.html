@@ -97,7 +97,7 @@
         <div class="collection" [class.data-pending]="loading()" [attr.inert]="loading() ? '' : null" [attr.aria-busy]="loading()">
           <div class="showcase" data-skeleton="block" aria-live="polite" aria-atomic="true">
             @for (badge of [featuredBadge()]; track badge.id) {
-              <div class="medal-stage" [attr.data-id]="badge.id" [class.locked]="!badge.earned">
+              <div class="medal-stage" [class.spark]="badge.earned" [attr.data-id]="badge.id" [class.locked]="!badge.earned">
                 <app-achievement-badge [badge]="badge.id" [earned]="badge.earned" />
               </div>
               <div class="award-copy">

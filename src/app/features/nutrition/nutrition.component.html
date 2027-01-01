@@ -7,6 +7,14 @@
     [disabled]="!loaded() || busy()"
     (click)="openLibrary()"
   >
+    <svg class="m-only apple-art" viewBox="0 0 74 56" aria-hidden="true">
+      <path d="M36 22Q39 9 31 5" fill="none" stroke="#79442c" stroke-width="4" stroke-linecap="round"/>
+      <path class="apple-leaf" d="M36 16Q38 1 57 3Q54 18 36 16" fill="#63af49"/>
+      <path d="M37 18C7 3 7 38 24 49Q30 53 37 50Q50 56 58 42C71 17 51 9 37 18" fill="#e84539"/>
+      <path d="M25 21Q19 22 20 29" stroke="#ffa388" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <ellipse cx="46" cy="33" rx="13" ry="15" fill="#ffeac4" transform="rotate(22 46 33)"/>
+      <path d="M47 29q-8 7-3 8t3-8" fill="#76442d"/>
+    </svg>
     My foods
   </button>
 </header>
@@ -94,7 +102,7 @@
       @if (loaded() && totals().incomplete.kcal) {
         <p class="status">Add calories to older entries to complete this total.</p>
       }
-      <ft-macro-summary [total]="loaded() ? totals() : null" />
+      <ft-macro-summary [total]="loaded() ? (animatedTotal() ?? totals()) : null" />
     </div>
   </section>
   <ng-template #mealPhotoIcon><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
@@ -108,7 +116,10 @@
       [disabled]="!loaded() || busy()"
       (click)="openAdd(suggestedMeal())"
     >
-      Add food
+      <svg class="m-only add-feedback" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" aria-hidden="true">
+        <path class="add-symbol" d="M5 12h14M12 5v14"/>
+        <path class="confirm-symbol" opacity="0" d="m4 12 5 5 11-11"/>
+      </svg>Add food
     </button>
     <button
       type="button"

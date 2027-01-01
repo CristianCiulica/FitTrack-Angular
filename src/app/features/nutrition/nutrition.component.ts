@@ -827,7 +827,8 @@ export class NutritionComponent {
     const entry = rows[0];
     if (entry?.kind !== 'entry') return;
     const origin=document.activeElement?.getBoundingClientRect();
-    const previous = this.totals().values.kcal;
+    const before = this.totals();
+    const previous = before.values.kcal;
     const mealBefore = summarize(this.entriesFor(entry.date, entry.meal)).values.kcal;
     if (await this.write(rows)) {
       this.close();
@@ -835,7 +836,7 @@ export class NutritionComponent {
       if (this.alive && entry.date === this.date() && this.totals().values.kcal > previous) {
         vibrate('calories');
       }
-      this.animateEntry(entry, previous, mealBefore);
+      this.animateEntry(entry, before, mealBefore);
       requestAnimationFrame(()=>{if(this.alive)fly(this.dailySummary()?.nativeElement.querySelector(".calorie-ring")??null,"+",origin?.width?origin:undefined)});
     }
   }
@@ -844,7 +845,10 @@ export class NutritionComponent {
   readonly animatedCalories = signal<number | null>(null);
   private calorieFrame = 0;
   readonly animatedMeal = signal<{meal: FoodEntry['meal']; kcal: number} | null>(null);
-  private animateEntry(entry: FoodEntry, previous: number, mealBefore: number) {
+  readonly animatedTotal = signal<ReturnType<typeof summarize> | null>(null);
+  private animateEntry(entry: FoodEntry, before: ReturnType<typeof summarize>, mealBefore: number) {
+    const previous = before.values.kcal;
+    this.animatedTotal.set(null);
     if (!this.alive) return;
     cancelAnimationFrame(this.calorieFrame);
     this.animatedCalories.set(null);
@@ -868,12 +872,19 @@ export class NutritionComponent {
     const tick = (now: number) => {
       const t = Math.min(1, Math.max(0, (now - start) / 700));
       if (t === 1 || entry.date !== this.date() || total !== this.totals().values.kcal) {
+        this.animatedTotal.set(null);
         this.animatedCalories.set(null);
         this.animatedMeal.set(null);
         return;
       }
       const fraction = 1 - (1 - t) ** 3;
-      this.animatedCalories.set(previous + (total - previous) * fraction);
+      const current = this.totals();
+      const values = {...current.values};
+      for (const key of ['kcal', 'protein', 'carbs', 'fat'] as const) {
+        values[key] = before.values[key] + (current.values[key] - before.values[key]) * fraction;
+      }
+      this.animatedTotal.set({...current, values});
+      this.animatedCalories.set(values.kcal);
       this.animatedMeal.set({meal:entry.meal, kcal:mealBefore + (mealTotal - mealBefore) * fraction});
       this.calorieFrame = requestAnimationFrame(tick);
     };
@@ -882,6 +893,17 @@ export class NutritionComponent {
       showSummary();
       start = now;
       tick(now);
+      if (innerWidth <= 900) {
+        top?.querySelector('.apple-leaf')?.animate(
+          [{rotate:'0deg'}, {rotate:'-28deg'}, {rotate:'9deg'}, {rotate:'0deg'}], {duration:520});
+        const button = top?.parentElement?.querySelector('.main-actions .primary');
+        button?.querySelector('.add-symbol')?.animate(
+          [{opacity:1}, {opacity:0,offset:.12}, {opacity:0,offset:.85}, {opacity:1}], {duration:920});
+        button?.querySelector('.confirm-symbol')?.animate(
+          [{opacity:0,scale:'.45'}, {opacity:1,scale:'1.2',offset:.2}, {opacity:1,scale:'1',offset:.32},
+           {opacity:1,scale:'1',offset:.8}, {opacity:0,scale:'.8'}], {duration:920});
+        return;
+      }
       energy?.animate([
         { transform: 'scale(1)' }, { transform: 'scale(1.035)', offset: .36 }, { transform: 'scale(1)' }
       ], { duration: 580, easing: 'ease-out' });

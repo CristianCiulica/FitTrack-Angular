@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 60" fill="none">
  <path d="M8 37C8 24 24 25 29 14 37-1 57 3 66 13 79 27 89 21 89 39S68 56 48 56 8 55 8 37" fill="#cfe4ff"/>
  <path stroke="#184477" stroke-width="4" d="M27 29q4-32 24-5"/>
- <path d="M7 25h20l-3 27H11Z" fill="#59b9a2"/><rect x="6" y="21" width="22" height="6" rx="3" fill="#175758"/><rect x="10" y="17" width="11" height="5" rx="2" fill="#338777"/>
+ <style>@media(prefers-reduced-motion:no-preference){#bottle{transform-origin:17px 51px;animation:tilt .6s ease-out}@keyframes tilt{0%,100%{transform:rotate(0)}40%{transform:rotate(-9deg)}75%{transform:rotate(3deg)}}}</style>
+ <g id="bottle"><path d="M7 25h20l-3 27H11Z" fill="#59b9a2"/><rect x="6" y="21" width="22" height="6" rx="3" fill="#175758"/><rect x="10" y="17" width="11" height="5" rx="2" fill="#338777"/></g>
  <path d="M22 30q2-9 12-9h29q11 0 12 11l3 13q1 10-10 10H26q-11 0-8-10Z" fill="#3377e5"/>
  <rect x="21" y="36" width="37" height="19" rx="7" fill="#154696"/><path d="M25 42h27" stroke="#87baff" stroke-width="2"/><path d="M43 40h6v5h-6Z" fill="#ffd076"/>
  <g transform="rotate(-30 70 35)"><path d="M53 36h36" stroke="#18345b" stroke-width="5"/><rect x="57" y="23" width="8" height="26" rx="4" fill="#ffb143"/><rect x="77" y="23" width="8" height="26" rx="4" fill="#ffb143"/><path stroke="#a7541a" stroke-linecap="round" stroke-width="5" d="M54 29v14m34-14v14"/></g>

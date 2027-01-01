@@ -38,7 +38,7 @@
     margin-left:auto !important;
     background:right center/contain no-repeat;
   }
-  .history-art { background-image:url('../../public/images/history-clock.svg') }
+  .clock-hand { transform-origin:48px 29px; transform:rotate(var(--angle)) }
   .daily-art { background-image:url('../../public/images/home-kit.svg'); flex-basis:clamp(52px,20vw,94px) }
   .dashboard-mobile-header .dashboard-account { margin-left:0 !important; flex-shrink:0 }
   .dashboard-brand { font-size:clamp(21px,6.65vw,30px) !important; white-space:nowrap; line-height:1.2 !important }

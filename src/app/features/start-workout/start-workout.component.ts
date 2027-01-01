@@ -272,6 +272,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
   }
   readonly lastTimeWeight = computed(() => this.previousSetData()?.weight ?? null);
   readonly lastTimeReps = computed(() => this.previousSetData()?.reps ?? null);
+  readonly volumeRecord = signal(false);
   finishedVolume = signal(0);
   finishedDelta = signal<number | null>(null);
   finishedDuration = signal(0);
@@ -339,6 +340,10 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
   private uniformRest = false;
   restTimeTarget = signal(90);
   restTimeRemaining = signal(90);
+  readonly confirmedSet = signal(false);
+  private readonly restSpan = signal(0);
+  readonly restOffset = computed(() => 100 - Math.min(100, 100 * this.restTimeRemaining() /
+    Math.max(1, this.restSpan() || this.exerciseRestSeconds())));
   restClock = computed(() => `${Math.floor(this.restTimeRemaining() / 60)}:${String(this.restTimeRemaining() % 60).padStart(2, '0')}`);
   private timerInterval: ReturnType<typeof setInterval> | null = null;
   private restDeadline = 0;
@@ -852,10 +857,12 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
     this.updateCompletedSets();
     vibrate('confirm');
     if (this.treadmillActive()) { this.advanceSet(); return; }
-    this.beginSetRest();
+    this.beginSetRest(true);
   }
 
-  private beginSetRest(): void {
+  private beginSetRest(confirmed = false): void {
+    this.confirmedSet.set(confirmed);
+    this.restSpan.set(this.exerciseRestSeconds());
     this.state.set('rest');
     this.restTimeRemaining.set(this.exerciseRestSeconds());
     this.restDeadline = Date.now() + this.exerciseRestSeconds() * 1000;
@@ -949,6 +956,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
 
   addTime(seconds: number) {
     if (this.state() !== 'rest') return;
+    if (seconds > 0) this.restSpan.set((this.restSpan() || this.exerciseRestSeconds()) + seconds);
     this.restDeadline += seconds * 1000;
     this.updateRestTime();
   }
@@ -979,7 +987,10 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
     this.finishedVolume.set(Math.round(volume));
     const name = this.currentRoutine().name.trim().toLowerCase();
     const exerciseNames = this.currentRoutine().exercises.map(ex => exerciseKey(ex.name)).sort().join('|');
-    const previous = this.historyWorkouts.find(w => w.date <= this.targetDate() && w.name.trim().toLowerCase() === name && w.exercises.map(ex => exerciseKey(ex.exerciseName)).sort().join('|') === exerciseNames);
+    const comparable = this.historyWorkouts.filter(w => w.date <= this.targetDate() && w.name.trim().toLowerCase() === name && w.exercises.map(ex => exerciseKey(ex.exerciseName)).sort().join('|') === exerciseNames);
+    const previous = comparable[0];
+    this.volumeRecord.set(comparable.length > 0 && !this.historyUnavailable() &&
+      comparable.every(session => Math.round(volume) > Math.round(workoutVolume(session))));
     this.finishedPrevious.set(previous ?? null);
     this.sessionEndedAt ??= Date.now();
     this.finishedDuration.set(this.cardioOnly() ? this.treadmillLogs().reduce((sum, t) => sum + t.seconds, 0) : Math.min(604800, Math.max(0, Math.floor((this.sessionEndedAt - this.sessionStartedAt) / 1000))));
