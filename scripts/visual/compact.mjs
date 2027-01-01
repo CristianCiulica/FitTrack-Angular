@@ -121,6 +121,18 @@ for (const [engine, device, width, height, theme] of [
           if (process.env.FITTRACK_SCREENSHOTS === '1') await page.screenshot({path:'__screenshots__/' + id + '-' + label + '.png', animations:'disabled'});
         };
         if (width <= 900) {
+          if (path==='onboarding' && width===390) {
+            await page.locator('#onboarding-name').fill('Alex');
+            await page.locator('.next-btn').click();
+            await page.locator('.theme-options').waitFor();
+            await page.locator('.next-btn').click();
+            await page.locator('#onboarding-age').fill('27');
+            await capture('age','#onboarding-age');
+            await page.locator('.next-btn').click();
+            await page.locator('#onboarding-height').fill('180');
+            await page.locator('#onboarding-weight').fill('78');
+            await capture('body','#onboarding-weight');
+          }
           if (path === 'auth/login') {
             await page.locator('.login-email-btn').click();
             await page.locator('#login-email').fill('alex@example.invalid');
@@ -204,6 +216,8 @@ for (const [engine, device, width, height, theme] of [
             await capture('meal-result','.meal-heading');
             await page.locator('.assistant-collapse').click();
             await page.locator('#nutrition-assistant-screen').waitFor({state:'hidden'});
+            await page.locator('ft-water').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+            await capture('water','ft-water');
             await page.locator('app-activity-goals .goals-link').click();
             await capture('goals', '.goals-form');
           }
@@ -222,8 +236,8 @@ for (const [engine, device, width, height, theme] of [
             await page.locator('.preset-row').first().click();
             await capture('routine', '.program-dialog[open] .program-exercises');
             const number = page.locator('.program-dialog[open] .exercise-order').first();
-            assert.equal((await number.innerText()).trim(),'01');
-            assert.equal(await number.evaluate(el => getComputedStyle(el).borderRadius),'50%');
+            assert.equal((await number.innerText()).trim(),'1');
+            assert.equal(await number.evaluate(el => getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
             await page.locator('.program-dialog[open] .library-primary').click();
             await capture('timer','[aria-labelledby=rest-picker-title][open]');
             await page.locator('[aria-labelledby=rest-picker-title][open] .start').click();
@@ -303,6 +317,12 @@ for (const [engine, device, width, height, theme] of [
             await capture('photo', 'app-plate-review .quota .available');
             if (width < 360) assert.ok(await page.locator('app-plate-review .weight').evaluate(el =>
               el.querySelector('label').getBoundingClientRect().bottom <= el.querySelector('input').getBoundingClientRect().top));
+            if(width===390){
+              const data=await page.evaluate(async()=>Array.from(new Uint8Array(await (await fetch('/images/dish-3.webp')).arrayBuffer())));
+              await page.locator('app-plate-review input[type=file]').setInputFiles({name:'meal.webp',mimeType:'image/webp',buffer:Buffer.from(data)});
+              await page.locator('app-plate-review .primary').click();
+              await capture('review','app-plate-review .total');
+            }
             assert.equal(await page.locator('app-plate-review .weight').evaluate(el => getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
           }
           if (path === 'progress') {
