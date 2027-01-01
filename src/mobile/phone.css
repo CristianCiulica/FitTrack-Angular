@@ -317,7 +317,7 @@
     }
     .goals-sheet-wrap::before{display:none!important}
     .goals-sheet-wrap .ant-modal.activity-goals-modal{
-      top:auto!important;margin:0!important;padding:0!important;width:100%!important;
+      position:fixed!important;inset:auto 0 0!important;margin:0 auto!important;padding:0!important;width:100%!important;
       max-width:540px!important;max-height:100dvh!important;overflow:auto!important;
       border-radius:28px 28px 0 0!important;transform:none!important;
     }
