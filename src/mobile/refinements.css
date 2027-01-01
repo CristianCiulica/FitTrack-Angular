@@ -65,7 +65,6 @@ dialog.portrait-hint::before {
   color:var(--on-primary) !important;
 }
 .dashboard-week .calendar-day:has(.arc)::after { display:none !important }
-.dashboard-week .calendar-day:has(.arc) b { text-decoration:underline !important; text-underline-offset:3px !important }
 .dashboard-week .calendar-header h2 { font-size:16px !important }
 .dashboard-content .activity-panel { background:var(--surface) !important }
 .run-title::after {

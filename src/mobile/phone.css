@@ -207,7 +207,7 @@
   body app-nutrition .dashboard-week button.calendar-day.training-date>.day-ring,body .days-grid button.day.active{background:#ffdad6!important;color:#92251f!important;border-radius:50%!important}
   body app-nutrition .dashboard-week button.calendar-day[aria-current=date] :is(.day-ring,b),body .days-grid button.day.today{background:transparent!important;color:var(--accent)!important}
   body app-nutrition .dashboard-week button.calendar-day[aria-current=date]>.day-ring,body .days-grid button.day.today{border:2px solid currentColor!important}
-  body app-nutrition .dashboard-week button.calendar-day[aria-pressed=true] small{font-weight:700!important;text-decoration:underline;text-underline-offset:2px}
+  body app-nutrition .dashboard-week button.calendar-day[aria-pressed=true] small{font-weight:700!important}
   .days-grid .day.selected:not(.today){outline:2px solid var(--accent);outline-offset:1px}
   body .days-grid .day.future{background:transparent!important;color:var(--ink-secondary)!important}
   .session-milestones{list-style:none;padding:0;margin:12px 0;display:flex;gap:6px}
