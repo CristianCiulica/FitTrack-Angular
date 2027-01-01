@@ -159,6 +159,9 @@ for (const [engine, device, width, height, theme] of [
             }
             await training.getByRole('button',{name:/60\s*min/}).click();
             await capture('schedule','.weekday-picker');
+            assert.ok(await training.locator('.duration-picker button[aria-pressed=true]').evaluate(button =>
+              getComputedStyle(button.querySelector('span')).color === getComputedStyle(button.querySelector('strong')).color),
+              'selected duration and unit must have the same contrast');
             await trainNext.click();
             await training.getByText('Balanced development',{exact:true}).click();
             await trainNext.click();
