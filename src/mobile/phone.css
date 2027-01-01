@@ -163,3 +163,17 @@
   }
 }
 }
+
+@media (max-width: 900px) {
+  .dashboard-week .calendar-days button.calendar-day {
+    min-inline-size: 0 !important;
+    padding-inline: 0 !important;
+    contain: paint;
+  }
+  .dashboard-week .calendar-day :is(small, .day-ring, b) {
+    box-sizing: border-box;
+    min-inline-size: 0 !important;
+    max-inline-size: 100% !important;
+    padding-inline: 0 !important;
+  }
+}

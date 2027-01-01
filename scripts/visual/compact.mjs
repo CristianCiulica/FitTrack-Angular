@@ -20,14 +20,15 @@ for (const [engine, device, width, height, theme] of [
 ]) {
   const browser = await engine.launch();
   try {
-    const page = await browser.newPage({ ...devices[device], viewport:{ width, height }, colorScheme:['dark','black'].includes(theme) ? 'dark' : 'light', deviceScaleFactor:1 });
+    const context = await browser.newContext({ ...devices[device], viewport:{ width, height }, colorScheme:['dark','black'].includes(theme) ? 'dark' : 'light', deviceScaleFactor:1 });
     const canvasColor = {light:'rgb(255, 255, 255)', dark:'rgb(6, 27, 20)', black:'rgb(0, 0, 0)', blue:'rgb(227, 239, 255)'}[theme];
-    page.setDefaultTimeout(12000);
-    await page.route('**/*', route => {
+    context.setDefaultTimeout(12000);
+    await context.route('**/*', route => {
       const url = new URL(route.request().url());
       return url.origin === origin || ['data:', 'blob:'].includes(url.protocol) ? route.continue() : route.abort();
     });
     if (width === 844) {
+      const page = await context.newPage();
       // Emulate Safari without a supported orientation lock.
       await page.addInitScript(() => {
         Object.defineProperty(window, 'orientation', { value:90, configurable:true });
@@ -47,8 +48,9 @@ for (const [engine, device, width, height, theme] of [
       continue;
     }
     const errors = [];
-    page.on('pageerror', err => errors.push(err.message));
     for (const path of pages) {
+      const page = await context.newPage();
+      page.on('pageerror', err => errors.push(err.message));
       const id = [engine.name(), width, path.replace('/', '-')].join('-');
       errors.length = 0;
       try {
@@ -65,7 +67,7 @@ for (const [engine, device, width, height, theme] of [
         const checkCards = async () => {
           if (width > 900) return;
           const clipped = await page.evaluate(() => {
-            const cards = document.querySelectorAll('.activity-glance,.dial-reading,.activity-facts,.steps-row,.workout-live .live-stat,.library-actions button,app-plate-review .weight,.daily-heading,.calorie-copy,.meal-toggle,.summary-metrics > div,.program-exercises article,.body-legend button,.recent-name,.meal-description,.assistant-options > button,.choice-stack > button,.ft-tour footer,.weight-card,.profile-form-card,.weather-card,.comparison > div,.badge-choice,.meal-nutrients>div,.setting-copy,.session-summary h1,.library-row-open,.entry-name,.featured-badges,.calendar-day,.naming-actions,.feedback-toggle');
+            const cards = document.querySelectorAll('.activity-glance,.dial-reading,.activity-facts,.steps-row,.workout-live .live-stat,.library-actions button,app-plate-review .weight,.daily-heading,.calorie-copy,.meal-toggle,.summary-metrics > div,.program-exercises article,.body-legend button,.recent-name,.meal-description,.assistant-options > button,.choice-stack > button,.ft-tour footer,.weight-card,.profile-form-card,.weather-card,.comparison > div,.badge-choice,.meal-nutrients>div,.setting-copy,.session-summary h1,.library-row-open,.entry-name,.featured-badges,.calendar-day,.calendar-day small,.calendar-day b,.naming-actions,.feedback-toggle');
             return [...cards].filter(el => el.clientWidth && getComputedStyle(el).visibility === 'visible' &&
               el.scrollWidth > el.clientWidth + 2).map(el => [el.className,el.textContent.trim().slice(0,40)]);
           });
@@ -384,7 +386,7 @@ for (const [engine, device, width, height, theme] of [
         console.error(id,error);
         failures.push(id);
         if (process.env.FITTRACK_SCREENSHOTS === '1') await page.screenshot({path:'__screenshots__/' + id + '-error.png'}).catch(() => {});
-      }
+      } finally { await page.close(); }
     }
   } finally { await browser.close(); }
 }
