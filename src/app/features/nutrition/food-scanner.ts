@@ -185,6 +185,10 @@ export async function scanFood(
     if (!context) throw new Error('Barcode scanning is unavailable.');
 
     while (!signal.aborted) {
+      if (document.hidden) {
+        await waitForVisibility(signal);
+        continue;
+      }
       const crop = scannerCrop(video, frame);
       if (crop && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
         const scale = Math.min(1, (android ? 720 : 960) / crop.width);
@@ -223,6 +227,20 @@ export async function scanFood(
   }
 }
 
+// Do not decode video frames when the page is in the background.
+function waitForVisibility(signal: AbortSignal) {
+  return new Promise<void>(resolve => {
+    const resume = () => {
+      document.removeEventListener('visibilitychange', resume);
+      signal.removeEventListener('abort', resume);
+      resolve();
+    };
+    document.addEventListener('visibilitychange', resume);
+    signal.addEventListener('abort', resume);
+    if (!document.hidden || signal.aborted) resume();
+  });
+}
+
 async function scanInWorker(video: HTMLVideoElement, frame: HTMLElement, signal: AbortSignal) {
   const worker = new Worker(new URL('./food-scanner.worker', import.meta.url), { type: 'module' });
   let cancelFrame: (() => void) | undefined;
@@ -241,6 +259,10 @@ async function scanInWorker(video: HTMLVideoElement, frame: HTMLElement, signal:
     let detector = nativeDetector();
     let frameIndex = 0;
     while (!signal.aborted) {
+      if (document.hidden) {
+        await waitForVisibility(signal);
+        continue;
+      }
       if (workerError) throw workerError;
       const crop = scannerCrop(video, frame);
       if (crop && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {

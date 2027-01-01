@@ -18,7 +18,7 @@ export class HandoffDirective {
     let wasPending = false;
     effect(onCleanup => {
       const pending = this.ftHandoff();
-      const reveal = wasPending && !pending && !this.window?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const reveal = wasPending && !pending && !this.window?.matchMedia?.('(max-width:900px), (prefers-reduced-motion: reduce)').matches;
       wasPending = pending;
       this.settling.set(reveal);
       if (reveal) {

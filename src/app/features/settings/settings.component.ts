@@ -1,3 +1,4 @@
+import { feedbackAvailable, feedbackEnabled, setFeedback } from '../../core/utils/haptics';
 import { FitAction } from '../../shared/glisse/controls';
 import { achievementReportHtml } from '../../core/utils/activity-export';
 import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
@@ -39,6 +40,12 @@ import { finalize, firstValueFrom } from 'rxjs';
   styleUrls: ['./settings.component.scss'],
 })
 export class SettingsComponent implements OnInit {
+  readonly canVibrate = feedbackAvailable();
+  readonly feedback = signal(feedbackEnabled());
+  toggleFeedback() {
+    this.feedback.update(value => !value);
+    setFeedback(this.feedback());
+  }
   readonly canExpand = !!document.fullscreenEnabled && !window.matchMedia?.('(display-mode: fullscreen)').matches;
   readonly expanded = signal(!!document.fullscreenElement);
   readonly fullscreenFailed = signal(false);

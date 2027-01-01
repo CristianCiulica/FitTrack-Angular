@@ -137,3 +137,29 @@
 @keyframes look-around { 30% { translate:-3px 1px; rotate:-12deg } 65% { translate:3px -2px; rotate:10deg } }
 @keyframes raise-cup { 40% { translate:0 -3px; rotate:9deg } }
 }
+
+@layer phone {
+@media (max-width:900px) {
+  .feedback-toggle {
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    width:100%; min-height:60px; padding:0; margin-top:12px; text-align:left;
+    background:none; color:var(--ink); font-size:16px; font-weight:500; border:0;
+  }
+  .feedback-toggle[aria-checked=true] .switch-track { background:var(--accent) !important }
+  .feedback-toggle[aria-checked=true] .switch-track::before { transform:translateX(19px) !important; background:var(--on-primary) !important }
+  .water-gauge div::before,.water-gauge i,.ring-tip::before { animation-iteration-count:2 !important }
+  :is(.badge-choice,.meal-toggle,.library-row,.entry-heading,.profile-field,.setting-copy,.summary-metrics>div,.choice-stack button,.assistant-options button) {
+    min-width:0; overflow-wrap:anywhere; white-space:normal;
+  }
+  .entry-name,.recent-copy,.meal-description,.option-copy,.badge-choice strong,.badge-choice small { min-width:0 !important; overflow-wrap:anywhere !important }
+  .history-content .entry-name strong,.dashboard-content .recent-name,.meal-description small {
+    display:block !important; white-space:normal !important; line-height:1.35 !important; max-height:none !important;
+  }
+  .log-row:has(.recent-copy),.entry-heading,.meal-toggle { height:auto !important }
+  .data-pending .data-pending::after { animation:none !important }
+  @media (prefers-reduced-motion:reduce) {
+    .water-gauge i,.water-gauge div::before,.ring-tip::before,.scanner-frame::after,
+    .assistant-step-track span,.step-track span,.feedback-toggle .switch-track::before { animation:none !important; transition:none !important }
+  }
+}
+}

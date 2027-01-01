@@ -12,13 +12,16 @@ const failures = [];
 for (const [engine, device, width, height, theme] of [
   [chromium, 'Pixel 7', 412, 915, 'light'],
   [webkit, 'iPhone 13', 390, 844, 'dark'],
+  [chromium, 'Pixel 7', 360, 800, 'black'],
+  [webkit, 'iPhone 13', 375, 812, 'blue'],
   [webkit, 'iPhone SE', 320, 568, 'light'],
   [chromium, 'Pixel 7', 844, 390, 'dark'],
   [chromium, 'Desktop Chrome', 1440, 900, 'light'],
 ]) {
   const browser = await engine.launch();
   try {
-    const page = await browser.newPage({ ...devices[device], viewport:{ width, height }, colorScheme:theme, deviceScaleFactor:1 });
+    const page = await browser.newPage({ ...devices[device], viewport:{ width, height }, colorScheme:['dark','black'].includes(theme) ? 'dark' : 'light', deviceScaleFactor:1 });
+    const canvasColor = {light:'rgb(255, 255, 255)', dark:'rgb(6, 27, 20)', black:'rgb(0, 0, 0)', blue:'rgb(227, 239, 255)'}[theme];
     page.setDefaultTimeout(12000);
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
@@ -56,10 +59,13 @@ for (const [engine, device, width, height, theme] of [
         await page.waitForTimeout(500);
         assert.equal(new URL(page.url()).pathname, '/' + path);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1), 'horizontal overflow');
+        if (width <= 900 && !path.endsWith('.html')) {
+          assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).backgroundColor),canvasColor, path + ' canvas');
+        }
         const checkCards = async () => {
           if (width > 900) return;
           const clipped = await page.evaluate(() => {
-            const cards = document.querySelectorAll('.activity-glance,.dial-reading,.activity-facts,.steps-row,.workout-live .live-stat,.library-actions button,app-plate-review .weight,.daily-heading,.calorie-copy,.meal-toggle,.summary-metrics > div,.program-exercises article,.body-legend button,.recent-name,.meal-description,.assistant-options > button,.choice-stack > button,.ft-tour footer,.weight-card,.profile-form-card,.weather-card,.comparison > div');
+            const cards = document.querySelectorAll('.activity-glance,.dial-reading,.activity-facts,.steps-row,.workout-live .live-stat,.library-actions button,app-plate-review .weight,.daily-heading,.calorie-copy,.meal-toggle,.summary-metrics > div,.program-exercises article,.body-legend button,.recent-name,.meal-description,.assistant-options > button,.choice-stack > button,.ft-tour footer,.weight-card,.profile-form-card,.weather-card,.comparison > div,.badge-choice,.meal-nutrients>div,.setting-copy,.session-summary h1,.library-row-open,.entry-name,.featured-badges,.calendar-day,.naming-actions,.feedback-toggle');
             return [...cards].filter(el => el.clientWidth && getComputedStyle(el).visibility === 'visible' &&
               el.scrollWidth > el.clientWidth + 2).map(el => [el.className,el.textContent.trim().slice(0,40)]);
           });
@@ -70,7 +76,7 @@ for (const [engine, device, width, height, theme] of [
         if (width <= 900 && roots.includes(path)) {
           const header = page.locator('.dashboard-mobile-header,.history-content > .page-heading,.library-heading,.run-dashboard .run-title,.nutrition-header').first();
           const menu = header.locator('app-menu .hamburger');
-          const expected = theme === 'dark' ? 'rgb(6, 27, 20)' : 'rgb(255, 255, 255)';
+          const expected = canvasColor;
           const geometry = await header.evaluate(el => {
             const rect = el.getBoundingClientRect();
             const style = getComputedStyle(el);
@@ -142,7 +148,7 @@ for (const [engine, device, width, height, theme] of [
             assert.ok(await page.locator('.activity-rings').isHidden());
             assert.ok(await page.locator('.activity-glance').isVisible());
             assert.equal(await page.locator('html').evaluate(el => getComputedStyle(el).backgroundColor),
-              theme === 'dark' ? 'rgb(6, 27, 20)' : 'rgb(255, 255, 255)');
+              canvasColor);
             assert.equal(await page.locator('.dashboard-account').evaluate(el => getComputedStyle(el).animationName), 'none');
             await page.locator('.calendar-day').last().click();
             await page.locator('.nutrition-card').first().waitFor({state:'visible'});
@@ -324,7 +330,7 @@ for (const [engine, device, width, height, theme] of [
             assert.match(await region.getAttribute('href'), /#waist$/);
             assert.equal(await page.locator('.measurement-editor').evaluate(el => getComputedStyle(el).borderRadius), '0px');
             assert.equal(await page.locator('.atlas.zoomed').evaluate(el => getComputedStyle(el).backgroundColor),
-              theme === 'dark' ? 'rgb(6, 27, 20)' : 'rgb(255, 255, 255)');
+              canvasColor);
             assert.equal(await page.locator('.atlas.zoomed').evaluate(el => getComputedStyle(el).borderRadius), '0px');
           }
           if (path === 'account') {
@@ -333,6 +339,13 @@ for (const [engine, device, width, height, theme] of [
             await capture('badges', '.profile-badges[open]');
           }
           if (path === 'settings') {
+            const feedback = page.locator('.feedback-toggle');
+            if (await feedback.isVisible()) {
+              await feedback.click();
+              await page.locator('.feedback-toggle[aria-checked=false]').waitFor();
+              await feedback.click();
+              await page.locator('.feedback-toggle[aria-checked=true]').waitFor();
+            }
             const palettes = [
               ['Olive', 'rgb(6, 27, 20)', 'dark'],
               ['Dark', 'rgb(0, 0, 0)', 'dark'],

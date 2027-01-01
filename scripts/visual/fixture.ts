@@ -1,5 +1,6 @@
 // Test entry copied into a disposable workspace. Never part of the production bundle.
 import 'zone.js';
+import { installSelectionFeedback } from './app/core/utils/haptics';
 import { preferPortrait } from './mobile/portrait';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { signal } from '@angular/core';
@@ -12,7 +13,9 @@ import { ApiService } from './app/core/services/api.service';
 import { localDateKey } from './app/core/utils/weight-progress';
 
 const query = new URLSearchParams(location.search);
-if (query.has('theme')) localStorage.setItem('fittrack_theme', query.get('theme') === 'dark' ? 'dark' : 'light');
+const palette = query.get('theme');
+if (palette && ['light','dark','black','blue'].includes(palette)) localStorage.setItem('fittrack_theme', palette);
+installSelectionFeedback();
 localStorage.setItem('fittrack_effects', query.get('effect') === 'blur' ? 'blur' : 'glass');
 const user = { uid: 'visual-test', email: 'alex@example.invalid', displayName: 'Alex Morgan' };
 const profile = { ...user, heightCm: 180, weightKg: 78, age: 27, sex: 'male', units: 'metric',

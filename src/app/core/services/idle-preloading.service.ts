@@ -8,9 +8,12 @@ export class IdlePreloadingService implements PreloadingStrategy {
   preload(route: Route, load: () => Observable<unknown>): Observable<unknown> {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (!['dashboard', 'workouts', 'start-workout', 'bmi', 'running', 'weight', 'account', 'settings'].includes(route.path ?? '')
-      || connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType ?? '')) return EMPTY;
+      || document.hidden || !navigator.onLine || connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? '')) return EMPTY;
     return new Observable<void>(subscriber => {
-      const ready = () => { subscriber.next(); subscriber.complete(); };
+      const ready = () => {
+        if (!document.hidden && navigator.onLine && !connection?.saveData) subscriber.next();
+        subscriber.complete();
+      };
       if ('requestIdleCallback' in window) {
         const id = window.requestIdleCallback(ready);
         return () => window.cancelIdleCallback(id);

@@ -87,6 +87,11 @@
             </section>
           }
 
+          @if (appearance.mobile() && canVibrate) {
+            <button type="button" class="feedback-toggle" role="switch" [attr.aria-checked]="feedback()" (click)="toggleFeedback()">
+              <span>Haptic feedback</span><span class="switch-track" aria-hidden="true"></span>
+            </button>
+          }
           <div class="setting-row" [class.data-pending]="profilePending()" [attr.aria-busy]="profilePending()">
             <div class="setting-copy">
               <strong>Units</strong>
