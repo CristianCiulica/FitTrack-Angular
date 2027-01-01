@@ -40,7 +40,7 @@
     @for (day of days(); track day.key) {
       <button
         type="button"
-        class="calendar-day" [class.training-date]="trainingDates().has(day.key)"
+        class="calendar-day"
         [disabled]="isDisabled(day.key)"
         [attr.aria-pressed]="day.key === selected()"
         [attr.aria-current]="day.key === today() ? 'date' : null"

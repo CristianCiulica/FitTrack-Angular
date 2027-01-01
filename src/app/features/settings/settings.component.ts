@@ -1,7 +1,7 @@
 import { feedbackAvailable, feedbackEnabled, setFeedback } from '../../core/utils/haptics';
 import { FitAction } from '../../shared/glisse/controls';
 import { achievementReportHtml } from '../../core/utils/activity-export';
-import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -45,18 +45,6 @@ export class SettingsComponent implements OnInit {
   toggleFeedback() {
     this.feedback.update(value => !value);
     setFeedback(this.feedback());
-  }
-  readonly canExpand = !!document.fullscreenEnabled && !window.matchMedia?.('(display-mode: fullscreen)').matches;
-  readonly expanded = signal(!!document.fullscreenElement);
-  readonly fullscreenFailed = signal(false);
-  @HostListener('document:fullscreenchange')
-  updateFullscreen() { this.expanded.set(!!document.fullscreenElement); }
-  async toggleFullscreen() {
-    this.fullscreenFailed.set(false);
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen({navigationUI:'hide'});
-    } catch { this.fullscreenFailed.set(true); }
   }
   private readonly confirmation = inject(ConfirmationService);
   readonly appearance = inject(ThemeService);

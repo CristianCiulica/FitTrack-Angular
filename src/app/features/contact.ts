@@ -32,7 +32,29 @@ import { AppMenuComponent } from '../shared/components/app-menu/app-menu.compone
  svg{height:110px;width:100%} h1{font-size:25px;line-height:1.2;color:inherit;margin:8px 0}
  p{margin:6px 0;line-height:1.45}nav{display:flex;gap:6px;margin:20px 0}nav button{flex:1;padding:0 6px;background:color-mix(in srgb,currentColor 9%,transparent)}
  textarea{display:block;box-sizing:border-box;width:100%;margin-top:8px;border:1px solid #8794ab;border-radius:12px;padding:14px;font:inherit;font-size:16px;color:inherit;background:transparent}
- small{display:block;text-align:right}.send{margin:16px 0 4px;background:#0b57d0;color:white;width:100%;height:54px}.send:disabled{opacity:.55}.send+p{text-align:center;font-size:14px;overflow-wrap:anywhere;padding-bottom:80px}
+ small{display:block;text-align:right;margin-top:8px;line-height:18px}.send{margin:16px 0 4px;background:#0b57d0;color:white;width:100%;height:54px}.send:disabled{opacity:.55}.send+p{text-align:center;font-size:14px;overflow-wrap:anywhere;padding-bottom:80px}
+ @media(max-width:900px){
+   :host{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none;height:100dvh}
+   header,main{width:100%;margin:0 auto;box-sizing:border-box}
+   header{flex:none;padding-bottom:8px}
+   main{min-height:0;flex:1;display:flex;flex-direction:column;padding-top:8px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+   section{padding:clamp(12px,2dvh,18px)}
+   svg{display:block;height:clamp(54px,12dvh,110px)}
+   nav{margin:clamp(10px,2dvh,20px) 0}
+   textarea{min-height:0;flex:1;max-height:230px;resize:none;overflow-y:auto;overscroll-behavior:contain}
+   .send{flex:none;margin-top:10px}
+   .send+p{padding:0;margin-bottom:0}
+ }
+ @media(max-width:900px) and (max-height:740px){
+   svg{display:none} h1{font-size:21px;margin:0} section p{font-size:14px;margin-bottom:0}
+   .send{height:46px;margin:6px 0 0}
+ }
+ @media(max-width:900px) and (max-height:610px){
+   section{display:none} header{padding-block:6px} nav{margin:0 0 8px}
+ }
+ @media(max-width:900px) and (max-height:450px){
+   nav,.send+p{display:none}
+ }
  @media(prefers-reduced-motion:no-preference){g{animation:fly .55s ease-out}@keyframes fly{from{transform:translate(-46px,20px);opacity:0}}}`
 })
 export class Contact {

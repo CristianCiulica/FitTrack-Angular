@@ -25,6 +25,7 @@ async function fixture() {
   const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
   const api = {
     get: vi.fn(() => of({ records })),
+    delete: vi.fn((_path:string) => of({})),
     put: vi.fn((_path: string, rows: NutritionRecord[]) => {
       records = rows;
       return of({ records });
@@ -216,7 +217,37 @@ it('fills the saved food heart without moving the editor or adding a status row'
   expect(diary.editorError()).toBe('');
   expect(diary.close).toHaveBeenCalledTimes(1); // only the fixture's initial diary entry
   await diary.favorite();
+  expect(diary.savedFavorite()).toBeUndefined();
+  expect(diary.library()).toHaveLength(0);
+  expect(diary.close).toHaveBeenCalledTimes(1);
+  await diary.favorite();
   expect(diary.library()).toHaveLength(1);
   diary.chooseFood({...food,name:'Beans'},100,true);
   expect(diary.savedFavorite()).toBeUndefined();
+});
+
+it('toggles a barcode favorite without disabling diary actions or saving it again on log', async () => {
+  const {diary, api} = await fixture();
+  await diary.load(diary.today);
+  diary.chooseFood({...food, barcode:'3017620422003'}, 100, true);
+  const saving = diary.favorite();
+  expect(diary.busy()).toBe(false);
+  expect(diary.favoritePending()).toBe(true);
+  await saving;
+  const id = diary.savedFavorite()!.id;
+  await diary.favorite();
+  expect(api.delete).toHaveBeenCalledWith('/nutrition/' + id);
+  expect(diary.savedFavorite()).toBeUndefined();
+  await diary.saveEntry();
+  expect(api.put.mock.calls.at(-1)![1].map(row => row.kind)).toEqual(['entry']);
+});
+
+it('keeps the heart filled if removing a favorite fails', async () => {
+  const {diary, api} = await fixture();
+  await diary.favorite();
+  api.delete.mockReturnValueOnce(throwError(() => new Error('offline')));
+  await diary.favorite();
+  expect(diary.savedFavorite()?.name).toBe(food.name);
+  expect(diary.favoritePending()).toBe(false);
+  expect(diary.editorError()).toContain('try again');
 });

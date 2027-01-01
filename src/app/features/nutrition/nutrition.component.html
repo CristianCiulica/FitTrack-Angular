@@ -18,7 +18,7 @@
     My foods
   </button>
 </header>
-  <ft-week-calendar class="dashboard-week" [trainingDates]="trainingDates()" [dayValues]="dayCalories()" [goal]="target() ?? 0"
+  <ft-week-calendar class="dashboard-week" [dayValues]="dayCalories()" [goal]="target() ?? 0"
     label="Diary calendar"
     markerLabel="food logged"
     [selected]="date()"
@@ -754,7 +754,7 @@
               {{ editId ? 'Save changes' : 'Add to diary' }}
             </button>
             @if (!labelOnly() && food().origin !== 'recipe') {
-              <button type="button" class="text-button save-favorite" [disabled]="busy()" (click)="favorite()" [attr.aria-label]="savedFavorite() ? 'Saved to My foods' : 'Save to My foods'">
+              <button type="button" class="text-button save-favorite" [disabled]="busy()" (click)="favorite()" [attr.aria-pressed]="!!savedFavorite()" [attr.aria-busy]="favoritePending()" [attr.aria-label]="savedFavorite() ? 'Remove from My foods' : 'Save to My foods'">
                 <ng-container [ngTemplateOutlet]="favoriteHeart"/> Save to My foods
               </button>
             }
@@ -1044,7 +1044,7 @@
   <header><h2 id="quantity-title">{{ food().name }}</h2><button aria-label="Close portion" [disabled]="busy()" (click)="quantity.close()" data-window="close"></button></header>
   <div class="quantity-links">
     <button (click)="editFoodDetails()" [disabled]="busy()">Food details</button>
-    @if (food().origin !== 'recipe') { <button type="button" class="save-favorite" (click)="favorite()" [disabled]="busy()" [attr.aria-label]="savedFavorite() ? 'Saved to My foods' : 'Save food'">
+    @if (food().origin !== 'recipe') { <button type="button" class="save-favorite" (click)="favorite()" [disabled]="busy()" [attr.aria-pressed]="!!savedFavorite()" [attr.aria-busy]="favoritePending()" [attr.aria-label]="savedFavorite() ? 'Remove from My foods' : 'Save food'">
       <ng-container [ngTemplateOutlet]="favoriteHeart"/> Save food
     </button> }
   </div>

@@ -54,13 +54,6 @@
               }}
             </p>
           </section>
-          @if (appearance.mobile() && canExpand) {
-            <button type="button" class="expand-phone" [attr.aria-pressed]="expanded()" (click)="toggleFullscreen()">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
-              {{ expanded() ? 'Exit full screen' : 'Full screen' }}
-            </button>
-            @if (fullscreenFailed()) { <p role="status">Full screen unavailable. Try opening FitTrack from your home screen.</p> }
-          }
 
           @if (!appearance.mobile()) {
             <section class="appearance-section effects-section" aria-labelledby="effects-title">

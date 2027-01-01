@@ -1,5 +1,3 @@
-import { WorkoutService } from '../../core/services/workout.service';
-import { isWorkoutSession } from '../../core/utils/workout-kind';
 import { vibrate } from '../../core/utils/haptics';
 import {SwipeAction,fly} from '../../shared/motion';
 import { HandoffDirective } from '../../shared/handoff.directive';
@@ -90,8 +88,6 @@ function networkFailure(error: unknown) {
   styleUrl: './nutrition.component.scss',
 })
 export class NutritionComponent {
-  private readonly trainingLog = inject(WorkoutService);
-  readonly trainingDates = computed(()=>new Set(this.trainingLog.workouts().filter(isWorkoutSession).map(w=>(w.date??'').slice(0,10))));
   private readonly zone = inject(NgZone);
   private readonly api = inject(ApiService);
   private readonly profile = inject(ProfileService);
@@ -287,7 +283,6 @@ export class NutritionComponent {
   recipeNotes: string[] = [];
 
   constructor() {
-    this.trainingLog.getWorkouts().pipe(takeUntilDestroyed()).subscribe({ error: () => {} });
     this.profile
       .load()
       .pipe(takeUntilDestroyed())
@@ -536,6 +531,7 @@ export class NutritionComponent {
     this.amount = missing ? null : amount;
     this.countPortions = !!commonPortion(food);
     this.entryId = crypto.randomUUID();
+    this.removedBarcode = '';
     this.favoriteId = crypto.randomUUID();
     this.editorError.set('');
     if (editDetails || food.values.kcal === null) this.pane.set('portion');
@@ -819,6 +815,11 @@ export class NutritionComponent {
     }
   }
   async saveEntry() {
+    if (this.favoriteRequest) {
+      const selection = this.entryId;
+      await this.favoriteRequest;
+      if (selection !== this.entryId || !this.currentOwner()) return;
+    }
     const food = this.food();
     if (this.labelOnly() && (food.values.kcal == null || !this.validAmount(this.amount))) {
       this.editorError.set('Enter calories per 100 g and grams eaten.');
@@ -841,7 +842,7 @@ export class NutritionComponent {
       amount: this.amount,
     };
     const rows: NutritionRecord[] = [entry];
-    if (food.barcode && food.origin === 'manual' && !this.offline() && navigator.onLine !== false)
+    if (food.barcode && food.barcode !== this.removedBarcode && food.origin === 'manual' && !this.offline() && navigator.onLine !== false)
       rows.push({
         kind: 'food',
         id: existing?.id ?? this.favoriteId,
@@ -948,15 +949,53 @@ export class NutritionComponent {
       (food.barcode ? barcodeKey(row.food.barcode) === barcodeKey(food.barcode) : row.name === food.name));
   });
 
-  async favorite() {
+  readonly favoritePending = signal(false);
+  private favoriteRequest?: Promise<void>;
+  private removedBarcode = '';
+
+  favorite() {
+    if (this.busy() || !this.currentOwner()) return;
+    if (this.favoritePending()) return this.favoriteRequest;
+    this.favoritePending.set(true);
+    this.favoriteRequest = this.toggleFavorite().finally(() => {
+      this.favoritePending.set(false);
+      this.favoriteRequest = undefined;
+    });
+    return this.favoriteRequest;
+  }
+
+  private async toggleFavorite() {
     const food = this.food();
-    if (!this.validFood(food) || food.values.kcal === null) {
-      this.editorError.set('Enter the food name and calories before saving.');
-      return;
+    const saved = this.savedFavorite();
+    const selection = this.favoriteId;
+    this.editorError.set('');
+    try {
+      if (saved) {
+        await firstValueFrom(this.api.delete(fromApi + '/' + saved.id).pipe(timeout(diaryTimeout)));
+        if (!this.currentOwner()) return;
+        this.records.update(rows => rows.filter(row => row.id !== saved.id));
+        if (selection === this.favoriteId) {
+          this.removedBarcode = food.barcode ?? '';
+          this.favoriteId = crypto.randomUUID();
+        }
+      } else {
+        if (!this.validFood(food) || food.values.kcal === null) {
+          this.editorError.set('Enter the food name and calories before saving.');
+          return;
+        }
+        const item: SavedFood = { kind: 'food', id: selection, name: food.name, food };
+        const response = await firstValueFrom(
+          this.api.put<{ records: NutritionRecord[] }>(fromApi, [item]).pipe(timeout(diaryTimeout)),
+        );
+        if (!this.currentOwner()) return;
+        this.records.update(rows => mergeDiary(rows, response.records));
+        if (selection === this.favoriteId) this.removedBarcode = '';
+      }
+      this.remember();
+    } catch {
+      if (this.currentOwner() && selection === this.favoriteId)
+        this.editorError.set('Could not update favorites. Please try again.');
     }
-    await this.write([
-      { kind: 'food', id: this.savedFavorite()?.id ?? this.favoriteId, name: food.name, food },
-    ]);
   }
   async remove(id: string) {
     if (this.busy() || !this.currentOwner() || this.pending().some(row => row.id === id)) return;

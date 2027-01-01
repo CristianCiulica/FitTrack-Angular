@@ -48,10 +48,6 @@
     clip-path:polygon(5% 50%,43% 12%,50% 19%,24% 45%,93% 45%,93% 55%,24% 55%,50% 81%,43% 88%);
   }
   :is(.assistant-back,.planner-footer .back-action) svg { display:none !important }
-  .expand-phone {
-    display:flex; align-items:center; gap:10px; min-height:48px; border:0;
-    border-radius:24px; padding:0 18px; color:var(--deep); background:var(--foam); font-weight:500;
-  }
   .measurement-editor .atlas,.measure-page .atlas,.atlas .scene,.body-legend { background:var(--page-canvas) !important }
   .atlas .figure img { box-shadow:none !important }
   .measurement-editor .workspace,.nutrition-editor .dialog-body,.weight-entry-list {
@@ -192,22 +188,13 @@
   .activity-facts>div>span+div{margin-top:7px!important}
   .dash-energy.reached{color:var(--accent)}
   .dash-energy.reached circle:last-of-type{stroke:currentColor!important}
-  body app-nutrition .dashboard-week .calendar-days button.calendar-day,
-  body app-nutrition .dashboard-week .calendar-days button.calendar-day[aria-pressed]{
-    background:transparent!important;box-shadow:none!important;color:var(--ink)!important;
-    border:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important
-  }
-  body app-nutrition .dashboard-week .calendar-day .date-highlight,body app-nutrition .dashboard-week .calendar-day::after,body app-nutrition .dashboard-week .calendar-day::before{display:none!important}
-  body app-nutrition .dashboard-week button.calendar-day small{color:inherit!important}
-  body app-nutrition .dashboard-week button.calendar-day .day-ring,body app-nutrition .dashboard-week button.calendar-day>b,body .days-grid button.day{
+  body .days-grid button.day{
     display:grid!important;place-items:center!important;box-sizing:border-box!important;width:32px!important;height:32px!important;flex-shrink:0!important;min-height:32px!important;min-width:0!important;padding:0!important;justify-self:center;
     border-radius:50%!important;background:#d3f2df!important;color:#085635!important;box-shadow:none!important
   }
-  body app-nutrition .dashboard-week button.calendar-day .day-ring b{color:inherit!important;text-decoration:none!important}
-  body app-nutrition .dashboard-week button.calendar-day.training-date>.day-ring,body .days-grid button.day.active{background:#ffdad6!important;color:#92251f!important;border-radius:50%!important}
-  body app-nutrition .dashboard-week button.calendar-day[aria-current=date] :is(.day-ring,b),body .days-grid button.day.today{background:transparent!important;color:var(--accent)!important}
-  body app-nutrition .dashboard-week button.calendar-day[aria-current=date]>.day-ring,body .days-grid button.day.today{border:2px solid currentColor!important}
-  body app-nutrition .dashboard-week button.calendar-day[aria-pressed=true] small{font-weight:700!important}
+  body .days-grid button.day.active{background:#ffdad6!important;color:#92251f!important;border-radius:50%!important}
+  body .days-grid button.day.today{background:transparent!important;color:var(--accent)!important}
+  body .days-grid button.day.today{border:2px solid currentColor!important}
   .days-grid .day.selected:not(.today){outline:2px solid var(--accent);outline-offset:1px}
   body .days-grid .day.future{background:transparent!important;color:var(--ink-secondary)!important}
   .session-milestones{list-style:none;padding:0;margin:12px 0;display:flex;gap:6px}
@@ -234,7 +221,7 @@
   .geo-shade{position:fixed;inset:0;display:flex;align-items:end;z-index:50000}
   .geo-shade section{background:var(--page-canvas);width:100%;padding:24px 20px max(26px,env(safe-area-inset-bottom));border-radius:28px 28px 0 0}
   .geo-shade button{background:#d3e4ff;color:#113e79;border:0;border-radius:32px;padding:14px 20px;margin-right:8px}
-  body dialog[open]::backdrop,body .ant-modal-mask,body .ant-drawer-mask,.geo-shade{background:rgb(8 14 25/.35)!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
+  body dialog[open]::backdrop,body .ant-modal-mask,body .ant-drawer-mask,.geo-shade{background:rgb(8 14 25/.35)!important;backdrop-filter:blur(1.5px)!important;-webkit-backdrop-filter:blur(1.5px)!important}
   .plan-visual{width:72px;height:72px;object-fit:contain;float:right}
   body .result-layout .plan-intro{display:block!important;background:color-mix(in srgb,var(--accent) 12%,var(--page-canvas))!important;padding:18px!important;border-radius:24px}
   .dish-intro{font-size:14px;line-height:1.45;margin:8px 0 14px;max-width:70%}
@@ -256,7 +243,6 @@
    body .step nz-input-number.ant-input-number:focus-within{outline:0!important;border:2px solid var(--accent)!important;box-shadow:none!important}
    body .step nz-input-number.ant-input-number input:focus{outline:none!important;box-shadow:none!important}
    .step .dual-field>div{box-sizing:border-box!important}
-   html body .ant-modal-wrap:has(.activity-goals-modal){backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
    body .assistant-result .dish-intro{display:none}
    body .assistant-result .meal-heading>div>p{margin-top:8px!important}
    body .assistant-result .recipe-details{color:var(--ink-secondary);margin:12px 0;line-height:1.45}
