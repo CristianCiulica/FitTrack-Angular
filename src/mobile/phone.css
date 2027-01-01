@@ -58,9 +58,14 @@
     scroll-padding-block:12px max(16px,var(--keyboard-gap,0px)) !important;
   }
   body:has(input:focus,textarea:focus) { padding-bottom:var(--keyboard-gap,0px) !important }
-  dialog[open]:has(input:focus,textarea:focus):not(.portrait-hint) {
-    max-height:calc(100dvh - var(--keyboard-gap,0px)) !important; margin-bottom:var(--keyboard-gap,0px) !important;
+  :root[data-soft-keyboard] dialog[open]:not(.portrait-hint) {
+    max-height:calc(100dvh - var(--keyboard-gap,0px)) !important; bottom:var(--keyboard-gap,0px) !important;
   }
+  .plan-naming { position:fixed !important; inset:0 !important; overflow:auto !important }
+  .plan-naming p { margin:6px 0 18px !important }
+  .plan-naming input { padding:0 12px !important; box-sizing:border-box !important }
+  .plan-naming .naming-actions { gap:8px !important; margin-top:18px !important }
+  .plan-naming .naming-actions button { padding-inline:16px !important; font-size:15px !important }
   .dashboard-content ft-water {
     --violet:#084695; --lav:#dcecff; color:var(--violet) !important;
     background:var(--lav) !important; overflow:visible !important; gap:6px; padding:14px !important;

@@ -179,6 +179,11 @@ for (const [engine, device, width, height, theme] of [
             await capture('name','.plan-naming[open] input');
             await page.locator('.plan-naming input').fill('Three days');
             await page.locator('.plan-naming').getByText('Cancel').click();
+            await page.locator('.plan-naming').waitFor({state:'hidden'});
+            await training.getByText('Save & train',{exact:true}).click();
+            await page.locator('.plan-naming input').fill('Strength');
+            await page.locator('.plan-naming').getByText('Cancel').click();
+            await page.locator('.plan-naming').waitFor({state:'hidden'});
             await page.locator('.planner-close').click();
             await page.locator('#training-planner-screen').waitFor({state:'hidden'});
             await page.locator('.assistant-pair > ft-action .lg-button').click();
@@ -324,6 +329,7 @@ for (const [engine, device, width, height, theme] of [
           }
           if (path === 'account') {
             await page.locator('.badge-heading').click();
+            await page.locator('.profile-badges').evaluate(el => el.scrollIntoView({block:'start', behavior:'instant'}));
             await capture('badges', '.profile-badges[open]');
           }
           if (path === 'settings') {

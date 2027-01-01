@@ -54,11 +54,14 @@ function mobileViewport() {
         field.matches('input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea,[contenteditable=true]');
       if (!editing) {
         root.style.removeProperty('--keyboard-gap');
+        root.removeAttribute('data-soft-keyboard');
         return;
       }
       const top = viewport?.offsetTop ?? 0;
       const height = viewport?.height ?? innerHeight;
-      root.style.setProperty('--keyboard-gap', Math.max(0, innerHeight - height - top) + 'px');
+      const gap = Math.max(0, innerHeight - height - top);
+      root.toggleAttribute('data-soft-keyboard', gap > 0);
+      root.style.setProperty('--keyboard-gap', gap + 'px');
       const box = field.getBoundingClientRect();
       if (box.bottom > top + height - 54 || box.top < top + 90) {
         field.scrollIntoView({block:'center', inline:'nearest', behavior:'instant'});
@@ -66,7 +69,7 @@ function mobileViewport() {
     });
   };
   const focus = () => {
-    adjust();
+    if (document.activeElement?.matches("input,textarea")) adjust();
     clearTimeout(settled);
     settled = window.setTimeout(adjust, 350);
   };
