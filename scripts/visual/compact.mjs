@@ -218,8 +218,20 @@ for (const [engine, device, width, height, theme] of [
             await page.locator('#nutrition-assistant-screen').waitFor({state:'hidden'});
             await page.locator('ft-water').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
             await capture('water','ft-water');
+            if(width===390){
+              await page.locator('.calendar-day').nth(2).click();
+              await page.locator('.nutrition-card').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+              await capture('extra','.nutrition-card .balance');
+            }
             await page.locator('app-activity-goals .goals-link').click();
             await capture('goals', '.goals-form');
+          }
+          if (path==='running' && width===390) {
+            await page.evaluate(()=>Object.defineProperty(navigator,'geolocation',{configurable:true,value:{
+              getCurrentPosition:(_success,fail)=>fail({code:1,PERMISSION_DENIED:1}),clearWatch:()=>{}
+            }}));
+            await page.locator('.run-start').click();
+            await capture('location','.geo-shade');
           }
           if (path === 'workouts') {
             await page.locator('.month-rhythm').first().waitFor({state:'visible'});
@@ -254,6 +266,11 @@ for (const [engine, device, width, height, theme] of [
               getComputedStyle(el).transitionDuration), '0s');
             await page.emulateMedia({reducedMotion:'no-preference'});
             assert.ok(await dock.isHidden());
+            if(width===390){
+              await page.locator('.live-stop').click();
+              await page.getByText('Finish & save',{exact:true}).click();
+              await capture('summary','.session-summary');
+            }
           }
           if (path === 'nutrition') {
             await page.locator('.nutrition-header .library').click();
@@ -328,6 +345,8 @@ for (const [engine, device, width, height, theme] of [
           if (path === 'progress') {
             await page.locator('.month-overview').evaluate(el => el.scrollIntoView({block:'end', behavior:'instant'}));
             await capture('overview','.month-overview');
+            await page.locator('.session-milestones').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+            await capture('milestones','.session-milestones');
             await page.locator('.progress-intro button[aria-label="Achievements"]').click();
             await capture('achievements', 'dialog[open] .medal-row');
           }

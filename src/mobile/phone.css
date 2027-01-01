@@ -248,3 +248,21 @@
   }
 }
 }
+@layer phone {
+ @media(max-width:900px){
+   html[data-theme] ft-contact main section h1,html[data-theme] ft-contact main section p{color:#13376d!important}
+   html[data-theme] ft-contact main button[aria-pressed=true]{color:#102d5c!important;background:#d7e6ff!important}
+   html[data-theme] ft-contact main button.send{color:white!important;background:#0b57d0!important}
+   html[data-theme] ft-contact main button.send:disabled{opacity:.82}
+   body .step nz-input-number.ant-input-number:focus-within{outline:0!important;border:2px solid var(--accent)!important;box-shadow:none!important}
+   body .step nz-input-number.ant-input-number input:focus{outline:none!important;box-shadow:none!important}
+   .step .dual-field>div{box-sizing:border-box!important}
+   html body .ant-modal-wrap:has(.activity-goals-modal){backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
+   body .assistant-result .dish-intro{display:none}
+   body .assistant-result .meal-heading>div>p{margin-top:8px!important}
+   body .assistant-result .recipe-details{color:var(--ink-secondary);margin:12px 0;line-height:1.45}
+   body .session-trend{height:auto!important;max-height:none!important}
+   body .geo-shade section button{min-height:48px}
+   body .geo-shade section button:last-child{background:#0b57d0;color:white}
+ }
+}

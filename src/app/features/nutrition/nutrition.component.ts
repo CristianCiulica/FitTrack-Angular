@@ -287,6 +287,7 @@ export class NutritionComponent {
   recipeNotes: string[] = [];
 
   constructor() {
+    this.trainingLog.getWorkouts().pipe(takeUntilDestroyed()).subscribe({ error: () => {} });
     this.profile
       .load()
       .pipe(takeUntilDestroyed())

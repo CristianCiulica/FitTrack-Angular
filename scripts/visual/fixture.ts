@@ -31,7 +31,7 @@ const records = [{
   food:{name:'Greek yogurt with berries',basis:'g',origin:'manual',values:{kcal:96,protein:7,carbs:8,fat:4}},
 }];
 // Vary the six previous days to exercise the weekly nutrition chart.
-for (const [index, kcal] of [2160, 2480, 1780, 2200, 2850, 2040].entries()) {
+for (const [index, kcal] of [2160, 3150, 1780, 2200, 3150, 2040].entries()) {
   const prior = new Date();
   prior.setDate(prior.getDate() - index - 1);
   records.push({
@@ -48,8 +48,8 @@ const guest = location.pathname.startsWith('/auth/');
 appConfig.providers.push(
   { provide: Auth, useValue: { currentUser: guest ? null : user } },
   { provide: AuthService, useValue: { currentUser: signal(guest ? null : user), currentUserId: user.uid, isLoggedIn$: of(!guest) } },
-  { provide: ApiService, useValue: { get, getOnce: (path: string) => path === '/nutrition/plate' ? of({remaining: 3}) : get(path), patch: get, post: (path: string) => path === '/nutrition/plate'
-    ? of({ items: [{name:'Rice', grams:100, kcal:130, protein:3, carbs:28, fat:1}], uncertainty:'Check portion size.' })
+  { provide: ApiService, useValue: { get, getOnce: (path: string) => path === '/nutrition/plate' ? of({remaining: 3,correctionAvailable:true}) : get(path), patch: get, post: (path: string, data: object) => path === '/workouts' ? of({workout:{...data,id:'sample-session'}}) : path === '/nutrition/plate'
+    ? of({ items: [{name:'Chicken and rice', grams:360, kcal:480, protein:42, carbs:56, fat:10}], uncertainty:'Check portion size.' })
     : get(), put: (path: string, data: object) => path.startsWith('/me/measurements/')
     ? of({entry:{...data,date:path.split('/').pop(),revision:1}}) : get(), delete: get } },
 );

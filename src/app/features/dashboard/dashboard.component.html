@@ -203,7 +203,7 @@
 
               <ng-template #assistantResultTemplate>
                 <div class="assistant-result" *ngIf="assistantResult() as result">
-                  <img class="m-only recipe-bowl" [src]="recipeImage(result.title)" alt=""/> <p class="dish-intro">{{ result.subtitle }}</p>
+                  <img class="m-only recipe-bowl" [src]="recipeImage(result.title)" alt=""/>
                   <header class="meal-heading">
                     <div>
                       <h4 #assistantHeading tabindex="-1">{{ result.title }}</h4>
@@ -211,6 +211,7 @@
                     </div>
                     <button type="button" class="restart-meal" (click)="resetAssistant()">Start again</button>
                   </header>
+                  <p class="m-only recipe-details">{{ result.subtitle }}</p>
 
                   <dl class="meal-nutrients" aria-label="Estimated nutrition per serving">
                     <div><dt>Energy</dt><dd>~{{ result.calories }} kcal</dd></div>
