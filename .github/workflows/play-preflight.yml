@@ -47,3 +47,10 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - run: npm audit --prefix server --omit=dev --audit-level=high
         if: always()
+      - name: Show available npm patch for affected production packages
+        if: failure()
+        run: |
+          npm update --package-lock-only --ignore-scripts --no-audit es-toolkit parse5
+          git diff --stat package-lock.json
+          node -e "const p=require('./package-lock.json').packages; for (let k of ['es-toolkit','parse5','entities','parse5/node_modules/entities']) console.log(k,JSON.stringify(p['node_modules/'+k]))"
+          npm audit --omit=dev
