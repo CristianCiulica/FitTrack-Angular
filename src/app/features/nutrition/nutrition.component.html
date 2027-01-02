@@ -228,7 +228,7 @@
             <span class="meal-description">{{ meal.name }}
               <small>{{ items[0]?.food?.name || 'Nothing logged yet' }}{{ items.length > 1 ? ' + ' + (items.length - 1) : '' }}</small>
             </span>
-            <span>{{ summary.incomplete.kcal ? '—' : (summary.values.kcal | number:'1.0-1') }} kcal</span>
+            <span class="meal-energy">{{ summary.incomplete.kcal ? '—' : (summary.values.kcal | number:'1.0-1') }} kcal</span>
             <span class="see-meal">{{ expandedMeal() === meal.id ? 'Hide' : 'See your' }} {{ meal.name.toLowerCase() }}</span>
           </button>
           <div class="meal-heading">
@@ -619,7 +619,7 @@
         <div class="portion-form">
           @if (labelOnly()) {
             <strong>{{ food().name }}</strong>
-            <p>Check the calories on the package label.</p>
+            <p role="status">{{ labelReason() }} Enter calories per 100 g from the label and the grams you ate.</p>
             <label class="field portion-field">Calories per 100 g
               <input type="number" min="0" step="any" inputmode="decimal" required
                 [ngModel]="food().values.kcal" (ngModelChange)="setNutrient('kcal', $event)" />

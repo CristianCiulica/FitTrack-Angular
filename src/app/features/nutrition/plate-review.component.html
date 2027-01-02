@@ -9,26 +9,12 @@
   <button
     type="button"
     class="photo"
-    [class.recognizing]="loading() && !!image()" [class.has-image]="!!image()"
-    [class.review]="analyzed()"
+    [class.has-image]="!!image()"
+    [attr.aria-label]="image() ? 'Change photo' : null"
     (click)="picker.click()"
   >
     @if (image()) {
       <img [src]="image()" alt="Your meal" />
-      <span class="change">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-        >
-          <path d="M2 7h4l2-3h8l2 3h4v14H2z" />
-          <circle cx="12" cy="13" r="4.3" /></svg
-        >Change photo
-      </span>
     } @else {
       <svg class="place-setting" viewBox="0 0 268 188" aria-hidden="true">
         <g fill="var(--meal-line)">

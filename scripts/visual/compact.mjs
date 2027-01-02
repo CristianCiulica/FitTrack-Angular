@@ -275,6 +275,9 @@ for (const [engine, device, width, height, theme] of [
               await page.locator('.live-stop').click();
               await page.getByText('Finish & save',{exact:true}).click();
               await capture('summary','.session-summary');
+              await page.getByText('Save as image',{exact:true}).click();
+              await capture('saved-summary','.summary-share-image');
+              assert.equal(await page.locator('.summary-share-image').evaluate(img=>img.naturalWidth),1080);
             }
           }
           if (path === 'nutrition') {
@@ -295,6 +298,11 @@ for (const [engine, device, width, height, theme] of [
             assert.ok((await report.boundingBox()).height >= 48);
             assert.match(await page.locator('.calorie-copy').innerText(),/kcal/);
             const meal = page.locator('.meal-toggle').first();
+            const energy = await meal.locator('.meal-energy').boundingBox();
+            const see = await meal.locator('.see-meal').boundingBox();
+            const scan = await page.locator('.meal-heading .icon-button').first().boundingBox();
+            assert.ok(energy.y >= scan.y + scan.height && energy.x >= see.x + see.width - 1);
+            assert.ok(Math.abs((energy.y + energy.height/2) - (see.y + see.height/2)) < 2);
             await meal.click();
             await page.locator('.meal-tools').first().waitFor({state:'visible'});
             await meal.click();
@@ -339,9 +347,25 @@ for (const [engine, device, width, height, theme] of [
             await capture('photo', 'app-plate-review .quota .available');
             if (width < 360) assert.ok(await page.locator('app-plate-review .weight').evaluate(el =>
               el.querySelector('label').getBoundingClientRect().bottom <= el.querySelector('input').getBoundingClientRect().top));
+            for (const [w,h] of [[480,640],[640,360],[480,480],[360,780]]) {
+              const data=await page.evaluate(([w,h])=>{
+                const canvas=document.createElement('canvas');
+                canvas.width=w; canvas.height=h;
+                return canvas.toDataURL().split(',')[1];
+              },[w,h]);
+              await page.locator('app-plate-review input[type=file]').setInputFiles({
+                name:'meal.png',mimeType:'image/png',buffer:Buffer.from(data,'base64')
+              });
+              await page.waitForFunction(([w,h])=>{
+                const img=document.querySelector('app-plate-review .photo img');
+                return img?.naturalWidth && Math.abs(img.naturalWidth/img.naturalHeight-w/h)<.005;
+              },[w,h]);
+              const img=await page.locator('app-plate-review .photo img').boundingBox();
+              const box=await page.locator('app-plate-review .photo').boundingBox();
+              assert.ok(Math.abs(img.height-img.width*h/w)<2, 'photo aspect ratio');
+              assert.ok(Math.abs(img.width-box.width)<2 && Math.abs(img.height-box.height)<2,'photo bars');
+            }
             if(width===390){
-              const data=await page.evaluate(async()=>Array.from(new Uint8Array(await (await fetch('/images/dish-3.webp')).arrayBuffer())));
-              await page.locator('app-plate-review input[type=file]').setInputFiles({name:'meal.webp',mimeType:'image/webp',buffer:Buffer.from(data)});
               await page.locator('app-plate-review .primary').click();
               await capture('review','app-plate-review .total');
               await page.locator('app-plate-review .item').first().evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
@@ -428,12 +452,18 @@ for (const [engine, device, width, height, theme] of [
         }
         if (width===390 && path==='dashboard') {
           await page.goto(origin+'/dashboard?tour=1&theme=dark');
-          await page.locator('ft-welcome-tour .skip').waitFor();
+          await capture('tour-home','ft-welcome-tour .next');
+          assert.ok((await page.locator('ft-welcome-tour .spot').boundingBox()).x >= 5);
+          await page.locator('ft-welcome-tour .next').click();
           for(const [index,route] of ['workouts','start-workout','running','nutrition','dashboard'].entries()){
             await page.waitForTimeout(600);
             await capture('tour-'+index, 'ft-welcome-tour .spot');
             await page.locator('.m-dock a[href="/'+route+'"]').click();
             await page.waitForURL('**/'+route);
+            if (index===0) {
+              await page.reload();
+              await page.getByText('Choose a workout',{exact:true}).waitFor();
+            }
           }
           await page.locator('ft-welcome-tour .skip').waitFor({state:'hidden'});
         }

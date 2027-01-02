@@ -1,4 +1,4 @@
-export function createWorkoutSummaryImage(summary: {
+export async function createWorkoutSummaryImage(summary: {
   name: string;
   date: string;
   durationSeconds: number;
@@ -9,7 +9,7 @@ export function createWorkoutSummaryImage(summary: {
   volume: number | null;
   volumeChange: number | null;
   unit: string;
-}): string {
+}): Promise<string> {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1350;
@@ -39,13 +39,10 @@ export function createWorkoutSummaryImage(summary: {
   ctx.scale(3, 3);
   ctx.fillStyle = color('page-canvas', '#fff', '#000');
   ctx.fillRect(0, 0, 360, 450);
-  rect(20, 20, 34, 34, 17, blue);
-  ctx.save();
-  ctx.translate(37, 37);
-  ctx.rotate(-Math.PI / 4);
-  rect(-11, -1.5, 22, 3, 1.5, deep);
-  for (const x of [-7, 7]) rect(x - 2, -7, 4, 14, 2, deep);
-  ctx.restore();
+  const logo = new Image();
+  logo.src = new URL('icons/icon-192x192.png', document.baseURI).href;
+  await logo.decode();
+  ctx.drawImage(logo, 16, 16, 42, 42);
   draw('FitTrack', 62, 43, 18, accent);
   ctx.textAlign = 'right';
   draw(new Date(summary.date.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-GB', {

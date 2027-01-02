@@ -114,6 +114,7 @@ it.each([null, 0])('asks for kcal and grams when scanned calories are %s', async
   Object.assign(api, { getOnce: () => of({foods: kcal === null ? [] : [{ ...food, values: {...food.values, kcal} }]}) });
   await diary.search(barcode);
   expect(diary.labelOnly()).toBe(true);
+  expect(diary.labelReason()).toBe(kcal === null ? 'Food not found.' : 'Calories unavailable.');
   expect(diary.pane()).toBe('portion');
   expect(diary.amount).toBeNull();
   expect(diary.food().barcode).toBe(barcode);

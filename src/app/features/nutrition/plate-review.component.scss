@@ -68,26 +68,17 @@ summary {
 .photo.has-image {
   flex: 0 0 auto;
   background: transparent;
-  gap: 6px;
+  width: 100%;
+  margin-inline: 0;
+  border-radius: 0;
+  min-height: 0;
+  overflow: visible;
 }
 .photo img {
   display: block;
-  width: auto;
+  width: 100%;
   height: auto;
-  max-width: 100%;
-  max-height: min(45dvh, 480px);
-  object-fit: contain;
-}
-.photo.review img {
-  max-height: min(30dvh, 300px);
-}
-.photo .change {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-size: 14px;
-  font-weight: 600;
+  flex: none;
 }
 .correct {
   border-block: 1px solid var(--meal-line);

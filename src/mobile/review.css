@@ -92,8 +92,8 @@
     border:0 !important;
     color:var(--ink-secondary) !important;
   }
-  .food-browser .find-search { padding-right:5px !important; min-width:0 }
-  .food-browser .find-search input { background:none !important; border:none !important; padding:0 !important; min-width:0 }
+  .food-browser .find-search { gap:11px !important; padding-right:5px !important; min-width:0 }
+  .food-browser .find-search input { background:none !important; border:none !important; padding:0 6px !important; min-width:0 }
   .food-browser .catalog-toggle[aria-expanded=true] { flex:0 0 44px; justify-content:center }
   .progress-page { padding-bottom:0 !important }
   .main-layout:has(.progress-page) { padding-bottom:var(--safe-end) !important }

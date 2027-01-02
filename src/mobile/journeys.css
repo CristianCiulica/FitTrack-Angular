@@ -56,14 +56,14 @@
   .run-top .weather-card:has(.expanded) { width:min(100%,400px) !important }
   .weather-summary {
     display:grid !important;
-    grid-template-columns:32px minmax(0,1fr) auto !important;
+    grid-template-columns:32px minmax(0,1fr) auto auto !important;
     column-gap:8px !important;
     padding:9px 14px 9px 10px !important;
   }
   .weather-summary .forecast-art { width:32px !important; height:32px !important }
   .weather-summary .weather-summary-main { display:grid !important; gap:0 !important; grid-template-columns:minmax(0,1fr) !important }
-  .weather-summary:not(.expanded) .weather-location,.weather-summary:not(.expanded) .weather-summary-score { display:none !important }
-  .weather-summary.expanded { grid-template-columns:32px minmax(0,1fr) auto auto !important }
+  .weather-summary:not(.expanded) .weather-location { display:none !important }
+  .weather-summary-score { max-width:100px; white-space:normal; text-align:center !important }
   .weather-summary-main strong { font-size:21px !important; font-weight:500 !important }
   .weather-summary-main>span:last-child { font-size:13px !important }
   .weather-summary-main>span { max-width:142px !important; overflow-wrap:anywhere !important }

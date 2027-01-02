@@ -509,7 +509,10 @@ export class NutritionComponent {
 
   manual(value = '') {
     const code = normalizeSearch(value);
-    this.chooseFood(manualFood('', barcodePattern.test(code) ? code : undefined), undefined, true);
+    const barcode = barcodePattern.test(code);
+    const food = barcode ? manualFood('', code) : manualFood(code);
+    if (code && !barcode) food.basis = 'g';
+    this.chooseFood(food, undefined, true);
   }
 
   chooseFood(food: Food, amount = commonPortion(food)?.size ?? (food.basis === 'serving' ? 1 : 100), editDetails = false) {
@@ -526,6 +529,7 @@ export class NutritionComponent {
     }
     const missing = !editDetails && !!food.barcode && !food.values.kcal;
     this.labelOnly.set(missing);
+    this.labelReason.set(food.name.trim() ? 'Calories unavailable.' : 'Food not found.');
     if (missing) food = manualFood(food.name.trim() || 'Product ' + food.barcode, food.barcode);
     this.food.set({ ...food, values: { ...food.values } });
     this.amount = missing ? null : amount;
@@ -568,6 +572,7 @@ export class NutritionComponent {
   readonly torchTrack = signal<MediaStreamTrack | null>(null);
   readonly torchOn = signal(false);
   readonly torchPending = signal(false);
+  readonly labelReason = signal('');
   readonly labelOnly = signal(false);
 
   async toggleTorch() {
@@ -730,6 +735,7 @@ export class NutritionComponent {
     try {
       if (code && this.offline() && this.ingredientIndex === null) {
         this.chooseFood(manualFood('', query));
+        this.labelReason.set('Offline. Could not check this barcode.');
         return;
       }
       const response = await this.getCatalog(code, query, cancel.signal);
@@ -743,12 +749,13 @@ export class NutritionComponent {
       if (!choices.length) {
         if (code && this.ingredientIndex === null) {
           this.chooseFood(manualFood('', query));
-        } else this.catalogMessage.set('Food not found. You can add it from the label.');
+        } else this.catalogMessage.set('Food not found. Enter calories per 100 g and grams eaten manually.');
       }
     } catch {
       if (version !== this.catalogVersion) return;
       if (code && this.ingredientIndex === null) {
         this.chooseFood(manualFood('', query));
+        this.labelReason.set('Catalog unavailable. Could not check this barcode.');
         return;
       }
       this.results.set(localFoods);

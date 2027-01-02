@@ -1120,7 +1120,7 @@ export class StartWorkoutComponent implements OnInit, OnDestroy {
     if (this.state() !== 'finished' || this.exporting()) return;
     this.exporting.set(true);
     try {
-      this.summaryImage.set(createWorkoutSummaryImage({
+      this.summaryImage.set(await createWorkoutSummaryImage({
         name: this.currentRoutine().name,
         date: this.targetDate(),
         durationSeconds: this.finishedDuration(),

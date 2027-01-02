@@ -49,7 +49,7 @@
                 <span>{{ weather.conditionLabel }}</span>
               </div>
               <div class="weather-summary-score" [class.great]="scoreTone === 'great'" [class.poor]="scoreTone === 'poor'">
-                <strong>{{ weather.score }}</strong>
+                <strong>{{ weather.score }}/100</strong>
                 <span>{{ weather.scoreLabel }}</span>
               </div>
               <span class="weather-chevron" aria-hidden="true"></span>

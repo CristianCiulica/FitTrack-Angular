@@ -51,11 +51,6 @@
     .medal-stage.spark app-achievement-badge { animation:medal-pop .58s ease-out !important }
     .medal-stage.spark::after { scale:1.55 }
     .runner-position::after { content:''; position:absolute; inset:-5px; border-radius:50%; border:2px solid #3987ff; animation:location 1.8s ease-out infinite }
-    .photo.recognizing { position:relative; overflow:hidden }
-    .photo.recognizing::after {
-      content:''; position:absolute; left:4%; right:4%; height:3px; border-radius:4px; background:#e3efff;
-      box-shadow:0 0 9px 2px #4285f4; animation:photo-read 1.15s ease-in-out infinite alternate;
-    }
     :is(.assistant-options,.wizard-main) [aria-pressed=true] .selection-dot { animation:pop-in .26s ease-out !important }
     .recipe-bowl>:nth-child(n+5):not(:last-child) { animation:ingredient .32s ease-out backwards }
     .recipe-bowl>:nth-child(6) { animation-delay:.09s }
@@ -77,6 +72,5 @@
 @keyframes medal-pop { 0% {scale:.68;rotate:-18deg} 58% {scale:1.09;rotate:7deg} 100% {scale:1;rotate:0deg} }
 @keyframes sparkle { 0% {transform:scale(.4);opacity:0} 38% {opacity:1} 100% {transform:scale(1.22) rotate(24deg);opacity:0} }
 @keyframes location { from {scale:1;opacity:.85} to {scale:2.4;opacity:0} }
-@keyframes photo-read { from {top:6%} to {top:93%} }
 @keyframes ingredient { 0% {translate:0 -15px;opacity:0} 75% {translate:0 1px} }
 }

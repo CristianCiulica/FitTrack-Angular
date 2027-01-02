@@ -231,9 +231,9 @@ export class WeatherService {
 
     score = Math.max(0, Math.min(100, Math.round(score)));
 
-    let scoreLabel = 'Okay';
-    if (score >= 80) scoreLabel = 'Great';
-    if (score < 50) scoreLabel = 'Poor';
+    // Never suggest an outdoor run during a thunderstorm.
+    if (params.code >= 95) score = Math.min(score, 49);
+    const scoreLabel = score >= 80 ? 'Great for a run' : score >= 50 ? 'Easy run outside' : 'Train indoors';
 
     return { score, scoreLabel };
   }

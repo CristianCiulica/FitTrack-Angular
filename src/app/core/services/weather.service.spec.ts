@@ -25,6 +25,21 @@ describe('Weather loading', () => {
     http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
+  it.each([
+    [0, 20, 95, 'Great for a run'],
+    [3, 5, 70, 'Easy run outside'],
+    [71, 5, 35, 'Train indoors'],
+    [95, 20, 49, 'Train indoors'],
+  ] as const)('explains running conditions for code %i', (code, temp, score, scoreLabel) => {
+    let result: unknown;
+    service.getWeatherByCoords(44.4, 26.1).subscribe(value => result = value);
+    http.expectOne(r => r.url.includes('reverse-geocode')).flush({city:'Bucharest'});
+    http.expectOne(r => r.url.includes('/air-quality?')).flush({});
+    http.expectOne(r => r.url.includes('/forecast?')).flush({
+      ...forecast, current: {...forecast.current, weathercode:code, temperature_2m:temp},
+    });
+    expect(result).toMatchObject({score, scoreLabel});
+  });
   it('loads location, forecast and air in parallel, then reuses nearby fresh weather', () => {
     let city = '';
     service.getWeatherByCoords(44.4, 26.1).subscribe((value) => (city = value.cityLabel));
