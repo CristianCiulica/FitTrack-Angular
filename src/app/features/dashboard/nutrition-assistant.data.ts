@@ -1,3 +1,10 @@
+import { romanian } from '../../i18n/language';
+import { recipeRo } from './recipe-ro';
+
+function copy(text: string): string {
+  return romanian ? recipeRo[text] ?? text : text;
+}
+
 export type NutritionGoal = 'lose' | 'maintain' | 'gain';
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'post-workout';
 export type DietType = 'balanced' | 'vegetarian' | 'vegan' | 'lactose-free';
@@ -1031,17 +1038,17 @@ export function createMealRecommendation(answers: AssistantAnswers): MealRecomme
 
   return {
     title: selected.title,
-    subtitle: selected.subtitle,
+    subtitle: copy(selected.subtitle),
     calories: selected.calories,
     protein: selected.protein,
     carbs: selected.carbs,
     fats: selected.fats,
     prepMinutes: selected.prepMinutes,
     cost: selected.cost,
-    ingredients: [...selected.ingredients],
-    steps: [...selected.steps],
-    swaps: [...selected.swaps],
-    coachTip: `${GOAL_TIPS[answers.goal]} ${selected.coachTip}`,
+    ingredients: [...selected.ingredients.map(copy)],
+    steps: [...selected.steps.map(copy)],
+    swaps: [...selected.swaps.map(copy)],
+    coachTip: `${copy(GOAL_TIPS[answers.goal])} ${copy(selected.coachTip)}`,
   };
 }
 

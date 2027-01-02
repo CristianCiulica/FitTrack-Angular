@@ -5,6 +5,15 @@
       <div class="settings-wrap">
         <header class="page-heading"><app-menu /><h1>Settings</h1></header>
         <nz-card class="settings-card" data-skeleton="block">
+          <div class="setting-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <label for="fittrack-language"><strong>Language</strong></label>
+            <select id="fittrack-language" #languageChoice [value]="language"
+              style="min-height:44px;font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:12px;padding:8px 12px"
+              (change)="switchLanguage(languageChoice)" translate="no">
+              <option value="en" lang="en">English</option>
+              <option value="ro" lang="ro">Română</option>
+            </select>
+          </div>
           <section class="appearance-section" aria-labelledby="appearance-title">
             <div class="setting-copy">
               <strong id="appearance-title">Appearance</strong>

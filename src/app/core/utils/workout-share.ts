@@ -1,3 +1,4 @@
+import { romanian, translate } from '../../i18n/language';
 export function createWorkoutSummaryImage(summary: {
   name: string;
   date: string;
@@ -22,15 +23,15 @@ export function createWorkoutSummaryImage(summary: {
   const draw = (value: string, x: number, y: number, size: number, weight: number, color = ink, width = 312) => {
     ctx.font = `${weight} ${size}px system-ui, sans-serif`;
     ctx.fillStyle = color;
-    ctx.fillText(value, x, y, width);
+    ctx.fillText(translate(value), x, y, width);
   };
   draw('FitTrack.', 24, 39, 16, 750);
   ctx.textAlign = 'right';
-  draw(new Date(summary.date.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-GB', {
+  draw(new Date(summary.date.slice(0, 10) + 'T12:00:00').toLocaleDateString(romanian ? 'ro-RO' : 'en-GB', {
     day: 'numeric', month: 'short', year: 'numeric',
   }), 336, 39, 12, 500, muted);
   ctx.textAlign = 'left';
-  const title = summary.name.trim().replace(/\s+workout$/i, '');
+  const title = translate(summary.name.trim()).replace(/\s+workout$/i, '');
   draw(title, 24, 104, 64, 800);
   draw('Workout', 24, 165, 64, 800);
   ctx.fillStyle = muted;
@@ -48,7 +49,7 @@ export function createWorkoutSummaryImage(summary: {
     draw(unit, x + Math.min(100, ctx.measureText(value).width) + 4, 309, 13, 550, muted);
   }
   if (summary.volumeKg !== null) {
-    const kg = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
+    const kg = new Intl.NumberFormat(romanian ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 1 });
     draw('TOTAL LIFTED', 24, 359, 10, 650, muted);
     draw(kg.format(summary.volumeKg) + ' kg', 24, 393, 32, 750);
     if (summary.volumeChangeKg !== null) {

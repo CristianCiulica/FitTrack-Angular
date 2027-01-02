@@ -248,7 +248,7 @@
             @let nutrients = portionNutrients(entry);
             <button type="button" class="entry" (ftSwipe)="remove(entry.id)" [swipeDisabled]="busy() || offline()" [attr.data-food-id]="entry.id" (click)="openEdit(entry)" [disabled]="busy()">
               <span
-                ><b>{{ entry.food.name }}</b
+                ><b translate="no">{{ entry.food.name }}</b
                 ><small>{{ amountText(entry) }}</small>
                 <span class="entry-macros">
                   @for (macro of macros; track macro.key) {
@@ -490,7 +490,7 @@
               @for (food of results(); track $index) {
                 <button type="button" class="entry" (click)="chooseFood(food)">
                   <span
-                    ><b>{{ food.name }}</b
+                    ><b translate="no">{{ food.name }}</b
                     ><small>{{
                       food.brand ||
                         food.barcode ||
@@ -528,13 +528,13 @@
                 } @else if (foodFilter() === 'Recent') {
                   @for (entry of recent(); track entry.id) {
                     <button class="food-row" (click)="chooseFood(entry.food, entry.amount)">
-                      <span><strong>{{ entry.food.name }}</strong><small>{{ amountText(entry) }} · {{ portionEnergy(entry) | number:'1.0-0' }} kcal</small></span><i aria-hidden="true">+</i>
+                      <span><strong translate="no">{{ entry.food.name }}</strong><small>{{ amountText(entry) }} · {{ portionEnergy(entry) | number:'1.0-0' }} kcal</small></span><i aria-hidden="true">+</i>
                     </button>
                   } @empty { <p>Foods you log will appear here.</p> }
                 } @else {
                   @for (row of filteredLibrary(); track row.id) {
                     <button class="food-row" [disabled]="busy()" (click)="row.kind === 'food' ? chooseFood(row.food) : row.kind === 'recipe' ? logRecipe(row, !!row.cookedGrams) : addSavedMeal(row)">
-                      <strong>{{ row.name }}</strong><i aria-hidden="true">+</i>
+                      <strong translate="no">{{ row.name }}</strong><i aria-hidden="true">+</i>
                     </button>
                   } @empty { <p>No {{ foodFilter().toLowerCase() }} yet.</p> }
                   @if (foodFilter() === 'Recipes') { <button class="text-button" (click)="openRecipe()">Create recipe</button> }
@@ -559,7 +559,7 @@
       @case ('portion') {
         <div class="portion-form">
           @if (labelOnly()) {
-            <strong>{{ food().name }}</strong>
+            <strong translate="no">{{ food().name }}</strong>
             <p>Check the calories on the package label.</p>
             <label class="field portion-field">Calories per 100 g
               <input type="number" min="0" step="any" inputmode="decimal" required
@@ -733,7 +733,7 @@
           }
           @for (row of library(); track row.id) {
             <div class="saved-row">
-              <b>{{ row.name }}</b>
+              <b translate="no">{{ row.name }}</b>
               <div class="editor-actions">
                 @switch (row.kind) {
                   @case ('food') {
@@ -975,7 +975,7 @@
 </dialog>
 
 <dialog #quantity class="quantity-sheet portion-sheet" aria-labelledby="quantity-title" (cancel)="busy() && $event.preventDefault()">
-  <header><h2 id="quantity-title">{{ food().name }}</h2><button aria-label="Close portion" [disabled]="busy()" (click)="quantity.close()" data-window="close"></button></header>
+  <header><h2 id="quantity-title" translate="no">{{ food().name }}</h2><button aria-label="Close portion" [disabled]="busy()" (click)="quantity.close()" data-window="close"></button></header>
   <div class="quantity-links">
     <button (click)="editFoodDetails()" [disabled]="busy()">Food details</button>
     @if (food().origin !== 'recipe') { <button (click)="favorite()" [disabled]="busy()">♡ Save food</button> }

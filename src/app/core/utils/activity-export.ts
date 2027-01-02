@@ -1,3 +1,4 @@
+import { romanian, translate } from '../../i18n/language';
 import { NutritionRecord } from '../models/nutrition.model';
 import { timedSession } from './timed-cardio';
 import { Workout } from '../models/workout.model';
@@ -128,21 +129,21 @@ export function achievementReportHtml(data: ActivityExport): string {
   const plans = data.workouts.map(readProgramEnrollment).filter(Boolean);
   const completedPlanSessions = workouts.filter((w) => readProgramSession(w)?.completed).length;
   const card = (label: string, value: string) =>
-    `<div class="metric"><span>${escape(label)}</span><strong>${escape(value)}</strong></div>`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>FitTrack — Achievements</title><style>
+    `<div class="metric"><span>${escape(translate(label))}</span><strong>${escape(value)}</strong></div>`;
+  return `<!doctype html><html lang="${romanian ? 'ro' : 'en'}"><head><meta charset="utf-8"><title>${translate('FitTrack — Achievements')}</title><style>
   @page{size:A4;margin:18mm}*{box-sizing:border-box}body{font:13px system-ui,sans-serif;color:#202124;margin:0;line-height:1.5}header{border-bottom:3px solid #0071e3;padding-bottom:12px;margin-bottom:16px}h1{font-size:28px;letter-spacing:-1px;margin:8px 0}h2{font-size:18px;margin:18px 0 8px}p{margin:6px 0;color:#555}.brand{font-weight:750;color:#0071e3}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{padding:10px;background:#f4f5f7;border-radius:12px;break-inside:avoid}.metric span{display:block;font-size:11px;color:#555}.metric strong{display:block;font-size:18px;margin-top:3px}.badges{display:grid;grid-template-columns:1fr 1fr;gap:8px}.badge{padding:10px 14px;border:1px solid #ddd;border-radius:10px;margin:0;break-inside:avoid}.badge b{display:block}footer{margin-top:16px;font-size:10px;color:#777}button{padding:12px 20px;background:#0071e3;color:white;border:0;border-radius:10px;cursor:pointer;margin:16px 0}@media print{button{display:none}.metric{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
-  </style></head><body><header><div class="brand">FitTrack.</div><h1>Your achievements</h1><p>${escape(data.profile?.displayName || 'Your training journey')} · ${escape(today.toLocaleDateString('en-GB'))}</p></header><button type="button" onclick="window.print()">Save as PDF / Print</button>
-  <div class="metrics">${card('Workouts completed', String(workouts.length))}${card('Runs & walks', String(runs.length))}${card('Active days', String(dates.length))}${card('Best streak', bestStreak + (bestStreak === 1 ? ' day' : ' days'))}${card('Training time', durationLabel(workouts.reduce((s, w) => s + (w.durationSeconds ?? 0), 0) + runs.reduce((s, r) => s + r.durationSeconds, 0)))}${card('Total lifting volume', weight(Math.round(workouts.reduce((s, w) => s + workoutVolume(w), 0))))}${card('Distance', distance(runs.reduce((s, r) => s + r.distanceMeters, 0)))}${card('Plans started', String(plans.length))}${card('Plan sessions completed', String(completedPlanSessions))}</div>
-  <h2>Unlocked achievements</h2><div class="badges">${
+  </style></head><body><header><div class="brand">FitTrack.</div><h1>${translate('Your achievements')}</h1><p>${escape(data.profile?.displayName || translate('Your training journey'))} · ${escape(today.toLocaleDateString(romanian ? 'ro-RO' : 'en-GB'))}</p></header><button type="button" onclick="window.print()">${translate('Save as PDF / Print')}</button>
+  <div class="metrics">${card('Workouts completed', String(workouts.length))}${card('Runs & walks', String(runs.length))}${card('Active days', String(dates.length))}${card('Best streak', bestStreak + (bestStreak === 1 ? ' ' + translate('day') : ' ' + translate('days')))}${card('Training time', durationLabel(workouts.reduce((s, w) => s + (w.durationSeconds ?? 0), 0) + runs.reduce((s, r) => s + r.durationSeconds, 0)))}${card('Total lifting volume', weight(Math.round(workouts.reduce((s, w) => s + workoutVolume(w), 0))))}${card('Distance', distance(runs.reduce((s, r) => s + r.distanceMeters, 0)))}${card('Plans started', String(plans.length))}${card('Plan sessions completed', String(completedPlanSessions))}</div>
+  <h2>${translate('Unlocked achievements')}</h2><div class="badges">${
     progress.milestones
       .filter((m) => m.earned)
-      .map((m) => `<div class="badge"><b>★ ${escape(m.label)}</b>${escape(m.detail)}</div>`)
-      .join('') || '<p>Your first milestone is ahead.</p>'
+      .map((m) => `<div class="badge"><b>★ ${escape(translate(m.label))}</b>${escape(translate(m.detail))}</div>`)
+      .join('') || '<p>' + translate('Your first milestone is ahead.') + '</p>'
   }</div>
-  <h2>Personal records</h2><p><b>${records.length}</b> exercises tracked · <b>${records.filter((r) => r.bestWeight.weight > r.initial.weight).length}</b> with higher weight records · <b>${records.filter((r) => r.bestReps.reps > r.initial.reps).length}</b> with higher rep records</p>
-  <h2>Running & walking records</h2><div class="metrics">${card('Longest session', distance(Math.max(0, ...runs.map((r) => r.distanceMeters))))}${card('Longest duration', durationLabel(Math.max(0, ...runs.map((r) => r.durationSeconds))))}${card('Most steps', String(Math.max(0, ...runs.map((r) => r.steps))))}</div>
-  <h2>Body weight</h2>${weights.length ? `<p>Starting: <b>${escape(weight(weights[0].weightKg))}</b> (${escape(weights[0].date)}) · Latest: <b>${escape(weight(weights.at(-1)!.weightKg))}</b> (${escape(weights.at(-1)!.date)})</p>` : `<p>${data.profile?.weightKg ? escape(weight(data.profile.weightKg)) : 'No weigh-ins recorded.'}</p>`}
-  <footer>Based on your completed FitTrack history. Weight values represent logged loads. Calorie estimates are not measurements.</footer></body></html>`;
+  <h2>${translate('Personal records')}</h2><p><b>${records.length}</b> ${translate('exercises tracked ·')} <b>${records.filter((r) => r.bestWeight.weight > r.initial.weight).length}</b> ${translate('with higher weight records ·')} <b>${records.filter((r) => r.bestReps.reps > r.initial.reps).length}</b> ${translate('with higher rep records')}</p>
+  <h2>${translate('Running & walking records')}</h2><div class="metrics">${card('Longest session', distance(Math.max(0, ...runs.map((r) => r.distanceMeters))))}${card('Longest duration', durationLabel(Math.max(0, ...runs.map((r) => r.durationSeconds))))}${card('Most steps', String(Math.max(0, ...runs.map((r) => r.steps))))}</div>
+  <h2>${translate('Body weight')}</h2>${weights.length ? `<p>${translate('Starting:')} <b>${escape(weight(weights[0].weightKg))}</b> (${escape(weights[0].date)}) ${translate('· Latest:')} <b>${escape(weight(weights.at(-1)!.weightKg))}</b> (${escape(weights.at(-1)!.date)})</p>` : `<p>${data.profile?.weightKg ? escape(weight(data.profile.weightKg)) : translate('No weigh-ins recorded.')}</p>`}
+  <footer>${translate('Based on your completed FitTrack history. Weight values represent logged loads. Calorie estimates are not measurements.')}</footer></body></html>`;
 }
 
 export function downloadActivityJson(data: ActivityExport): void {

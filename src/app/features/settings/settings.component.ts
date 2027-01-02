@@ -1,3 +1,4 @@
+import { chooseLanguage, language } from '../../i18n/language';
 import { FitAction } from '../../shared/glisse/controls';
 import { achievementReportHtml } from '../../core/utils/activity-export';
 import { Component, OnInit, inject, signal } from '@angular/core';
@@ -39,6 +40,14 @@ import { finalize, firstValueFrom } from 'rxjs';
   styleUrls: ['./settings.component.scss'],
 })
 export class SettingsComponent implements OnInit {
+  readonly language = language;
+  switchLanguage(select: HTMLSelectElement) {
+    if (!chooseLanguage(select.value)) {
+      select.value = this.language;
+      this.message.error('Language could not be saved.');
+    }
+  }
+
   private readonly confirmation = inject(ConfirmationService);
   readonly appearance = inject(ThemeService);
   readonly effectOptions = ['glass', 'blur'] as const;
