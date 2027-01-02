@@ -3,7 +3,7 @@ import { ro } from './ro';
 export type Language = 'en' | 'ro';
 const key = 'fittrack_language';
 
-function preference(): Language {
+export function preference(): Language {
   try {
     const saved = localStorage.getItem(key);
     if (saved === 'en' || saved === 'ro') return saved;
@@ -68,8 +68,8 @@ function lookup(s: string): string {
     .replace(/^(Scan for|Delete|Remove|Swap|Alternatives for|Edit weight for|Delete weight for|Add) (.+)$/, (_,k,n)=>lookup(k)+' '+n);
 }
 
-export function translate(value: string): string {
-  if (!romanian || !/[a-z]/i.test(value)) return value;
+export function translate(value: string, locale: Language = language): string {
+  if (locale !== 'ro' || !/[a-z]/i.test(value)) return value;
   const core = value.trim();
   const normalized = core.replace(/\s+/g,' ');
   const translated = lookup(normalized);
@@ -84,21 +84,21 @@ function localize(node: Node) {
   if (node.nodeType === Node.TEXT_NODE) {
     if (!node.parentElement || node.parentElement.closest(excluded)) return;
     const before = node.nodeValue || '';
-    const after = translate(before);
+    const after = translate(before, 'ro');
     if (before !== after) node.nodeValue = after;
   } else if (node instanceof Element && !node.closest(excluded)) {
     for (const attr of attributes) {
       const before = node.getAttribute(attr);
       if (!before) continue;
-      const after = translate(before);
+      const after = translate(before, 'ro');
       if (before !== after) node.setAttribute(attr,after);
     }
   }
 }
 
-export function observeLanguage(doc: Document) {
-  doc.documentElement.lang = language;
-  if (!romanian) return;
+export function observeLanguage(doc: Document, locale: Language = preference()) {
+  doc.documentElement.lang = locale;
+  if (locale !== 'ro') return;
   const visit = (root: Node) => {
     localize(root);
     const walker = doc.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
