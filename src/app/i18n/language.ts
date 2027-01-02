@@ -33,14 +33,32 @@ function lookup(s: string): string {
   if (s.endsWith(' · FitTrack')) return lookup(s.slice(0,-11)) + ' · FitTrack';
   const meal = s.match(/^(See your|Hide|Scan for) (breakfast|lunch|dinner|snacks?)$/i);
   if (meal) return lookup(meal[1]) + ' ' + meals[meal[2].toLowerCase()];
+  if (/^(\d+) steps · not added to workouts$/.test(s)) return s.replace(/ steps .+$/, ' pași · neadăugați la antrenamente');
+  if (/^\d+ more exercises$/.test(s)) return s.replace(' more exercises', ' exerciții în plus');
+  if (/^\d+ active days out of/.test(s)) return s.replace(/^(\d+) active days out of (\d+)\. Peak of (\d+) activities in a day\.$/,'$1 zile active din $2. Maximum $3 activități într-o zi.');
+  if (/^[\d.,+%~−/ :·×–\-]+(?:workouts|sets|exercises|reps|sessions|days|minutes|steps|activities|of|active days|seconds remaining)\b/.test(s) || / · \d+ exercises?$/.test(s)) {
+    return s.replace(/\b(active days|seconds remaining|days logged|workouts|sets|exercises?|reps|sessions|days|minutes|steps|activities|of|left|logged|recorded|completed)\b/g,
+      k => k === 'active days' ? 'zile active' : k === 'seconds remaining' ? 'secunde rămase' : k === 'days logged' ? 'zile completate' : lookup(k));
+  }
   return s
+    .replace(/^You have (\d+) unsaved sets?\. Finish and save to keep them, or discard the workout\.$/,'Serii nesalvate: $1. Încheie și salvează pentru a le păstra sau renunță la antrenament.')
+    .replace(/^Remove the entry for (.+)\?$/, 'Ștergi înregistrarea din $1?')
+    .replace(/^Remove all measurements for (.+)\?$/, 'Ștergi toate măsurătorile din $1?')
+    .replace(/^Weak GPS signal \(~(\d+)m\)\. Waiting for a better fix\.$/,'Semnal GPS slab (~$1 m). Se așteaptă o poziție mai precisă.')
+    .replace(/^(GPS stable|GPS ready|Calibrating GPS|Run tracking active)\. Accuracy (?:is )?~(\d+)m\.$/,(_,k,n)=>lookup(k)+'. Precizie ~'+n+' m.')
+    .replace(/^Tracking started with a weak signal \(~(\d+)m\)\.$/,'Înregistrare pornită cu semnal slab (~$1 m).')
+    .replace(/^Calibrating GPS\. Keep still for (\d+)s\.$/,'Se calibrează GPS-ul. Stai pe loc $1 s.')
+    .replace(/^Weight in (kg|lb)$/, 'Greutate în $1')
+    .replace(/^of ([\d.,]+) kcal$/, 'din $1 kcal')
+    .replace(/^(\d+) (?:kcal\/day)$/, '$1 kcal/zi')
+    .replace(/^· Set (\d+) of (\d+)$/, '· Seria $1 din $2')
+    .replace(/, (activity recorded|workout recorded)$/, (_,k)=>', '+lookup(k))
     .replace(/^Barcode detected · (\d+) · Finding product…$/, 'Cod detectat · $1 · Se caută produsul…')
     .replace(/^Values per 100 (g|ml)$/, 'Valori la 100 $1')
     .replace(/^(\d+) sets completed$/, '$1 serii finalizate')
     .replace(/^(\d+) steps completed$/, '$1 pași înregistrați')
     .replace(/^(.+ (?:kg|lb)) vs (?:last|previous) session$/, '$1 față de sesiunea anterioară')
     .replace(/^(\d+) min active prep · (Low|Medium|High) cost$/, (_,n,c)=> n+' min de pregătire · cost '+lookup(c).toLowerCase())
-    .replace(/^(\d+) (more )?exercises\b/, (_,n,more)=>n+(more?' exerciții în plus':' exerciții'))
     .replace(/^(\d+) (sets|reps|sessions|days|workouts|steps|minutes|weigh-ins|day|activities|activity|exercise|set|workout)\b/, (_,n,k)=>n+' '+lookup(k))
     .replace(/^(\d+) of (\d+)/,'$1 din $2')
     .replace(/^(Exercise|EXERCISE|Set|Day|Session|Page|Use set|Set 1 of) (\d+)(?: (of|OF) (\d+))?/, (_,k,n,of,total)=>lookup(k)+' '+n+(of?' din '+total:''))

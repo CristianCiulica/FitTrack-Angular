@@ -48,6 +48,13 @@ import { FitTabBar } from '../glisse/controls';
     <router-outlet />
   `,
   styleUrl: './navigation.component.css',
+  styles: [`
+    :host-context(html[lang="ro"]) .m-dock a {
+      font-size: clamp(9px, 2.5vw, 12px);
+      letter-spacing: -.025em;
+      min-width: 0;
+    }
+  `],
 })
 export class NavigationComponent {
   private readonly auth = inject(AuthService);
