@@ -59,6 +59,58 @@
     <p>You can review workouts and runs in History. In <a href="settings">Settings</a>, use “Export to JSON” for a copy of your data or “Export to PDF” for an achievements report. If you share a file, its recipient can keep a copy.</p>
     <p>“Delete account” in Settings removes your account, profile, workouts, runs, weight entries, body measurements and food diary. FitTrack clears the account cache on the device where you request deletion. If server-side deletion is interrupted, the request remains pending for retry. Files you have already downloaded remain under your control.</p>
   </main>
+  <template id="ro-content">
+    <main>
+    <nav aria-label="Navigare înapoi"><a class="back" href="settings" id="back"><span aria-hidden="true">‹</span> Înapoi</a></nav>
+    <h1>Politica de confidențialitate</h1>
+    <p class="updated">Actualizată pe <time datetime="2027-01-02">2 ianuarie 2027</time></p>
+    <p>FitTrack folosește informațiile pe care le introduci pentru a ține jurnalul antrenamentelor, a urmări progresul și a sincroniza activitățile între dispozitive. Datele colectate depind de funcțiile pe care le folosești.</p>
+
+    <p>Pentru întrebări privind confidențialitatea sau contul, scrie dezvoltatorului FitTrack la <a href="mailto:cristianciulica2024@gmail.com">cristianciulica2024@gmail.com</a>. Opțiunea „Contactează dezvoltatorul” deschide o ciornă în aplicația de e-mail. Primim adresa și mesajul doar dacă îl trimiți.</p>
+
+    <h2>Contul și profilul tău</h2>
+    <p>Google Firebase gestionează autentificarea. FitTrack folosește identificatorul contului pentru a asocia profilul, antrenamentele, cântăririle, alergările și jurnalul alimentar cu contul tău. Profilul poate include numele, adresa de e-mail, fotografia de profil, vârsta, sexul, înălțimea, greutatea și obiectivele de activitate.</p>
+    <p>Înălțimea și greutatea sunt folosite la calcularea IMC. Estimările nutriționale țin cont și de profil și de obiectivul ales. Când modifici țintele zilnice de mișcare sau exerciții ori ținta săptămânală de antrenamente, inelele de activitate îți arată progresul în raport cu aceste valori.</p>
+
+    <p>Măsurătorile corporale sunt opționale. FitTrack salvează în cont datele calendaristice și valorile introduse ca să vezi evoluția pe toate dispozitivele. Poți modifica sau șterge înregistrări individuale din Măsurători. Aceste date sunt incluse la exportul și ștergerea contului.</p>
+    <h2>Jurnalul de antrenament</h2>
+    <p>Când salvezi un antrenament de forță, se înregistrează data, exercițiile, seriile, repetările și greutățile. FitTrack folosește istoricul pentru a afișa greutățile anterioare, a calcula volumul total și a compara sesiunile. Imaginea exportată poate include data, caloriile, greutatea totală ridicată și diferența față de sesiunea anterioară.</p>
+
+    <h2>Jurnalul alimentar</h2>
+    <p>FitTrack păstrează alimentele, porțiile, mesele, rețetele și valorile nutritive salvate. Dispozitivul păstrează ultima vizualizare a jurnalului și înregistrările noi făcute offline până când te reconectezi și sincronizezi datele în Nutriție. La revizuirea țintei calorice folosim zilele completate și cântăririle recente pentru a estima ajustarea. Tu decizi dacă o aplici.</p>
+    <p>Când estimările din fotografii sunt activate, alegi o poză și o verifici local. Doar când apeși „Estimează masa” trimitem imaginea redimensionată și, opțional, gramajul prin serverul nostru către OpenAI pentru analiză. Dacă soliciți o corectare, retrimitem poza împreună cu denumirea introdusă. FitTrack nu salvează aceste imagini sau observații. Pentru a limita utilizarea, serverul păstrează totaluri zilnice asociate unui cod de cont specific zilei. Înregistrările sunt configurate să expire după trei zile. OpenAI poate păstra date conform <a href="https://platform.openai.com/docs/guides/your-data">politicilor privind datele API</a>. În jurnal salvăm numai alimentele confirmate. Poți introduce oricând alimente manual.</p>
+    <p>Dacă folosești scanerul, FitTrack citește codul de bare din imaginea camerei pe dispozitiv. FitTrack trimite codul sau termenii de căutare către Open Food Facts. Scanerul Android folosește Google ML Kit. Google colectează informații despre aplicație și dispozitiv, identificatori de instalare, configurația scanerului și indicatori de performanță pentru diagnosticare și analiza utilizării. ML Kit procesează imaginile local. Vezi <a href="https://developers.google.com/ml-kit/android-data-disclosure">informațiile Google despre ML Kit</a>. La importul unei rețete, serverul accesează pagina publică indicată și extrage detaliile pentru verificare.</p>
+
+    <h2>Totalul opțional al pașilor</h2>
+    <p>Când alegi „Citește pașii” din Acasă, FitTrack solicită acces doar pentru citirea pașilor de azi din Apple Health sau Health Connect. Totalul este afișat separat și păstrat în memoria dispozitivului. FitTrack nu îl salvează în cont, nu îl încarcă pe server, nu îl partajează și nu scrie date în aceste servicii. Poți retrage accesul din setările de sănătate ale dispozitivului. Antrenamentele înregistrate direct în FitTrack sunt separate.</p>
+    <h2>Locația în timpul alergării</h2>
+    <p>Cu permisiunea ta, FitTrack folosește datele GPS pentru a desena traseul și a calcula distanța și ritmul. Pentru alergările noi se înregistrează și momentul în care parcurgi fiecare kilometru, ca să poți consulta timpii ulterior. Salvarea alergării adaugă traseul, timpii și statisticile în istoric.</p>
+    <p>Pe Android și iOS, înregistrarea unei alergări pornite de tine poate continua cu ecranul blocat. Android afișează o notificare de serviciu activ dacă are permisiunea. iOS folosește actualizări ale locației în fundal. În timpul înregistrării se salvează local o copie pentru recuperare. Încheierea alergării oprește urmărirea. Poți modifica permisiunea de localizare din setările dispozitivului sau ale browserului.</p>
+
+    <h2>Hărți și vreme locală</h2>
+    <p>Când vezi un traseu, dispozitivul solicită de la OpenStreetMap segmentele hărții pentru zona afișată. Furnizorul primește informații despre zona hărții și adresa ta IP.</p>
+    <p>Pentru prognoza locală, dispozitivul trimite coordonatele către Open-Meteo pentru vreme și calitatea aerului și către BigDataCloud pentru numele localității. Prognoza pentru un oraș folosește coordonatele orașului.</p>
+
+    <h2>Stocare și sesiuni întrerupte</h2>
+    <p>FitTrack păstrează înregistrările până când le ștergi sau îți ștergi contul. FitTrack stochează datele contului și ale activităților în MongoDB și folosește conexiuni criptate pentru transmitere. Nu vindem datele personale.</p>
+    <p>FitTrack păstrează și date locale asociate contului. De exemplu, dacă reîncarci aplicația în pauza dintre serii, poți relua cronometrul datorită unei salvări locale. Activitățile locale se pot sincroniza la reconectare. Ștergerea datelor browserului sau aplicației poate elimina activitățile nesincronizate.</p>
+
+    <h2>Acces, export și ștergere</h2>
+    <p><a href="delete-account.html">Cum îți ștergi contul FitTrack</a></p>
+    <p>Poți consulta antrenamentele și alergările în Istoric. În <a href="settings">Setări</a>, alege „Exportă în JSON” pentru o copie a datelor sau „Exportă în PDF” pentru raportul de realizări. Dacă partajezi fișierul, destinatarul poate păstra o copie.</p>
+    <p>Opțiunea „Șterge contul” din Setări elimină contul, profilul, antrenamentele, alergările, cântăririle, măsurătorile corporale și jurnalul alimentar. FitTrack șterge memoria temporară a contului de pe dispozitivul folosit pentru solicitare. Dacă ștergerea pe server se întrerupe, solicitarea rămâne în așteptare pentru reîncercare. Tu controlezi fișierele deja descărcate.</p>
+  </main>
+  </template>
+  <script>
+    (() => {
+      let lang;
+      try { lang = localStorage.getItem('fittrack_language'); } catch {}
+      if (lang ? lang !== 'ro' : !/^ro(-|$)/i.test(navigator.language)) return;
+      document.documentElement.lang = 'ro';
+      document.querySelector('main').replaceWith(document.getElementById('ro-content').content);
+      document.title = document.querySelector('h1').textContent + ' · FitTrack';
+    })();
+  </script>
   <script>
     const back = document.getElementById('back');
     if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
