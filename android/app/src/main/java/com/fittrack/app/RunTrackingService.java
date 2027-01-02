@@ -101,13 +101,14 @@ public class RunTrackingService extends Service implements LocationListener {
             discard = false;
             routeVersion = java.util.UUID.randomUUID().toString();
             active = this;
+            android.content.Context ui = FitTrackLocale.localized(this);
             NotificationManager notifications = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            if (Build.VERSION.SDK_INT >= 26) notifications.createNotificationChannel(new NotificationChannel(CHANNEL, "Active run", NotificationManager.IMPORTANCE_LOW));
+            if (Build.VERSION.SDK_INT >= 26) notifications.createNotificationChannel(new NotificationChannel(CHANNEL, ui.getString(R.string.run_channel), NotificationManager.IMPORTANCE_LOW));
             Intent open = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
             PendingIntent pending = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Notification notification = new NotificationCompat.Builder(this, CHANNEL)
-                .setSmallIcon(R.drawable.ic_run_notification).setContentTitle("FitTrack · Run in progress")
-                .setContentText("Recording your route. Tap to return to your run.")
+                .setSmallIcon(R.drawable.ic_run_notification).setContentTitle(ui.getString(R.string.run_title))
+                .setContentText(ui.getString(R.string.run_description))
                 .setContentIntent(pending).setOngoing(true).setOnlyAlertOnce(true).build();
             if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)
                     != android.content.pm.PackageManager.PERMISSION_GRANTED) {

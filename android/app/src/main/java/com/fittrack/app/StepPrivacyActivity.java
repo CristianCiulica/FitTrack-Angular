@@ -7,8 +7,9 @@ import android.app.AlertDialog;
 public class StepPrivacyActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        new AlertDialog.Builder(this).setTitle("FitTrack · Steps")
-            .setMessage("When you tap Read steps, FitTrack reads today's total from Health Connect to show it on Home. This total stays in memory on this device. It is not uploaded or added to your recorded workouts. Revoke access at any time in Health Connect.")
+        android.content.Context ui = FitTrackLocale.localized(this);
+        new AlertDialog.Builder(this).setTitle(ui.getString(R.string.steps_title))
+            .setMessage(ui.getString(R.string.steps_message))
             .setPositiveButton(android.R.string.ok, (dialog, id) -> finish())
             .setOnCancelListener(dialog -> finish()).show();
     }

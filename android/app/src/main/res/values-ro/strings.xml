@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scanner_instruction">Centrează codul de bare în cadru</string>
+    <string name="scanner_title">Scanează codul de bare</string>
+    <string name="scanner_torch_on">Pornește blițul</string>
+    <string name="scanner_torch_off">Oprește blițul</string>
+    <string name="scanner_close">Închide scanerul</string>
+    <string name="widget_training">Antrenamente</string>
+    <string name="widget_diary">Nutriție</string>
+    <string name="steps_title">FitTrack · Pași</string>
+    <string name="steps_message">Când apeși „Citește pașii”, FitTrack citește totalul de azi din Health Connect și îl afișează pe pagina Acasă. Acest total rămâne în memoria dispozitivului. Nu este încărcat pe server sau adăugat la antrenamentele tale. Poți retrage oricând accesul din Health Connect.</string>
+    <string name="run_channel">Alergare activă</string>
+    <string name="run_title">FitTrack · Alergare în curs</string>
+    <string name="run_description">Înregistrăm traseul. Atinge pentru a reveni la alergare.</string>
+</resources>
