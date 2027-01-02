@@ -10,7 +10,7 @@ beforeAll(async () => {
   vi.resetModules();
   vi.doMock('@capacitor/core', () => ({
     Capacitor: { getPlatform: () => 'android', isNativePlatform: () => true },
-    registerPlugin: () => ({ setLanguage: vi.fn().mockResolvedValue(undefined), available: vi.fn(), readToday: vi.fn(), addListener: vi.fn() }),
+    registerPlugin: () => ({ setLanguage: vi.fn(), available: vi.fn(), readToday: vi.fn(), addListener: vi.fn() }),
   }));
   ({ deviceActivity, listenForShortcuts } = await import('../../core/services/device-activity'));
   ({ DeviceStepsComponent } = await import('./device-steps.component'));
@@ -39,6 +39,7 @@ it('waits for explicit action, preserves a real zero and handles unavailable dat
 
 it('limits widget navigation to the two shortcut destinations', async () => {
   const open = vi.fn();
+  vi.mocked(deviceActivity.setLanguage).mockResolvedValue(undefined);
   vi.mocked(deviceActivity.addListener).mockResolvedValue({remove: async () => {}});
   await listenForShortcuts(open);
   expect(deviceActivity.setLanguage).toHaveBeenCalledWith({ language: (await import('../../i18n/language')).language });
