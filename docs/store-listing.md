@@ -8,29 +8,9 @@ FitTrack
 
 Workouts, runs and nutrition
 
-## Google Play short description
+## Google Play
 
-Log sets, track runs and scan foods. See your training and meals in one place.
-
-## Full description
-
-Start your next workout with a record of what you did last time. Log weight and reps as you train, then open Progress to review your calendar and monthly totals.
-
-Plan your week
-
-- Pick a day on the calendar to see your activity and nutrition.
-- Review your workout history and track your weekly goal.
-- Record a run and revisit the route, distance and time.
-
-Keep a food diary
-
-- Scan a barcode or add calories and portion size by hand.
-- Copy breakfast or an entire day from an earlier date. Meals keep their original categories.
-- Check your remaining calories and review protein, carbohydrate and fat totals when the data is available.
-
-Choose a light or dark theme and switch between Glass and Opaque controls.
-
-Barcode coverage varies by product. The scanner uses the camera. Route recording uses location. You can log meals manually and track strength workouts without granting either permission.
+The [English listing and release notes](../fastlane/metadata/android/en-US/) are the source for Play. Use the [Android release guide](google-play.md) for graphics, reviewer access, data disclosures and signing.
 
 ## Review notes for the release team
 
@@ -47,4 +27,4 @@ Public pages verified without sign-in on 19 December 2026
 - [Privacy policy](https://fittrack-angular-7ca07.web.app/privacy-policy.html)
 - [Delete account](https://fittrack-angular-7ca07.web.app/delete-account.html)
 
-Before submission, supply a monitored support contact, review the data declarations against the signed binaries and attach device screenshots using synthetic data. Keep these notes out of the public description.
+Before submission, confirm the address in Contact Developer is monitored, review the data declarations against the signed binaries and attach device screenshots using synthetic data. Keep these notes out of the public description.

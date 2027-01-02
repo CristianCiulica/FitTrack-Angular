@@ -22,11 +22,13 @@
   <main>
     <nav aria-label="Return navigation"><a class="back" href="settings" id="back"><span aria-hidden="true">‹</span> Back</a></nav>
     <h1>Privacy policy</h1>
-    <p class="updated">Updated <time datetime="2026-12-17">17 December 2026</time></p>
+    <p class="updated">Updated <time datetime="2027-01-02">2 January 2027</time></p>
     <p>FitTrack uses the information you enter to keep your training log, track your progress and sync saved activities across your devices. What we collect depends on which features you use.</p>
 
+    <p>For privacy questions or account help, contact the FitTrack developer at <a href="mailto:cristianciulica2024@gmail.com">cristianciulica2024@gmail.com</a>. If you use Contact Developer, your email app opens a draft. Your address and message reach us only if you send it.</p>
+
     <h2>Your account and profile</h2>
-    <p>Google Firebase handles sign-in. FitTrack uses your account identifier to associate your profile, workouts, weight entries, runs and food diary with your account. Your profile can include your name, email address, age, height, weight and activity goals.</p>
+    <p>Google Firebase handles sign-in. FitTrack uses your account identifier to associate your profile, workouts, weight entries, runs and food diary with your account. Your profile can include your name, email address, profile photo, age, sex, height, weight and activity goals.</p>
     <p>Height and weight are used to calculate BMI. Nutrition estimates also use profile details and your chosen goal. When you change your daily Move or Exercise target or your weekly workout target, the activity rings use those values to show your progress.</p>
 
     <p>Body measurements are optional. FitTrack stores the dates and measurements you enter in your account to show trends across devices. You can edit or delete individual logs from Measurements. They are included in account export and deletion.</p>
@@ -35,8 +37,8 @@
 
     <h2>Your food diary</h2>
     <p>FitTrack stores the foods, portions, meals, recipes and nutrition values you save. This device caches your last diary view and stores new offline food entries until you reconnect and sync in Nutrition. If you review your calorie target, it uses completed diary days and recent weigh-ins to estimate a change. You decide whether to apply it.</p>
-    <p>When meal photo estimates are enabled, you choose a photo and review it locally. Only when you tap Estimate meal do we send a resized image and optional food weight through our server to OpenAI for analysis. FitTrack does not store the image or note. OpenAI may retain data under its <a href="https://platform.openai.com/docs/guides/your-data">API data policies</a>. Only the food entries you confirm are saved in your diary. You can always enter food manually.</p>
-    <p>If you use the scanner, FitTrack decodes the barcode from the camera on your device. FitTrack sends the decoded code or your search terms to Open Food Facts. If you import a recipe, the server requests the public page you provide and extracts recipe details for your review.</p>
+    <p>When meal photo estimates are enabled, you choose a photo and review it locally. Only when you tap Estimate meal do we send a resized image and optional food weight through our server to OpenAI for analysis. If you request a correction, we send the photo again with the food name you enter. FitTrack does not save these images or correction notes. To limit usage, our server keeps daily counts under a day-specific account code. Those records are set to expire after three days. OpenAI may retain data under its <a href="https://platform.openai.com/docs/guides/your-data">API data policies</a>. Only the food entries you confirm are saved in your diary. You can always enter food manually.</p>
+    <p>If you use the scanner, FitTrack decodes the barcode from the camera on your device. FitTrack sends the decoded code or your search terms to Open Food Facts. The Android scanner uses Google ML Kit. Google collects app and device details, installation identifiers, scanner configuration and performance metrics for diagnostics and usage analytics. ML Kit processes barcode images on the device. See <a href="https://developers.google.com/ml-kit/android-data-disclosure">Google’s ML Kit disclosures</a>. If you import a recipe, the server requests the public page you provide and extracts recipe details for your review.</p>
 
     <h2>Optional step totals</h2>
     <p>When you choose Read steps on Home, FitTrack requests read-only access to today's steps from Apple Health or Health Connect. The total is displayed separately in memory on your device. FitTrack does not save it to your account, upload it, share it or write data to either health service. You can revoke access in your device's health settings. Workouts you record directly in FitTrack are separate.</p>
@@ -49,13 +51,13 @@
     <p>For a location-based forecast, your device sends coordinates to Open-Meteo for weather and air quality and to BigDataCloud to look up the place name. A city-based forecast uses the city's coordinates.</p>
 
     <h2>Storage and interrupted sessions</h2>
-    <p>FitTrack stores saved account and activity data in MongoDB and uses encrypted connections for transmission. We do not sell your personal data.</p>
+    <p>FitTrack keeps your saved records until you delete them or your account. FitTrack stores saved account and activity data in MongoDB and uses encrypted connections for transmission. We do not sell your personal data.</p>
     <p>FitTrack also saves account-specific data on your device. For example, if you refresh during a workout rest period, a local checkpoint lets you resume the countdown. Locally saved activities can sync when you reconnect. Clearing browser or app storage can remove activities that have yet to sync.</p>
 
     <h2>Access, export and deletion</h2>
     <p><a href="delete-account.html">How to delete your FitTrack account</a></p>
     <p>You can review workouts and runs in History. In <a href="settings">Settings</a>, use “Export to JSON” for a copy of your data or “Export to PDF” for an achievements report. If you share a file, its recipient can keep a copy.</p>
-    <p>“Delete account” in Settings removes your account, profile, workouts, runs, weight entries and food diary. FitTrack clears the account cache on the device where you request deletion. If server-side deletion is interrupted, the request remains pending for retry. Files you have already downloaded remain under your control.</p>
+    <p>“Delete account” in Settings removes your account, profile, workouts, runs, weight entries, body measurements and food diary. FitTrack clears the account cache on the device where you request deletion. If server-side deletion is interrupted, the request remains pending for retry. Files you have already downloaded remain under your control.</p>
   </main>
   <script>
     const back = document.getElementById('back');
