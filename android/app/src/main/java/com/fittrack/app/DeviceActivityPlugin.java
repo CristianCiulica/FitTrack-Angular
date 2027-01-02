@@ -15,6 +15,12 @@ import java.time.*;
     @Permission(alias = "steps", strings = {"android.permission.health.READ_STEPS"})
 })
 public class DeviceActivityPlugin extends Plugin {
+    @PluginMethod
+    public void setLanguage(PluginCall call) {
+        FitTrackLocale.save(getContext(), call.getString("language"));
+        call.resolve();
+    }
+
     @Override public void load() { handleOnNewIntent(getActivity().getIntent()); }
 
     @Override protected void handleOnNewIntent(Intent intent) {

@@ -30,6 +30,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class FoodScannerActivity extends AppCompatActivity {
+    @Override protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(FitTrackLocale.localized(base));
+    }
+
     static final int RESULT_CAMERA_UNAVAILABLE = RESULT_FIRST_USER;
     private final ExecutorService analyzerExecutor = Executors.newSingleThreadExecutor();
     private BarcodeScanner scanner;
