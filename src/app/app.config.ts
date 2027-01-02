@@ -1,3 +1,6 @@
+import { LOCALE_ID, NgZone, DestroyRef, inject, provideAppInitializer } from '@angular/core';
+import ro from '@angular/common/locales/ro';
+import { observeLanguage, romanian } from './i18n/language';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { ApplicationConfig, isDevMode, provideZoneChangeDetection } from '@angular/core';
 import {expandCard} from './shared/card-motion';
@@ -56,14 +59,21 @@ import {
 } from '@ant-design/icons-angular/icons';
 import { getFirebaseConfig } from './core/config/runtime-config';
 import { routes } from './app.routes';
-import { NZ_I18N, en_US } from 'ng-zorro-antd/i18n';
+import { NZ_I18N, en_US, ro_RO } from 'ng-zorro-antd/i18n';
 import { registerLocaleData } from '@angular/common';
 import en from '@angular/common/locales/en';
 
 registerLocaleData(en);
+registerLocaleData(ro);
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    { provide: LOCALE_ID, useValue: romanian ? 'ro-RO' : 'en-US' },
+    provideAppInitializer(() => {
+      if (typeof document === 'undefined') return;
+      const observer = inject(NgZone).runOutsideAngular(() => observeLanguage(document));
+      inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    }),
     NzModalService,
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withViewTransitions({skipInitialTransition:true,onViewTransitionCreated:expandCard}), withRouterConfig({ canceledNavigationResolution: 'computed' }), withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }), withPreloading(IdlePreloadingService)),
@@ -127,6 +137,6 @@ export const appConfig: ApplicationConfig = {
       CameraOutline,
       LockOutline,
     ]),
-    { provide: NZ_I18N, useValue: en_US },
+    { provide: NZ_I18N, useValue: romanian ? ro_RO : en_US },
   ],
 };

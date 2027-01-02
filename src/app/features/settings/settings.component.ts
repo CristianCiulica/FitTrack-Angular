@@ -1,3 +1,4 @@
+import { chooseLanguage, language } from '../../i18n/language';
 import { feedbackAvailable, feedbackEnabled, setFeedback } from '../../core/utils/haptics';
 import { FitAction } from '../../shared/glisse/controls';
 import { achievementReportHtml } from '../../core/utils/activity-export';
@@ -40,6 +41,14 @@ import { finalize, firstValueFrom } from 'rxjs';
   styleUrls: ['./settings.component.scss'],
 })
 export class SettingsComponent implements OnInit {
+  readonly language = language;
+  switchLanguage(select: HTMLSelectElement) {
+    if (!chooseLanguage(select.value)) {
+      select.value = this.language;
+      this.message.error('Language could not be saved.');
+    }
+  }
+
   readonly canVibrate = feedbackAvailable();
   readonly feedback = signal(feedbackEnabled());
   toggleFeedback() {

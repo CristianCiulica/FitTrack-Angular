@@ -1,10 +1,11 @@
+import { romanian } from '../../../i18n/language';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { Component, computed, input, output, afterRenderEffect, ElementRef, viewChild } from '@angular/core';
 import { localDateKey } from '../../../core/utils/weight-progress';
 
-const weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-const month = new Intl.DateTimeFormat('en', { month: 'long' });
+const weekdays = romanian ? ['L', 'M', 'M', 'J', 'V', 'S', 'D'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const month = new Intl.DateTimeFormat(romanian ? 'ro-RO' : 'en', { month: 'long' });
 
 @Component({
   selector: 'ft-week-calendar',

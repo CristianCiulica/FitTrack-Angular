@@ -45,7 +45,7 @@
           <ng-container *ngIf="!avatar()">{{ initials() }}</ng-container>
         </span>
         <span class="hero-copy">
-          <strong class="hero-name">{{ displayName() || 'Your profile' }}</strong>
+          <strong class="hero-name" [attr.translate]="displayName() ? 'no' : null">{{ displayName() || 'Your profile' }}</strong>
           <small class="hero-email">{{ profile()?.email }}</small>
         </span>
       </button>

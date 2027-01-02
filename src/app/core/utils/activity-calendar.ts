@@ -1,12 +1,13 @@
+import { romanian } from '../../i18n/language';
 import { Workout } from '../models/workout.model';
 import { RunningSession } from '../models/running-session.model';
 import { isWorkoutSession } from './workout-kind';
 import { localDateKey } from './weight-progress';
 
-const dayFormatter = new Intl.DateTimeFormat('en-GB', {
+const dayFormatter = new Intl.DateTimeFormat(romanian ? 'ro-RO' : 'en-GB', {
   weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
 });
-const monthFormatter = new Intl.DateTimeFormat('en-GB', { month: 'long' });
+const monthFormatter = new Intl.DateTimeFormat(romanian ? 'ro-RO' : 'en-GB', { month: 'long' });
 
 export interface ActivityDay {
   key: string;
