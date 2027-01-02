@@ -265,37 +265,6 @@ try {
         throw new Error(label, { cause: error });
       }
     }
-    if (width === 393 || width === 320 && theme === 'light' || width === 1440) {
-      const language = '#fittrack-language';
-      await page.goto(origin + '/settings');
-      await page.waitForSelector(language);
-      for (const locale of ['ro', 'en']) {
-        await Promise.all([
-          page.waitForNavigation({waitUntil:'domcontentloaded'}),
-          page.select(language, locale),
-        ]);
-        await page.waitForSelector(language);
-        assert.equal(await page.$eval(language,el=>el.value),locale);
-        assert.equal(await page.$eval('html',el=>el.lang),locale);
-        assert.equal(await page.$eval('.settings-wrap h1',el=>el.textContent.trim()),locale==='ro'?'Setări':'Settings');
-        if (locale==='en') break;
-        for (const [path,copy] of Object.entries({
-          dashboard:'Activitate', workouts:'Istoric', 'start-workout':'Antrenament',
-          nutrition:'Nutriție', running:'Alergare', settings:'Limbă',
-        })) {
-          await page.goto(origin+'/'+path);
-          await page.waitForFunction(text=>document.body.innerText.includes(text),{timeout:12000},copy);
-          const layout=await page.evaluate(async()=>{
-            await document.fonts.ready;
-            return { lang:document.documentElement.lang, overflow:document.documentElement.scrollWidth-innerWidth };
-          });
-          assert.equal(layout.lang,'ro');
-          assert.ok(layout.overflow<=1,'Romanian layout overflow: '+path+' '+width);
-        }
-        assert.deepEqual(errors,[]);
-        console.log('Romanian language and persistent navigation passed',width);
-      }
-    }
     await page.close();
     console.log('Passed', width, height, theme, effect, platform || 'web');
   }

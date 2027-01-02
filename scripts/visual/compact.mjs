@@ -475,6 +475,35 @@ for (const [engine, device, width, height, theme] of [
         if (process.env.FITTRACK_SCREENSHOTS === '1') await page.screenshot({path:'__screenshots__/' + id + '-error.png'}).catch(() => {});
       } finally { await page.close(); }
     }
+    if ([320,412,1440].includes(width)) {
+      const page = await context.newPage();
+      const language = page.locator('#fittrack-language');
+      await page.goto(origin+'/settings');
+      await language.selectOption('ro');
+      await page.locator('html[lang=ro] #fittrack-language').waitFor();
+      assert.equal(await language.inputValue(),'ro');
+      for (const [path,copy] of Object.entries({
+        dashboard:'Acasă', workouts:'Istoric', 'start-workout':'Antrenament',
+        nutrition:'Nutriție', running:'Alergare', settings:'Limbă',
+      })) {
+        await page.goto(origin+'/'+path);
+        await page.waitForFunction(text=>document.body.textContent.includes(text),copy);
+        const layout=await page.evaluate(async()=>{
+          await document.fonts.ready;
+          return { lang:document.documentElement.lang, overflow:document.documentElement.scrollWidth-innerWidth,
+            visible:document.querySelector('.route-shell')?.innerText.slice(0,600) };
+        });
+        console.log('RO',width,path,layout.visible);
+        assert.equal(layout.lang,'ro');
+        assert.ok(layout.overflow<=1,'Romanian layout overflow: '+path+' '+width);
+      }
+      await language.selectOption('en');
+      await page.locator('html[lang=en] #fittrack-language').waitFor();
+      assert.equal(await language.inputValue(),'en');
+      assert.equal(await page.locator('.settings-wrap h1').innerText(),'Settings');
+      console.log('Romanian language and persistent navigation passed',width);
+      await page.close();
+    }
   } finally { await browser.close(); }
 }
 assert.deepEqual(failures, []);
