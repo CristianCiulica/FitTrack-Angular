@@ -126,7 +126,7 @@ export class WelcomeTour {
     if (!this.key) return;
     cancelAnimationFrame(this.frame);
     this.frame = requestAnimationFrame(() => {
-      const item = Array.from(document.querySelectorAll<HTMLElement>('.m-dock a')).find(
+      const item = Array.from(document.querySelectorAll<HTMLAnchorElement>('.m-dock a')).find(
         link => link.pathname.endsWith('/' + this.stops[this.step()][0]),
       );
       if (!item?.offsetWidth) return this.pause();
