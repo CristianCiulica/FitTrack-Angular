@@ -1,3 +1,4 @@
+import { romanian } from '../../../i18n/language';
 import {
   Component,
   computed,
@@ -41,7 +42,7 @@ export class ActivityCalendarComponent implements OnInit {
   readonly failed = input(false);
   readonly weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   readonly monthNames = Array.from({ length: 12 }, (_, index) =>
-    new Date(2026, index, 1).toLocaleDateString('en-GB', { month: 'short' }),
+    new Date(2026, index, 1).toLocaleDateString(romanian ? 'ro-RO' : 'en-GB', { month: 'short' }),
   );
   readonly calendar = computed(() =>
     activityYear(
@@ -74,7 +75,7 @@ export class ActivityCalendarComponent implements OnInit {
       this.period().getMonth() === this.today().getMonth(),
   );
   readonly monthLabel = computed(() =>
-    this.period().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
+    this.period().toLocaleDateString(romanian ? 'ro-RO' : 'en-GB', { month: 'long', year: 'numeric' }),
   );
 
   ngOnInit(): void {

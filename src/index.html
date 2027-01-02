@@ -76,8 +76,15 @@
       var screen = document.getElementById('app-startup');
       var message = document.getElementById('startup-message');
       var retry = document.getElementById('startup-retry');
+      var ro = /^ro(-|$)/i.test(navigator.language);
+      try { var pref = localStorage.getItem('fittrack_language'); if (pref) ro = pref === 'ro'; } catch {}
+      if (ro) {
+        document.documentElement.lang = 'ro';
+        message.textContent = 'Se pregătește aplicația…';
+        retry.textContent = 'Încearcă din nou';
+      }
       function recover() {
-        message.textContent = 'Taking longer than expected. Check your connection and try again.';
+        message.textContent = ro ? 'Durează mai mult decât de obicei. Verifică internetul și încearcă din nou.' : 'Taking longer than expected. Check your connection and try again.';
         retry.hidden = false;
       }
       var timer = setTimeout(recover, 12000);

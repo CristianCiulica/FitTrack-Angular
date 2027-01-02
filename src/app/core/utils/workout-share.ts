@@ -1,3 +1,4 @@
+import { romanian, translate } from '../../i18n/language';
 export async function createWorkoutSummaryImage(summary: {
   name: string;
   date: string;
@@ -28,7 +29,7 @@ export async function createWorkoutSummaryImage(summary: {
   const draw = (value: string, x: number, y: number, size: number, paint = ink, width = 320) => {
     ctx.font = '500 ' + size + 'px "Fit Roboto", Roboto, system-ui, sans-serif';
     ctx.fillStyle = paint;
-    ctx.fillText(value, x, y, width);
+    ctx.fillText(translate(value), x, y, width);
   };
   const rect = (x: number, y: number, width: number, height: number, radius: number, paint: string) => {
     ctx.fillStyle = paint;
@@ -45,13 +46,13 @@ export async function createWorkoutSummaryImage(summary: {
   ctx.drawImage(logo, 16, 16, 42, 42);
   draw('FitTrack', 62, 43, 18, accent);
   ctx.textAlign = 'right';
-  draw(new Date(summary.date.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-GB', {
+  draw(new Date(summary.date.slice(0, 10) + 'T12:00:00').toLocaleDateString(romanian ? 'ro-RO' : 'en-GB', {
     day: 'numeric', month: 'short', year: 'numeric',
   }), 340, 42, 13, muted, 145);
   ctx.textAlign = 'left';
 
   // Allow long custom titles to wrap without colliding with the statistics.
-  const title = summary.name.trim();
+  const title = translate(summary.name.trim());
   ctx.font = '500 29px "Fit Roboto", Roboto, system-ui, sans-serif';
   let split = title.length;
   if (ctx.measureText(title).width > 320) {
@@ -72,7 +73,7 @@ export async function createWorkoutSummaryImage(summary: {
   };
   const minutes = Math.floor(summary.durationSeconds / 60);
   const clock = minutes + 'm ' + (summary.durationSeconds % 60) + 's';
-  const format = (load: number) => load.toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' ' + summary.unit;
+  const format = (load: number) => load.toLocaleString(romanian ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 1 }) + ' ' + summary.unit;
   tile(20, 175, 'Duration', clock, blue, deep);
   tile(185, 175, 'Est. energy', summary.calories + ' kcal', color('peach', '#ffe1c5', '#492e1c'), color('rust', '#924b17', '#ffcda0'));
   tile(20, 279, summary.volume === null ? 'Steps' : 'Volume',

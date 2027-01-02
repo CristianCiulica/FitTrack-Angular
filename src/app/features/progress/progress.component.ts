@@ -1,3 +1,4 @@
+import { romanian } from '../../i18n/language';
 import { HandoffDirective } from '../../shared/handoff.directive';
 import { ActivatedRoute } from '@angular/router';
 import { FitAction } from '../../shared/glisse/controls';
@@ -130,7 +131,7 @@ export class ProgressComponent implements OnInit {
   readonly loading = signal(true);
   readonly error = signal('');
   readonly monthLabel = computed(() =>
-    this.period().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
+    this.period().toLocaleDateString(romanian ? 'ro-RO' : 'en-GB', { month: 'long', year: 'numeric' }),
   );
   readonly summary = computed(() =>
     trainingProgress(this.workouts.workouts(), this.runs.sessions(), this.period(), this.today()),

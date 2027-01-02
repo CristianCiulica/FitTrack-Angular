@@ -1,3 +1,4 @@
+import { romanian, translate } from '../../i18n/language';
 import { workoutArt } from '../../shared/workout-art';
 import { AppMenuComponent } from '../../shared/components/app-menu/app-menu.component';
 import { CommonModule } from '@angular/common';
@@ -108,7 +109,7 @@ export class WorkoutLibraryComponent {
     const query = this.query().trim().toLowerCase();
     return this.gymRoutines().filter(routine =>
       [routine.name, routine.description, ...routine.exercises.map(exercise => exercise.name)]
-        .join(' ').toLowerCase().includes(query),
+        .flatMap(name => [name, translate(name || '')]).join(' ').toLowerCase().includes(query),
     );
   });
   readonly savedPlans = computed(() => savedTrainingPlans(this.workouts.workouts()));
@@ -489,7 +490,7 @@ export class WorkoutLibraryComponent {
   }
   dateLabel(value: string) {
     const [y, m, d] = value.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    return new Date(y, m - 1, d).toLocaleDateString(romanian ? 'ro-RO' : 'en-GB', { day: 'numeric', month: 'short' });
   }
   trapTab(event: KeyboardEvent) {
     if (event.key !== 'Tab') return;
