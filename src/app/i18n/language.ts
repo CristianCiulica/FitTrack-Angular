@@ -31,6 +31,18 @@ const meals: Record<string,string> = {
 function lookup(s: string): string {
   if (Object.hasOwn(ro, s)) return ro[s];
   if (s.endsWith(' · FitTrack')) return lookup(s.slice(0,-11)) + ' · FitTrack';
+  if (s === 'Total time') return 'Timp total';
+  if (s === 'Logged time') return 'Timp înregistrat';
+  if (s === 'View diary ›') return 'Vezi jurnalul ›';
+  if (s === 'Upper Body Hypertrophy · Chest, Shoulders and Triceps') return 'Hipertrofie pentru partea superioară · piept, umeri și triceps';
+  if (/^[\d.,]+ (km|mi) recorded$/.test(s)) return s.replace(' recorded',' parcurși');
+  if (/^\d+% (of|din) energy$/.test(s)) return s.replace(/ (of|din) energy$/, ' din energie');
+  if (/^(Protein|Carbs|Fat) [\d.,—]+ ?g$/.test(s)) return s.replace(/^\w+/, k=>lookup(k));
+  if (/^(Energy split|\d+% (protein|carbs|fat))/.test(s)) {
+    return s.replace(/^Energy split/,'Distribuția caloriilor').replace(/% protein/g,'% proteine')
+      .replace(/% carbs/g,'% carbohidrați').replace(/% fat/g,'% grăsimi');
+  }
+  if (/(?:^|· )\d+ entr(?:y|ies)$/.test(s)) return s.replace(/ entry$/,' înregistrare').replace(/ entries$/,' înregistrări');
   const meal = s.match(/^(See your|Hide|Scan for) (breakfast|lunch|dinner|snacks?)$/i);
   if (meal) return lookup(meal[1]) + ' ' + meals[meal[2].toLowerCase()];
   if (/^(\d+) steps · not added to workouts$/.test(s)) return s.replace(/ steps .+$/, ' pași · neadăugați la antrenamente');
@@ -83,6 +95,10 @@ const excluded = 'script,style,textarea,code,pre,[contenteditable=true],[transla
 function localize(node: Node) {
   if (node.nodeType === Node.TEXT_NODE) {
     if (!node.parentElement || node.parentElement.closest(excluded)) return;
+    if (node.parentElement.classList.contains('desktop-history') && node.nodeValue?.trim() === 'Activity') {
+      node.nodeValue = '';
+      return;
+    }
     const before = node.nodeValue || '';
     const after = translate(before, 'ro');
     if (before !== after) node.nodeValue = after;
