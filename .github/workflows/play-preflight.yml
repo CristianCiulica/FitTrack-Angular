@@ -1,0 +1,49 @@
+name: Check Play listing links and production dependencies
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/fittrack-play-prep]
+    paths:
+      - '.github/workflows/play-preflight.yml'
+      - 'public/*-*.html'
+      - 'package-lock.json'
+      - 'server/package-lock.json'
+permissions:
+  contents: read
+jobs:
+  public-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check public privacy and deletion instructions
+        run: |
+          for page in privacy-policy.html delete-account.html; do
+            curl -fsSL --max-time 30 --retry 2 "https://fittrack-angular-7ca07.web.app/$page" -o "$RUNNER_TEMP/$page"
+            grep -q '<h1>' "$RUNNER_TEMP/$page"
+            grep -q 'Delete account' "$RUNNER_TEMP/$page"
+            if ! cmp -s "public/$page" "$RUNNER_TEMP/$page"; then
+              echo "::warning::$page is accessible but differs from the release. Review the hosted copy."
+            else
+              echo "Published $page matches this revision."
+            fi
+          done
+      - name: Confirm backend readiness
+        if: always()
+        run: |
+          curl -fsS --max-time 75 --retry 1 https://fittrack-angular.onrender.com/api/ready | jq -e '.ready == true'
+  runtime-dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --prefix server --omit=dev --audit-level=high
+        if: always()
