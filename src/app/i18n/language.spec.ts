@@ -1,14 +1,13 @@
-import { describe, expect, it, vi, afterEach } from 'vitest';
+import { describe, expect, it, afterEach } from 'vitest';
 
 describe('FitTrack language', () => {
   afterEach(() => {
     localStorage.removeItem('fittrack_language');
-    vi.resetModules();
   });
 
   it('localizes live UI, accessible names and titles without translating user data', async () => {
     localStorage.setItem('fittrack_language','ro');
-    const { observeLanguage, translate } = await import('./language');
+    const { observeLanguage, translate, preference } = await import('./language');
     const doc = document.implementation.createHTMLDocument('Settings · FitTrack');
     doc.body.innerHTML = '<button aria-label="Close">Settings</button><div translate="no">Home</div>';
     const observer = observeLanguage(doc);
@@ -22,14 +21,14 @@ describe('FitTrack language', () => {
       await Promise.resolve();
       expect(doc.title).toBe('Acasă · FitTrack');
       expect(doc.querySelector('button')?.textContent).toBe('Vezi micul dejun');
-      expect(translate('10 sets completed')).toBe('10 serii finalizate');
+      expect(translate('10 sets completed', preference())).toBe('10 serii finalizate');
     } finally { observer?.disconnect(); }
   });
 
   it('preserves explicit English', async () => {
     localStorage.setItem('fittrack_language','en');
-    const { translate, chooseLanguage } = await import('./language');
-    expect(translate('Settings')).toBe('Settings');
+    const { translate, chooseLanguage, preference } = await import('./language');
+    expect(translate('Settings', preference())).toBe('Settings');
     expect(chooseLanguage('fr')).toBe(false);
     expect(localStorage.getItem('fittrack_language')).toBe('en');
   });
