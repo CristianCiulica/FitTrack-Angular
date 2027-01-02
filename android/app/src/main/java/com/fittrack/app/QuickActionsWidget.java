@@ -10,6 +10,9 @@ import android.widget.RemoteViews;
 public class QuickActionsWidget extends AppWidgetProvider {
     @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.quick_actions);
+        Context ui = FitTrackLocale.localized(context);
+        views.setTextViewText(R.id.training, ui.getString(R.string.widget_training));
+        views.setTextViewText(R.id.diary, ui.getString(R.string.widget_diary));
         link(context, views, R.id.training, "workouts");
         link(context, views, R.id.diary, "nutrition");
         for (int id : ids) manager.updateAppWidget(id, views);
