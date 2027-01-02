@@ -1,8 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <!-- The four training bars from the sign-in header. -->
-    <path android:strokeColor="#FFFFFFFF" android:strokeLineCap="round"
-        android:strokeWidth="8" android:pathData="M33,51V70 M47,33V70 M61,43V70 M75,55V70" />
+    android:viewportWidth="2090" android:viewportHeight="2090">
+    <group android:translateX="418" android:translateY="418">
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M372,603C246,450 375,262 536,262H951A88,88 0,0 1,1039 349C1039,402 998,446 948,446H571L531,566H826A72,72 0,0 1,898 637C898,683 863,720 819,720H480L403,950C390,990 363,1016 324,1016C273,1016 238,965 256,915Z"/>
+    </group>
 </vector>
