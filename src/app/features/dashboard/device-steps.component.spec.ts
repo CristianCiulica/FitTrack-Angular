@@ -10,7 +10,7 @@ beforeAll(async () => {
   vi.resetModules();
   vi.doMock('@capacitor/core', () => ({
     Capacitor: { getPlatform: () => 'android', isNativePlatform: () => true },
-    registerPlugin: () => ({ available: vi.fn(), readToday: vi.fn(), addListener: vi.fn() }),
+    registerPlugin: () => ({ setLanguage: vi.fn().mockResolvedValue(undefined), available: vi.fn(), readToday: vi.fn(), addListener: vi.fn() }),
   }));
   ({ deviceActivity, listenForShortcuts } = await import('../../core/services/device-activity'));
   ({ DeviceStepsComponent } = await import('./device-steps.component'));
@@ -41,6 +41,7 @@ it('limits widget navigation to the two shortcut destinations', async () => {
   const open = vi.fn();
   vi.mocked(deviceActivity.addListener).mockResolvedValue({remove: async () => {}});
   await listenForShortcuts(open);
+  expect(deviceActivity.setLanguage).toHaveBeenCalledWith({ language: (await import('../../i18n/language')).language });
   const send = vi.mocked(deviceActivity.addListener).mock.calls[0][1];
   for (const page of ['nutrition', 'settings', 'workouts', 'https://example.org']) send({page});
   expect(open.mock.calls).toEqual([['/nutrition'], ['/workouts']]);
