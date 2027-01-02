@@ -31,5 +31,31 @@
     <p>FitTrack clears the account cache on this device. Remove local copies on other devices and any downloaded exports separately. Uninstalling the app alone does not delete your account.</p>
     <a class="back" href="./privacy-policy.html">Privacy policy</a>
   </main>
+  <template id="ro-content">
+    <main>
+    <a class="back" href="./">‹ FitTrack</a>
+    <h1>Ștergerea contului FitTrack</h1>
+    <p>Îți poți șterge contul aici, pe site sau din aplicație. Nu trebuie să reinstalezi aplicația.</p>
+    <ol>
+      <li><a href="./auth/login">Conectează-te</a> cu contul pe care vrei să îl ștergi.</li>
+      <li>Deschide <a href="./settings">Setări</a>. Alege mai întâi <strong>Exportă în JSON</strong> dacă vrei să păstrezi o copie.</li>
+      <li>Alege <strong>Șterge contul</strong> și confirmă. Dacă ți se cere, conectează-te din nou și confirmă în cel mult cinci minute.</li>
+    </ol>
+    <h2>Ce se întâmplă cu datele tale</h2>
+    <p>Ștergerea este definitivă. FitTrack elimină contul de autentificare, profilul, antrenamentele, alergările și traseele, istoricul greutății, măsurătorile corporale și jurnalul alimentar. Dacă operațiunea se întrerupe, FitTrack păstrează identificatorul contului pentru a reîncerca ștergerea.</p>
+    <p>FitTrack șterge memoria temporară a contului de pe acest dispozitiv. Elimină separat copiile locale de pe alte dispozitive și exporturile descărcate. Simpla dezinstalare a aplicației nu șterge contul.</p>
+    <a class="back" href="./privacy-policy.html">Politica de confidențialitate</a>
+  </main>
+  </template>
+  <script>
+    (() => {
+      let lang;
+      try { lang = localStorage.getItem('fittrack_language'); } catch {}
+      if (lang ? lang !== 'ro' : !/^ro(-|$)/i.test(navigator.language)) return;
+      document.documentElement.lang = 'ro';
+      document.querySelector('main').replaceWith(document.getElementById('ro-content').content);
+      document.title = document.querySelector('h1').textContent + ' · FitTrack';
+    })();
+  </script>
 </body>
 </html>
