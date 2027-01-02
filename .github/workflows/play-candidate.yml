@@ -1,0 +1,121 @@
+name: Google Play candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/fittrack-play-prep]
+    paths:
+      - '.github/workflows/play-candidate.yml'
+      - 'android/**'
+      - 'scripts/visual/play-store.mjs'
+      - 'src/**'
+permissions:
+  contents: read
+concurrency:
+  group: play-candidate-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PUPPETEER_SKIP_DOWNLOAD: 'true'
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - name: Check Android client and prepare web assets
+        env:
+          ANDROID_CLIENT: ${{ secrets.ANDROID_GOOGLE_SERVICES_JSON }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_STORAGE_BUCKET: ${{ secrets.FIREBASE_STORAGE_BUCKET }}
+          FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+        run: |
+          if [ -n "$ANDROID_CLIENT" ]; then
+            export FITTRACK_RELEASE=1
+            printf '%s' "$ANDROID_CLIENT" >android/app/google-services.json
+          else
+            echo "::warning::Android Firebase client missing. Only native debug checks are available."
+            export FITTRACK_DEBUG_NO_OAUTH=1
+            mkdir -p android/app/src/debug/res/values
+            echo '<resources><string name="default_web_client_id" translatable="false"></string></resources>' >android/app/src/debug/res/values/ci.xml
+          fi
+          npm run sync:android
+      - name: Test Android and review release configuration
+        working-directory: android
+        run: |
+          bash gradlew :app:testDebugUnitTest :app:assembleDebug
+          test -s app/google-services.json || { echo "::error::Set ANDROID_GOOGLE_SERVICES_JSON for release"; exit 1; }
+          bash gradlew :app:lintRelease :app:bundleRelease
+      - name: Check bundle and sign if the upload key is configured
+        env:
+          KEY_B64: ${{ secrets.FITTRACK_UPLOAD_KEYSTORE_BASE64 }}
+          FITTRACK_UPLOAD_STORE_PASSWORD: ${{ secrets.FITTRACK_UPLOAD_STORE_PASSWORD }}
+          FITTRACK_UPLOAD_KEY_ALIAS: ${{ secrets.FITTRACK_UPLOAD_KEY_ALIAS }}
+          FITTRACK_UPLOAD_KEY_PASSWORD: ${{ secrets.FITTRACK_UPLOAD_KEY_PASSWORD }}
+        run: |
+          bundle=android/app/build/outputs/bundle/release/app-release.aab
+          unzip -tq "$bundle"
+          if [ -z "$KEY_B64" ]; then
+            echo "::warning::No upload key configured. Bundle compiled, not signed or exported."
+            exit 0
+          fi
+          umask 077
+          export FITTRACK_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          trap 'rm -f "$FITTRACK_UPLOAD_KEYSTORE"' EXIT
+          printf '%s' "$KEY_B64" | base64 --decode >"$FITTRACK_UPLOAD_KEYSTORE"
+          unset KEY_B64
+          (cd android && bash gradlew --no-daemon -PrequireReleaseSignature :app:bundleRelease)
+          jarsigner -verify "$bundle" | grep -F 'jar verified.'
+          mkdir -p play
+          cp "$bundle" play/FitTrack.aab
+          sha256sum play/FitTrack.aab > play/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('play/*.aab') != ''
+        with:
+          name: FitTrack-signed-${{ github.sha }}
+          path: play/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: android-test-reports
+          path: android/app/build/reports/
+          retention-days: 5
+  listing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Render store assets with local demo data
+        run: |
+          bash scripts/visual/serve.sh &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --silent --fail --retry 45 --retry-connrefused --retry-delay 2 http://127.0.0.1:4220/ >/dev/null
+          PUPPETEER_EXECUTABLE_PATH="$(command -v google-chrome)" node scripts/visual/play-store.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FitTrack-store-en-US
+          path: |
+            output/google-play
+            fastlane/metadata/android/en-US
+          retention-days: 14

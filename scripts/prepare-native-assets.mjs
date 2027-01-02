@@ -24,6 +24,22 @@ if (process.env.CAPACITOR_PLATFORM_NAME === 'android' && !debugEmulator) {
   const apiKey = client?.api_key?.[0]?.current_key;
   if (!apiKey) throw new Error('Missing Android Firebase API key for ' + config.appId);
 
+  if (process.env.FITTRACK_RELEASE === '1') {
+    if (!services.project_info?.project_id) {
+      throw new Error('Missing Firebase project ID');
+    }
+    const runtime = readFileSync(join(directory, 'firebase-config.js'), 'utf8');
+    const web = JSON.parse(runtime.slice(runtime.indexOf('{'), runtime.lastIndexOf('}') + 1));
+    if (services.project_info.project_id !== web.firebase.projectId) throw new Error('Firebase project mismatch');
+    if (!client.oauth_client?.some(c => c.client_type === 3 && c.client_id)) {
+      throw new Error('Missing web OAuth client for Google Sign-In');
+    }
+    const api = new URL(web.apiBaseUrl || web.prodApiBaseUrl);
+    if (api.protocol !== 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(api.hostname)) {
+      throw new Error('A public HTTPS API is required for Google Play');
+    }
+  }
+
   // Firebase restricts the website key by referrer. Use the registered Android client in the APK.
   const firebase = { apiKey, appId: client.client_info.mobilesdk_app_id };
   appendFileSync(join(directory, 'firebase-config.js'),

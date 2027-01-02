@@ -16,7 +16,7 @@
     "deploy:web": "npm run build && firebase deploy --only hosting --project fittrack-angular-7ca07",
     "capacitor:copy:after": "node scripts/prepare-native-assets.mjs",
     "sync:android": "npm run build && cap sync android",
-    "android:release": "npm run sync:android && cd android && ./gradlew -PrequireReleaseSignature :app:testDebugUnitTest :app:bundleRelease",
+    "android:release": "FITTRACK_RELEASE=1 npm run sync:android && cd android && bash gradlew -PrequireReleaseSignature :app:testDebugUnitTest :app:lintRelease :app:bundleRelease && jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep -F \"jar verified.\"",
     "sync:ios": "npm run build && cap sync ios"
   },
   "private": true,
